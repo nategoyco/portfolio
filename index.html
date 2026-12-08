@@ -202,6 +202,13 @@ const GROUPS=[
  ['mailer',"You’re Good Here",'Launch mailer, CO Church',773/500,'1794000770950-QAHJIL8CSZXTKRL9PQAT/CO+CHURCH_MAILER_FRONT.png'],
  ['increase','Increase','Offering booklet, The Life Christian Church',W,'1794001640031-M1BCVK02ERS7VX67JQGL/increse+mockup.jpg']],'Launches, mailers and print'],
 ['Artists','#43127c',[
+ ['nueva','Nuevayorkino','Album cover, Frias',SQ,'here'],
+ ['igaf','I’ve Got a Fire','Tour playlist cover, Pat Barrett',SQ,'here'],
+ ['stories','Stories','Video thumbnail, Pat Barrett',W,'here'],
+ ['jesus_live','Jesus, Live','Cover art, Bennie Mosley',SQ,'here'],
+ ['bl_bf','Black Friday','Sale graphic, Brandon Lake',.8,'here'],
+ ['acoustic','Acoustic Night of Worship','Event graphic, Pat Barrett',9/16,'here'],
+ ['pb_bf','Black Friday','Web banner, Pat Barrett',W,'here'],
  ['hfh','Hard Fought Hallelujah','Live at the Opry, Brandon Lake and Jelly Roll',W,'1769549732628-B7ZQ64YOW7GC2UAJLJMV/HFH+OPRY+w+TEXT.jpg'],
  ['ptlf','Praise the Lord Forever','Cover art, Pat Barrett',SQ,'1769549046719-V1TKGWH1AC0T4O56Z9IK/PTLF_CVR.jpg'],
  ['expect','Expect Impossible','Travis Greene and Forward City',SQ,'1769549219536-N6ZPBKJCAP3015P0BHQT/UVt3Zy1Cd1FjSxS4KLqFBjg.jpg'],
@@ -216,6 +223,7 @@ const GROUPS=[
  ['journal','Journal Entries','Cover art',SQ,'1769552752883-ANT9AO6F0PYXFSXOQ8OS/ab67616d000082c1f55eb57804a53fdba85cf9bf.jpeg'],
  ['glory','Glory','Cover art',SQ,'1769553048373-B59UIZ7N1X3IBXMSA20S/ab67616d000082c1f323a1c234e83a96f74b551c.jpeg']],'Covers and live releases'],
 ['Merch','#2f5f78',[
+ ['t_crew','I’ve Got a Fire crew hoodie','Tour merch, Pat Barrett',1.5,'here'],
  ['t_ptl','Praise the Lord Forever','Merch collection, Pat Barrett',SQ,'1769553326479-2U2FZ13NHSC3OBXB5IIU/Excited+to+share+the+pieces+I+designed+for+%40patbarrett+%2C+Praise+The+Lord+Forever+Collection%21+Now.png'],
  ['t_reunion','The Reunion Tour','Tour merch',SQ,'1769553228768-1HR8HV0FNXQA45RI6537/Designed+a+few+merch+pieces+for+%40reuniontourofficial+%21+Catch+these+on+sale+at+the+tour+now%21.png'],
  ['t_firm','It Is a Firm Foundation','Merch',SQ,'1769553569376-YZU179J19KM24FCAKH48/SnapInsta.to_486787616_18472597504069274_3987200997610641831_n.png'],
@@ -313,8 +321,8 @@ const WITH=[['Liquid Church'],['Brandon Lake'],['The Word Church'],['Phil Wickha
 $('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([n,f])=>`<li>${f?`<img src="${f}" alt="${n}">`:n}</li>`).join('')}</ul>`).join('');
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
-const grid=$('#grid'),big=$('#big'),full=q=>`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
-const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${CDN+q[4]}?format=750w" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
+const grid=$('#grid'),big=$('#big'),here=q=>q[4]=='here',full=q=>here(q)?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
+const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${q[3]<1?Math.round(1000*q[3]):1000}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1536}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
 function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,best=[0],from=[];
  for(let j=1;j<=n;j++){best[j]=1e9;for(let i=j-1,sum=0;i>=0&&j-i<9;i--){sum+=list[i][3];const c=best[i]+Math.log((W-gap*(j-i-1))/sum/aim)**2;if(c<best[j]){best[j]=c;from[j]=i}}}
  const out=[];for(let j=n;j;j=from[j])out.unshift([from[j],j]);return out}
