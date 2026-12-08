@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
 <style>
-/* VOICE quiet room, loud work. IDEA every piece is a mark on one ruler.
+/* VOICE quiet room, loud work. IDEA the work does the talking.
    PICTURE a hand of real covers dealt across the first screen. COLOUR black (or white), the artwork supplies the rest.
-   TYPE Inter throughout. LAYOUT one stop per screen: down for projects, sideways for pieces.
+   TYPE Inter throughout. LAYOUT one stop per screen.
    MOTION one idiom: things leave by tilting back and losing focus. Settings live in MOTION at the top of the script. */
 :root{color-scheme:dark;--bg:#000;--ink:#f4f4f1;--dim:#96968f;--line:#ffffff24;--chip:#1a1a19;--ease:cubic-bezier(.16,1,.3,1);--glow:#5a2c14;--glowo:.34;background:var(--bg)}
 :root.light{color-scheme:light;--bg:#fff;--ink:#0d0d0c;--dim:#6b6b66;--line:#0000001f;--chip:#efefec;--glowo:.13}
@@ -28,13 +28,13 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 </style></head><body>
 <style>
 #nav{position:fixed;inset:0 0 auto;z-index:8;display:flex;align-items:center;gap:4px;padding:12px 18px 20px;pointer-events:none;transition:opacity .5s,filter .5s,visibility .5s}#nav>*{pointer-events:auto}
-#nav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 55%,transparent);opacity:0;transition:opacity .4s}.reading #nav::before{opacity:1}
+#nav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 76%,transparent);opacity:0;transition:opacity .4s}.reading #nav::before{opacity:1}
 #nav .who{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-weight:500;transition:opacity .5s,filter .5s,visibility .5s}#nav .who img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 22%}
-.home #nav .who,.zoomed #nav{opacity:0;filter:blur(8px);visibility:hidden}
+.home #nav .who{opacity:0;filter:blur(8px);visibility:hidden}
 #nav .lk{height:44px;padding:0 13px;color:var(--dim);transition:color .3s}#nav .lk:hover,#nav .lk.on{color:var(--ink)}#nav .btn{height:44px;margin-left:8px;gap:.28em}
-@media(max-width:639px){#nav{padding:10px 12px 18px;gap:0}#nav .who span{display:none}#nav .lk{padding:0 9px}#nav .btn{padding:0 16px;margin-left:5px}#nav .btn s:nth-child(n+6){display:none}}
+@media(max-width:639px){#nav{padding:10px 12px 18px;gap:0}#nav .who span{display:none}#nav .lk{padding:0 9px}#nav .sv{display:none}#nav .btn{padding:0 16px;margin-left:5px}#nav .btn s:nth-child(n+6){display:none}}
 </style>
-<nav id="nav" aria-label="Main"><button class="who" data-to="home" aria-label="Nate Goyco, back to the start"><img src="https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/9579dd47-93f6-4adb-9913-d60fd74f1e9c/JdltK1NjGeYHG06fxtLBYOVewgg.webp" onerror="this.onerror=null;this.src='img/nate.webp'" alt=""><span>Nate Goyco</span></button><button class="lk" data-to="all">Work</button><button class="lk" data-to="services">Services</button><button class="lk" data-to="about">About</button><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button></nav>
+<nav id="nav" aria-label="Main"><button class="who" data-to="home" aria-label="Nate Goyco, back to the start"><img src="https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/9579dd47-93f6-4adb-9913-d60fd74f1e9c/JdltK1NjGeYHG06fxtLBYOVewgg.webp" onerror="this.onerror=null;this.src='img/nate.webp'" alt=""><span>Nate Goyco</span></button><button class="lk" data-to="all">Work</button><button class="lk sv" data-to="services">Services</button><button class="lk" data-to="pricing">Pricing</button><button class="lk" data-to="about">About</button><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button></nav>
 <style>
 #bloom{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden}.replay #home *,.replay #rail{animation:none!important}.pulling,.pulling *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 </style>
@@ -52,7 +52,7 @@ h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var
 .btn.ic{padding:0}.btn svg{transition:transform 1s var(--out),opacity 1s var(--out)}.btn:active svg{transform:scale(.9)}
 /* label roll: each letter tips up and blurs out while the next label comes in from below */
 :root{--out:cubic-bezier(.075,.82,.165,1);--roll:cubic-bezier(.16,.8,.3,1)}@supports(transition-timing-function:linear(0,1)){:root{--roll:linear(0.000,0.270,0.468,0.613,0.718,0.796,0.852,0.894,0.924,0.946,0.963,0.974,0.983,0.989,0.994,0.998,1.000)}}
-.roll{position:relative}.lk.roll{display:inline-flex;align-items:center}l-a,l-b{display:flex;white-space:pre;transition:scale 1s var(--roll)}l-b{position:absolute;inset:0;align-items:center;justify-content:center}em.roll l-b,.lk.roll l-b{justify-content:flex-start}.lk.roll l-b{padding:inherit}
+.roll{position:relative}.lk.roll{display:inline-flex;align-items:center}l-a,l-b{display:flex;white-space:pre;transition:scale 1s var(--roll)}l-b{position:absolute;inset:0;align-items:center;justify-content:center}.lk.roll l-b{justify-content:flex-start}.lk.roll l-b{padding:inherit}
 l-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 l-a s,l-b s{display:block;text-decoration:none;transition:transform .7s var(--roll),filter .7s var(--roll),opacity 1s var(--roll);--d:0s;transition-delay:calc(var(--d) + var(--i)*.01s),calc(var(--d) + var(--i)*.01s),calc(var(--d) + var(--i)*.02s)}
 l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:blur(4px)}
@@ -80,30 +80,8 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 </div></section>
 
 <style>
-.work .page{display:grid;grid-template-rows:1fr auto 1fr;--h:min(72svh,780px)}.track{grid-row:2}.work .foot{grid-row:3}
-.foot{position:relative;z-index:0}.track{position:relative;z-index:1}
-.track{display:flex;align-items:center;gap:clamp(14px,2vw,28px);height:calc(var(--h) + 2px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;transition:transform .75s var(--ease);overscroll-behavior-x:contain}
-.track::-webkit-scrollbar{display:none}.track::before,.track::after{content:"";flex:0 0 50vw}
-@media(min-width:640px){.track{-webkit-mask:linear-gradient(90deg,transparent 84px,#000 126px);mask:linear-gradient(90deg,transparent 84px,#000 126px)}}
-.track.drag{scroll-snap-type:none;cursor:grabbing}
-.card{flex:none;scroll-snap-align:center;scroll-snap-stop:always;--cw:min(calc(var(--h)*var(--r)),var(--max,74vw));width:var(--cw);aspect-ratio:var(--r);outline-offset:-5px;border-radius:18px;touch-action:pan-x pan-y}
-.card{transition:scale .45s cubic-bezier(.3,1.7,.5,1)}.card:active{scale:.975;transition-duration:.12s}
-.card span{display:block;height:100%;border-radius:18px;overflow:hidden;background:var(--chip) center/cover}
-.card img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
-.card.tee span{background:#cfcfcb}.card.tee img{object-fit:contain}
-.foot{display:flex;align-items:flex-start;justify-content:center;gap:4px;padding-top:12px;transition:opacity .5s}
-.foot button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:opacity .3s,background .3s}.foot button:hover{background:var(--chip)}
-.foot button:disabled{opacity:.22;cursor:default;background:none}.foot svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.dots{display:flex;gap:7px;height:44px;align-items:center;padding:0 6px}.dots i{width:6px;height:6px;border-radius:9px;background:var(--ink);opacity:.25;transition:.5s var(--ease)}.dots i.on{opacity:1;width:18px}
-.solo .foot{visibility:hidden}
-#hint{position:fixed;inset:auto 0 10px;z-index:7;text-align:center;font-size:14px;color:var(--ink);opacity:0;filter:blur(8px);transition:.5s;pointer-events:none}
-.zoomed #hint{opacity:.8;filter:none}.zoomed .foot,.zoomed #rail{opacity:0!important;filter:blur(10px);pointer-events:none}.zoomed .edge{opacity:0}
-</style>
-<div id="work"></div>
-
-<style>
 #all .page{max-width:1640px;align-content:start;padding-top:clamp(84px,12svh,120px)}
-#all h2{font-size:clamp(52px,8vw,124px);line-height:.95;letter-spacing:-.055em}#all h2 span{color:var(--dim);opacity:.6}
+#all h2,#pricing h2{font-size:clamp(52px,min(8vw,13svh),124px);line-height:.95;letter-spacing:-.055em}.top h2 span{color:var(--dim);opacity:.6}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 40px}.top p{color:var(--dim);font-size:18px;padding-bottom:.5em}
 .pick{display:flex;gap:8px;margin:clamp(18px,3svh,30px) 0 clamp(14px,2.4svh,22px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.pick::-webkit-scrollbar{display:none}
 .pick button{flex:none;display:flex;align-items:center;gap:9px;height:46px;padding:0 19px;border-radius:99px;background:var(--chip);font-size:16px;white-space:nowrap;outline-offset:-4px}.pick small{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -111,12 +89,12 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 #grid{display:grid;gap:var(--g)}#grid{--g:14px}#grid div{display:flex;gap:var(--g)}
 .tile{flex:var(--r) 1 0;aspect-ratio:var(--r);border-radius:14px;overflow:hidden;background:var(--chip);cursor:zoom-in}.tile.tee{background:#cfcfcb}.tile img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--out)}.tile.tee img{object-fit:contain}
 @media(hover:hover){.tile:hover img{scale:1.035}}
-@media(max-width:639px){#all .page{padding-top:92px}#all h2{font-size:64px}.top p{font-size:16px;padding:0}#grid{--g:8px}.tile{border-radius:11px}.pick{margin-inline:-20px;padding-inline:20px}}
+@media(max-width:639px){#all .page{padding-top:92px}#all h2,#pricing h2{font-size:clamp(50px,16.4vw,64px)}.top p{font-size:16px;padding:0}#grid{--g:8px}.tile{border-radius:11px}.pick{margin-inline:-20px;padding-inline:20px}}
 #big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);animation:fade .45s}
 #big img{position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background:#cfcfcb}
 #big button{position:absolute;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:opacity .3s}#big button:disabled{opacity:.3;cursor:default}#big svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#big .p{left:calc(50% - 81px)}#big .x{left:calc(50% - 23px);font-size:24px;line-height:1}#big .n{left:calc(50% + 35px)}
 </style>
-<section class="stop txt" id="all" data-label="All work" aria-labelledby="allh"><div class="page">
+<section class="stop txt" id="all" data-label="Work" aria-labelledby="allh"><div class="page">
 <div class="top"><h2 id="allh">My <span>work</span></h2><p>Tap anything to see it bigger.</p></div>
 <div class="pick" id="pick" role="group" aria-label="Type of work"></div><div id="grid"></div></div></section>
 <dialog id="big" aria-label="Enlarged piece"><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
@@ -128,18 +106,22 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .list{list-style:none;margin:clamp(24px,4svh,44px) 0 0;padding:0;border-bottom:1px solid var(--line)}.list li{border-top:1px solid var(--line)}.list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 24px;gap:4px 32px;align-items:center;width:100%;text-align:left;padding:clamp(10px,1.6svh,17px) 0;transition:padding .5s var(--ease)}.list b{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em}.list span{color:var(--dim)}
 .list i{width:9px;height:9px;border:solid var(--ink);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);opacity:.3;transition:.4s var(--ease)}.list button:hover{padding-left:10px}.list button:hover i{opacity:1;translate:5px 0}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(26px,4.5svh,50px)}.three p{margin-top:6px;color:var(--dim);text-wrap:pretty}
-.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(28px,5svh,54px)}.ways button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:clamp(20px,2.4vw,30px);border-radius:20px;background:var(--chip);transition:background 1s var(--out)}
-.ways b{font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.025em}.ways span{color:var(--dim);margin-bottom:14px;text-wrap:pretty}.ways em{font-style:normal;margin-top:auto;font-weight:500;border-bottom:1px solid}
-@media(max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr);gap:20px}}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(20px,3.4svh,38px)}
+.plan{display:flex;flex-direction:column;padding:clamp(20px,2vw,30px);border-radius:24px;background:var(--chip)}.plan.main{background:var(--ink);color:var(--bg);--dim:color-mix(in srgb,var(--bg) 68%,var(--ink));--line:color-mix(in srgb,var(--bg) 20%,var(--ink))}
+.cost{margin-top:clamp(12px,2.4svh,24px);color:var(--dim);white-space:nowrap}.cost b{font-weight:500;font-size:clamp(40px,4.3vw,62px);line-height:1;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:lining-nums}.plan.main .cost b{color:var(--bg)}
+.for{margin-top:8px;color:var(--dim);text-wrap:pretty}.plan ul{list-style:none;margin:clamp(14px,2.2svh,22px) 0 clamp(18px,3svh,30px);padding:clamp(14px,2.2svh,22px) 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.plan li{display:flex;gap:10px;align-items:center}.plan li svg{flex:none;width:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plan .btn{margin-top:auto;width:100%;height:50px}.plan.main .btn{background:var(--bg);color:var(--ink)}.plan.main .btn:hover{box-shadow:none}.plan.main .btn:focus-visible{outline-color:var(--bg)}
+#pricing .page{max-width:1400px}#pricing .three{margin-top:clamp(22px,3.6svh,40px);padding-inline:4px}
+@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:639px){.txt .page{padding:84px 20px 64px}.list button{grid-template-columns:minmax(0,1fr) 24px}.list span{grid-row:2}.list i{grid-area:1/2/3/3}}
 </style>
 <section class="stop txt" id="services" data-label="Services"><div class="page"><h2>What I can help with</h2>
 <p class="lead">Tap one to get started.</p>
 <ul class="list"><li><button data-ask="Sermon series"><b>Sermon series</b><span>Title art, slides, lower thirds and social posts</span><i aria-hidden="true"></i></button></li><li><button data-ask="Events"><b>Events</b><span>Announcements, signage and everything on screen</span><i aria-hidden="true"></i></button></li><li><button data-ask="Social"><b>Social</b><span>Posts, stories and carousels</span><i aria-hidden="true"></i></button></li><li><button data-ask="Kids and students"><b>Kids and students</b><span>Series art, weekly nights, camps and shirts</span><i aria-hidden="true"></i></button></li><li><button data-ask="Print"><b>Print</b><span>Booklets, mailers, banners and signs</span><i aria-hidden="true"></i></button></li><li><button data-ask="Merch"><b>Merch</b><span>Shirts and hoodies, ready for your printer</span><i aria-hidden="true"></i></button></li><li><button data-ask="Screens"><b>Screens</b><span>Openers, song visuals and LED backgrounds</span><i aria-hidden="true"></i></button></li><li><button data-ask="Music"><b>Music</b><span>Cover art, tour merch and release graphics</span><i aria-hidden="true"></i></button></li></ul></div></section>
 
-<section class="stop txt" id="monthly" data-label="Monthly"><div class="page"><h2>Working together</h2><p class="lead">It’s simple, and you always work with me directly.</p>
-<div class="three"><div><h3>Send what’s coming up</h3><p>A sentence is enough. You choose what goes first.</p></div><div><h3>We agree on a direction</h3><p>For bigger pieces, you see the idea before I build it all out.</p></div><div><h3>You get the files</h3><p>Sized for your screens, feeds and printer, with the source files.</p></div></div>
-<div class="ways"><button data-ask data-how="One project"><b>One project</b><span>A series, an event, a shirt or a cover. You get a price before we start.</span><em>Start a project</em></button><button data-ask data-how="Every month"><b>Every month</b><span>I keep up with whatever is coming. One flat rate, agreed before we start.</span><em>Ask about monthly</em></button></div></div></section>
+<section class="stop txt" id="pricing" data-label="Pricing" aria-labelledby="prh"><div class="page"><div class="top"><h2 id="prh">Simple <span>pricing</span></h2><p>One project at a time, or every month.</p></div>
+<div class="plans"><article class="plan"><h3>One project</h3><p class="cost"><span>From </span><b>$350</b></p><p class="for">A series, an event, a shirt or a cover.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Exact price before we start</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Work with me directly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Source files included</li></ul><button class="btn solid" data-ask data-how="One project" data-next="Let’s talk">Start a project</button></article><article class="plan main"><h3>Monthly</h3><p class="cost"><b>$1,500</b><span> / month</span></p><p class="for">For steady work, week to week.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Unlimited requests</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>2 active at a time</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Unlimited revisions</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Work with me directly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Source files included</li></ul><button class="btn solid" data-ask data-how="Monthly" data-next="Let’s talk">Go monthly</button></article><article class="plan"><h3>Monthly plus</h3><p class="cost"><b>$2,500</b><span> / month</span></p><p class="for">For more campuses, or more going on.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Everything in Monthly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>3 active at a time</li></ul><button class="btn solid" data-ask data-how="Monthly plus" data-next="Let’s talk">Go monthly plus</button></article></div>
+<div class="three"><div><h3>Send what’s coming up</h3><p>A sentence is enough. You choose what goes first.</p></div><div><h3>We agree on a direction</h3><p>For bigger pieces, you see the idea before I build it all out.</p></div><div><h3>You get the files</h3><p>Sized for your screens, feeds and printer, with the source files.</p></div></div></div></section>
 
 <style>
 #about .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
@@ -182,7 +164,6 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 <div data-step="1"><h2 id="askh">What do you need?</h2><fieldset><legend>Pick as many as you like</legend><div class="chips" id="need"></div></fieldset><fieldset><legend>How often?</legend><div class="chips" id="how"></div></fieldset><div class="go"><button type="button" class="btn solid" id="nextstep">Next</button></div></div>
 <div data-step="2"><h2>Where should I reply?</h2><div class="two2"><div class="f"><label class="t" for="nm">Name</label><input class="field" id="nm" required autocomplete="name"></div><div class="f"><label class="t" for="em">Email</label><input class="field" id="em" type="email" required autocomplete="email"></div></div><div class="f"><label class="t" for="org">Church or artist <small>optional</small></label><input class="field" id="org" autocomplete="organization"></div><div class="f"><label class="t" for="note">Anything else? <small>optional, dates help</small></label><textarea class="field" id="note" rows="3"></textarea></div><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="go"><button type="button" class="btn" id="back">Back</button><button class="btn solid" id="sendit">Send</button></div></div></form>
 <div class="done" hidden tabindex="-1"><h2></h2><p></p><div class="acts"></div></div></dialog>
-<div id="hint">Scroll or click to exit</div>
 
 <style>
 #rail{position:fixed;left:0;top:50%;z-index:6;font:13px/1 Inter,system-ui,sans-serif;transition:opacity .6s,filter .6s;animation:railin 1.2s 1s var(--ease) backwards}
@@ -190,16 +171,13 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 #rail::before{content:"";position:absolute;left:12px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 #bar{position:absolute;left:26px;top:0;will-change:transform}
 #bar button{position:absolute;left:0;height:28px;margin-top:-14px;white-space:nowrap;text-align:left;padding-right:12px}
-#bar button.tick{height:12px;margin-top:-6px;width:34px}#bar .tick::before{content:"";display:block;width:11px;height:1px;background:currentColor;transition:width .4s var(--ease)}
-#bar .tick:hover::before,#bar .tick.on::before{width:24px}
-@media(max-width:1000px){.card{--max:calc(100vw - 250px)}.work .page{--h:min(63svh,100vw - 250px)}}
-@media(max-width:639px){#rail{display:none}.card{--max:84vw}.work .page{--h:min(56svh,84vw)}.fan{--w:50vw;bottom:3svh}#home .page{padding-top:15svh}}
+@media(max-width:639px){#rail{display:none}.fan{--w:50vw;bottom:3svh}#home .page{padding-top:15svh}}
 </style>
 <nav id="rail" aria-label="Projects"><div id="bar"></div></nav>
 
 <script>
 {
-const MOTION={tilt:5,perspective:512,blur:36,sideTilt:12,settle:[170,27],glide:13,kick:8}; // everything follows the scroll position. settle is a spring with no bounce, for the ruler and stretched edges. glide is how fast a flick lands
+const MOTION={tilt:5,perspective:512,blur:36,settle:[170,27],glide:13,kick:8}; // everything follows the scroll position. settle is a spring with no bounce, for the ruler. glide is how fast a flick lands
 const CDN='https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
 const SQ=1,W=16/9,P=800/533;
 // name on the ruler, glow colour, pieces, heading. Each piece: [file, title, line under it, shape, full size path on the CDN]
@@ -256,21 +234,15 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const still=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const behavior=()=>still.matches?'auto':'smooth';
 const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M20 12H4m6-6-6 6 6 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`;
-$('#work').outerHTML=GROUPS.map(([g,,c,h],i)=>`<section class="stop work" id="w${i}" data-g="${i}" aria-label="${g}"><div class="page">
-<div class="track">${c.map(([f,t,s,r,u],k)=>`<button class="card${f.startsWith('t_')?' tee':''}" style="--r:${r}" aria-label="Enlarge ${t}, ${s}"><span data-bg="${f}"><img ${i||k?'loading="lazy"':''} decoding="async" sizes="(max-width:639px) 84vw, min(${(66*r).toFixed(0)}vh, 74vw)" srcset="${[1000,1500,2500].map(w=>`${CDN+u}?format=${w}w ${w}w`).join()}" src="${CDN+u}?format=1500w" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${f}.webp'" alt="" draggable="false"></span></button>`).join('')}</div>
-<div class="foot"><button class="prev" aria-label="Previous piece" disabled>${arrow(-1)}</button><div class="dots">${c.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div><button class="next" aria-label="Next piece">${arrow(1)}</button></div></div></section>`).join('');
-
 // the hand of covers on the first screen
-const FAN=['fathers','swn','rts','expect','ptlf','summer','elmar'].map(f=>{const g=GROUPS.findIndex(q=>q[2].some(c=>c[0]==f));return[g,GROUPS[g][2].findIndex(c=>c[0]==f)]});
-$('#fan').innerHTML=FAN.map(([g,c],n)=>{const q=GROUPS[g][2][c];return`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-g="${g}" data-c="${c}" aria-label="Go to ${q[1]}"><img src="${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`}).join('');
+const FAN=['fathers','swn','rts','expect','ptlf','summer','elmar'].map(f=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f));
+$('#fan').innerHTML=FAN.map((q,n)=>`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-k="${n}" aria-label="Enlarge ${q[1]}"><img src="${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`).join('');
 
-const stops=$$('.stop').map((el,i)=>{const track=$('.track',el);return{el,i,page:$('.page',el),track,p:i?1:0,x:0,k:0,ox:0,gap:0,foot:$('.foot',el),cards:$$('.card',el),data:GROUPS[el.dataset.g]}});
+const stops=$$('.stop').map((el,i)=>({el,i,page:$('.page',el),y:0}));
 
 // the ruler
 const bar=$('#bar'),marks=[];let y=0;
-stops.forEach(s=>{const n=s.data?s.data[2].length:1;s.y=[];
- for(let k=0;k<n;k++){const b=document.createElement('button');if(k){b.className='tick';b.tabIndex=-1;b.setAttribute('aria-hidden','true')}else b.textContent=s.data?s.data[0]:s.el.dataset.label;
-  y+=k?(k==1?24:13):s.i?36:0;b.style.top=y+'px';b.onclick=()=>go(s.i,k);bar.append(b);s.y.push(y);marks.push({b,y,s,k})}});
+stops.forEach(s=>{const b=document.createElement('button');b.textContent=s.el.dataset.label;s.y=y+=s.i?36:0;b.style.top=y+'px';b.onclick=()=>go(s.i);bar.append(b);marks.push({b,y,s})});
 
 // a spring that keeps its speed between frames. Returns true while it is still moving
 let dt=1/60;
@@ -280,18 +252,9 @@ const gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAni
 function glide(el,prop,to,w=MOTION.glide,done){halt(el);const from=el[prop],t0=performance.now(),g={};if(still.matches||Math.abs(to-from)<1){el[prop]=to;done?.();return}
  el.style.scrollSnapType='none';gliding.set(el,g);const step=n=>{const t=Math.max(0,n-t0)/1000,left=Math.exp(-w*t)*(1+(w-MOTION.kick)*t);if(left<.0012||t>1.6){el[prop]=to;halt(el);done?.();return}el[prop]=to-(to-from)*left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
 addEventListener('touchstart',()=>[...gliding.keys()].forEach(halt),{passive:true});
-const mid=(s,k)=>{const c=s.cards[k];return clamp(c.offsetLeft+c.offsetWidth/2-s.track.clientWidth/2,0,s.track.scrollWidth-s.track.clientWidth)};
-const slide=(s,k,b)=>{if(!s.cards[k])return;if(b=='auto'){halt(s.track);s.track.scrollLeft=mid(s,k)}else glide(s.track,'scrollLeft',mid(s,k))};
-function go(i,k){unzoom();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now);if(k!=null&&s.track)slide(s,k,s.i==now?'':'auto');glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?9:MOTION.glide)}
+function go(i){const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now);glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?9:MOTION.glide)}
 
 let now=0,raf=0,rail=0,lastF=0;const rl={y:0};
-function caption(s){$$('.dots i',s.el).forEach((e,k)=>e.classList.toggle('on',k==s.k));$('.prev',s.el).disabled=!s.k;$('.next',s.el).disabled=s.k==s.cards.length-1}
-function measure(){stops.forEach(s=>{if(!s.track)return;s.th=s.track.offsetHeight;s.tt=s.track.offsetTop;s.ch=s.cards.map(c=>c.offsetHeight);s.gap||=(s.th-s.ch[s.k])/2})}
-function cardsFrame(s){const t=s.track,mid=t.scrollLeft+t.clientWidth/2,c=s.cards.map(e=>e.offsetLeft+e.offsetWidth/2);let best=0;
- c.forEach((m,k)=>{if(Math.abs(m-mid)<Math.abs(c[best]-mid))best=k;const d=clamp((m-mid)/(s.cards[k].offsetWidth||1),-1.6,1.6),a=Math.abs(d),e=s.cards[k].firstChild;
-  e.style.opacity=1-Math.min(a,1)*.68;const drag=s.ox;e.style.transform=still.matches||a<.002&&Math.abs(drag)<.05?'':`translateX(${drag.toFixed(1)}px) perspective(1100px) rotateY(${(-d*MOTION.sideTilt).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.06).toFixed(4)})`;e.style.transformOrigin=d>0?'0 50%':'100% 50%'});
- let x=best;for(let k=0;k<c.length-1;k++)if(mid>=c[k]&&mid<=c[k+1])x=k+(mid-c[k])/(c[k+1]-c[k]);s.x=x;
- if(best!=s.k){s.k=best;caption(s)}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
  const R=stops.map(s=>s.el.getBoundingClientRect());
  stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
@@ -303,19 +266,14 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
    st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3))}}
-  st.pointerEvents=d>.5?'none':'';
-  if(s.track){const ch=s.ch[s.k],gap=(s.th-ch)/2,top=s.tt+gap;
-   // the dots stay put. The card leans towards the middle of the screen, so it glides over them and uncovers them as it lands
-   s.track.style.translate=still.matches?'':`0 ${(-goal*(goal>0?top+18:vh-top-ch+18)).toFixed(1)}px`;
-   if(spring(s,'gap',gap,MOTION.settle,.1))busy=true;s.foot.style.translate=`0 ${(-s.gap).toFixed(1)}px`;
-   if(s.ox&&!s.held){if(spring(s,'ox',0,MOTION.settle,.1))busy=true;cardsFrame(s)}}});
+  st.pointerEvents=d>.5?'none':'';});
  // position on the ruler, blended between the two stops on screen
- const at=s=>{const k=Math.floor(s.x);return s.y[k]+((s.y[k+1]??s.y[k])-s.y[k])*(s.x-k)};
+ const at=s=>s.y;
  const s=stops[near],n=stops[near+(R[near].top>0?-1:1)],f=n?Math.min(nd,1):0,goal=at(s)+(n?(at(n)-at(s))*f:0);
  if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.settle,.08))busy=true;rail=rl.y;
  bar.style.transform=`translateY(${-rail}px)`;
- marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s&&m.k==s.k;m.b.classList.toggle('on',on);m.b.style.opacity=m.s==s&&!m.k||on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
- if(near!=now){unzoom();now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to=='all'?!!s.data||s.el.id=='all':l.dataset.to=='services'?/services|monthly/.test(s.el.id):l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.data?s.data[1]:s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
+ marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
+ if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{raf||=requestAnimationFrame(frame)};
 // wheel and trackpad: one flick moves one screen
@@ -323,45 +281,21 @@ const tick=()=>{raf||=requestAnimationFrame(frame)};
 addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now],r=s.el.getBoundingClientRect();
  if(n-last>160){lock=false;acc=0}last=n;const same=prev;prev=a;
  if(lock){e.preventDefault();if(n-at>540&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;acc=0}else return}
- if(zoomed){e.preventDefault();unzoom();lock=true;at=n;return}
  if(r.height>innerHeight+6&&(dir>0?r.bottom>innerHeight+4:r.top<-4))return; // a long page scrolls normally until its end
  if(dir<0&&!now&&scrollY<=1)return; // the pull to refresh takes it from here
  e.preventDefault();acc+=dir*a;if(Math.abs(acc)<14||now+dir<0||now+dir>=stops.length)return;
  lock=true;at=n;acc=0;go(now+dir)},{passive:false})}
-addEventListener('scroll',()=>{if(zoomed&&Math.abs(zoomed.el.getBoundingClientRect().top)>12)unzoom();tick()},{passive:true});
-const layout=()=>{measure();stops.forEach(s=>s.track&&cardsFrame(s));tick()};
-addEventListener('resize',()=>{unzoom();stops.forEach(s=>s.track&&slide(s,s.k,'auto'));layout()});still.addEventListener('change',layout);
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);still.addEventListener('change',tick);
 
-// enlarge
-let zoomed=null;
-function zoom(s){const c=s.cards[s.k],k=Math.min(innerHeight*.92/c.offsetHeight,innerWidth*.95/c.offsetWidth),r=s.track.getBoundingClientRect();
- zoomed=s;root.classList.add('zoomed');const big=$('img',c);if(big.srcset)big.sizes=Math.ceil(c.offsetWidth*Math.max(1,k))+'px';s.track.style.transform=`translateY(${innerHeight/2-(r.top+r.height/2)}px) scale(${Math.max(1,k)})`}
-function unzoom(){if(!zoomed)return;zoomed.track.style.transform='';zoomed=null;root.classList.remove('zoomed')}
-
-stops.forEach(s=>{if(!s.track)return;const t=s.track;
- t.addEventListener('scroll',()=>{cardsFrame(s);tick()},{passive:true});
- $('.prev',s.el).onclick=()=>slide(s,s.k-1);$('.next',s.el).onclick=()=>slide(s,s.k+1);
- let from=null,moved=false;
- t.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType=='mouse'&&!e.button)from={x:e.clientX,l:t.scrollLeft,k:s.k}});
- addEventListener('pointermove',e=>{if(!from)return;const d=e.clientX-from.x;if(Math.abs(d)>6&&!moved){moved=true;halt(t);s.held=true;t.classList.add('drag')}if(moved){const w=from.l-d,c=clamp(w,0,mid(s,s.cards.length-1)),lo=mid(s,0);t.scrollLeft=clamp(c,lo,9e9);const over=w<lo?lo-w:w>c?c-w:0;s.ox=Math.sign(over)*130*(1-Math.exp(-Math.abs(over)/260));s.ox_v=0;cardsFrame(s);tick()}});
- addEventListener('pointerup',e=>{if(!from)return;const d=e.clientX-from.x,k=from.k;from=null;s.held=false;if(!moved)return;tick();
-  slide(s,clamp(s.k==k&&Math.abs(d)>50?k-Math.sign(d):s.k,0,s.cards.length-1));t.classList.remove('drag')});
- s.cards.forEach((c,k)=>{c.onclick=()=>{if(moved)return;if(k!=s.k)slide(s,k);else zoomed?unzoom():zoom(s)};
-  c.addEventListener('focus',()=>{if(c.matches(':focus-visible')&&k!=s.k)slide(s,k)})});});
-
-addEventListener('click',e=>{if(zoomed&&!e.target.closest('.card'))unzoom()});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
- if(e.key=='Escape')unzoom();
- else if(s.track&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();slide(s,clamp(s.k+(e.key=='ArrowRight'?1:-1),0,s.cards.length-1))}
- else if((e.key=='ArrowDown'&&now<stops.length-1&&s.el.getBoundingClientRect().bottom<innerHeight+5)||(e.key=='ArrowUp'&&s.el.getBoundingClientRect().top>-5)){e.preventDefault();go(now+(e.key=='ArrowDown'?1:-1))}});
-$$('#fan button').forEach(b=>b.onclick=()=>go(stops.findIndex(s=>s.el.id=='w'+b.dataset.g),+b.dataset.c));
+ if((e.key=='ArrowDown'&&now<stops.length-1&&s.el.getBoundingClientRect().bottom<innerHeight+5)||(e.key=='ArrowUp'&&s.el.getBoundingClientRect().top>-5)){e.preventDefault();go(now+(e.key=='ArrowDown'?1:-1))}});
 const to=id=>go(stops.findIndex(s=>s.el.id==id));$$('[data-to]').forEach(b=>b.onclick=()=>to(b.dataset.to));
 $('#theme').onclick=()=>{const l=root.classList.toggle('light');try{localStorage.setItem('ng-mode',l?'light':'dark')}catch{}};
 try{if(localStorage.getItem('ng-mode')=='dark')root.classList.remove('light')}catch{}
 
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
-const grid=$('#grid'),big=$('#big'),full=q=>`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0;
+const grid=$('#grid'),big=$('#big'),full=q=>`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
 const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${CDN+q[4]}?format=750w" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
 function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,best=[0],from=[];
  for(let j=1;j<=n;j++){best[j]=1e9;for(let i=j-1,sum=0;i>=0&&j-i<9;i--){sum+=list[i][3];const c=best[i]+Math.log((W-gap*(j-i-1))/sum/aim)**2;if(c<best[j]){best[j]=c;from[j]=i}}}
@@ -373,32 +307,33 @@ $$('#pick button').forEach((b,i)=>b.onclick=()=>{if(i==kind)return;kind=i;$$('#p
  fill();if(!still.matches)grid.animate([{opacity:0,filter:'blur(18px)'},{opacity:1,filter:'blur(0)'}],{duration:650,easing:'cubic-bezier(.16,1,.3,1)'});tick()});
 addEventListener('resize',()=>{if(grid.clientWidth!=wide)fill()});fill();
 // enlarge from the grid: the piece grows out of its place, and goes back to it
-const pic=$('img',big),tileOf=k=>$(`[data-k="${k}"]`,grid);
+const pic=$('img',big),tileOf=k=>$(`[data-k="${k}"]`,from);
 function place(q){const r=q[3],pad=innerWidth<640?12:40,h=Math.min(innerHeight-74-Math.max(pad,20),(innerWidth-pad*2)/r),w=h*r;Object.assign(pic.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:(innerHeight-74-h)/2+6+'px'})}
-function show(k,dir){const list=KINDS[kind][1],q=list[k],t=$('img',tileOf(k));open=k;pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=t.currentSrc||t.src;place(q);const f=new Image();f.onload=()=>{if(open==k&&big.open)pic.src=f.src};f.src=full(q);
+function show(k,dir){const list=set,q=list[k],t=$('img',tileOf(k));open=k;pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=t.currentSrc||t.src;place(q);const f=new Image();f.onload=()=>{if(open==k&&big.open)pic.src=f.src};f.src=full(q);
  $('.p',big).disabled=!k;$('.n',big).disabled=k==list.length-1;if(dir&&!still.matches)pic.animate([{opacity:0,filter:'blur(16px)'},{opacity:1,filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})}
-const grow=back=>{const a=tileOf(open).getBoundingClientRect(),b=pic.getBoundingClientRect(),f=[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transformOrigin:'0 0',transform:'none'}];return pic.animate(back?f.reverse():f,{duration:back?320:560,easing:'cubic-bezier(.16,1,.3,1)',fill:back?'forwards':'none'})};
-grid.onclick=e=>{const t=e.target.closest('.tile');if(!t)return;root.classList.add('asking');big.showModal();show(+t.dataset.k);$('.x',big).focus({focusVisible:false});if(!still.matches)grow()};
+const grow=back=>{const e=tileOf(open),a=e.getBoundingClientRect(),b=pic.getBoundingClientRect(),f=[{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${e.offsetWidth/b.width})`},{transform:'none'}];return pic.animate(back?f.reverse():f,{duration:back?320:560,easing:'cubic-bezier(.16,1,.3,1)',fill:back?'forwards':'none'})};
+const view=(box,list,k)=>{from=box;set=list;root.classList.add('asking');big.showModal();show(k);$('.x',big).focus({focusVisible:false});if(!still.matches)grow()};
+grid.onclick=e=>{const t=e.target.closest('.tile');if(t)view(grid,KINDS[kind][1],+t.dataset.k)};$$('#fan button').forEach((b,k)=>b.onclick=()=>view($('#fan'),FAN,k));
 let shutting=false;async function shut(){if(shutting)return;shutting=true;const t=tileOf(open).getBoundingClientRect();let a;if(!still.matches&&t.bottom>0&&t.top<innerHeight){a=grow(true);await a.finished.catch(()=>{})}big.close();a?.cancel();shutting=false}
-const turn=d=>{if(!shutting&&KINDS[kind][1][open+d])show(open+d,d)};
+const turn=d=>{if(!shutting&&set[open+d])show(open+d,d)};
 $('.p',big).innerHTML=arrow(-1);$('.n',big).innerHTML=arrow(1);$('.p',big).onclick=()=>turn(-1);$('.n',big).onclick=()=>turn(1);
 big.addEventListener('cancel',e=>{e.preventDefault();shut()});big.addEventListener('close',()=>{root.classList.remove('asking');tileOf(open)?.focus({preventScroll:true,focusVisible:false})});
 big.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();turn(e.key=='ArrowRight'?1:-1)}});
 {let x=null,y=0,swiped=false;big.addEventListener('touchstart',e=>{swiped=false;x=e.touches.length==1&&(visualViewport?.scale??1)<1.05?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});big.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],d=t.clientX-x,v=t.clientY-y;x=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(v)){swiped=true;turn(d<0?1:-1)}else if(Math.abs(v)>70){swiped=true;shut()}});
 big.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:false});big.addEventListener('click',e=>{if(swiped){swiped=false;return}if(!e.target.closest('.p,.n'))shut()})}
-addEventListener('resize',()=>{if(big.open)place(KINDS[kind][1][open])});
+addEventListener('resize',()=>{if(big.open)place(set[open])});
 
 // labels that roll letter by letter on hover. data-next is the label it rolls to, or it repeats itself
 function label(b,t){const cut=x=>[...x].map((c,i)=>`<s style="--i:${i}">${c}</s>`).join('');b.classList.add('roll');b.innerHTML=`<l-t>${t}</l-t><l-a aria-hidden="true">${cut(t)}</l-a><l-b aria-hidden="true">${cut(b.dataset.next||t)}</l-b>`;
  const h=b.closest('button,a');if(h.rolls)return;h.rolls=1;const set=v=>h.classList.toggle('on-roll',v);h.addEventListener('pointerenter',e=>{if(e.pointerType!='touch')set(true)});h.addEventListener('pointerleave',()=>set(h.matches(':focus-visible')));h.addEventListener('focus',()=>{if(h.matches(':focus-visible'))set(true)});h.addEventListener('blur',()=>set(false))}
-$$('.btn:not(.ic),.lk,.ways em,.pick span').forEach(b=>label(b,b.textContent));
+$$('.btn:not(.ic),.lk,.pick span').forEach(b=>label(b,b.textContent));
 // sign ups go to this inbox through formsubmit.co. If a send fails, the visitor gets the same message as a ready made email
 const INBOX='nategoyco@gmail.com',ask=$('#ask'),form=$('form',ask),done=$('.done',ask);
 const post=async d=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('https://formsubmit.co/ajax/'+INBOX,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_template:'table',_captcha:'false',...d})});const j=await q.json();return q.ok&&String(j.success)=='true'}catch{return false}finally{clearTimeout(t)}};
 const chips=(id,type,list)=>$(id).innerHTML=list.map(t=>`<label><input type="${type}" name="${id.slice(1)}" value="${t}"><span>${t}</span></label>`).join('');
-chips('#need','checkbox',[...$$('.list b').map(b=>b.textContent),'Branding','Something else']);chips('#how','radio',['One project','Every month','Not sure yet']);
+chips('#need','checkbox',[...$$('.list b').map(b=>b.textContent),'Branding','Something else']);chips('#how','radio',['One project','Monthly','Monthly plus','Not sure yet']);
 const got=id=>$$(id+' input:checked').map(i=>i.value).join(', '),at=n=>{form.dataset.at=n;$('#stepn').textContent=n+' of 2';ask.scrollTop=0};
-function openAsk(b){unzoom();form.hidden=false;done.hidden=true;at(1);if(b.dataset.ask)$$('#need input').forEach(i=>{if(i.value==b.dataset.ask)i.checked=true});if(b.dataset.how)$$('#how input').forEach(i=>i.checked=i.value==b.dataset.how);root.classList.add('asking');ask.showModal()}
+function openAsk(b){form.hidden=false;done.hidden=true;at(1);if(b.dataset.ask)$$('#need input').forEach(i=>{if(i.value==b.dataset.ask)i.checked=true});if(b.dataset.how)$$('#how input').forEach(i=>i.checked=i.value==b.dataset.how);root.classList.add('asking');ask.showModal()}
 $$('[data-ask]').forEach(b=>b.onclick=()=>openAsk(b));$('.x',ask).onclick=()=>ask.close();ask.addEventListener('close',()=>root.classList.remove('asking'));ask.addEventListener('pointerdown',e=>{const q=ask.getBoundingClientRect();if(e.target==ask&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))ask.close()});
 $('#nextstep').onclick=()=>{at(2);if(matchMedia('(hover:hover)').matches)$('#nm').focus()};$('#back').onclick=()=>at(1);
 function finish(title,text,acts){form.hidden=true;done.hidden=false;$('h2',done).textContent=title;$('p',done).textContent=text;const a=$('.acts',done);a.textContent='';acts.forEach(([t,href,fn])=>{const b=document.createElement(href?'a':'button');b.className='btn'+(a.children.length?'':' solid');label(b,t);if(href)b.href=href;else b.onclick=()=>fn(b);a.append(b)});done.focus()}
@@ -413,7 +348,7 @@ $('#later').addEventListener('submit',async e=>{e.preventDefault();const m=$('#l
 {const PULL={go:.6,reach:.3,drop:74,blur:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
 const el=$('#bloom'),kids=[...$('#home .page').children],railEl=$('#rail'),ease=t=>1-(1-t)**3,sm=t=>(t=clamp(t,0,1))*t*(3-2*t);
 let goal=0,p=0,on=false,run=0,busy=false,buzzed=false;
-const ready=()=>!root.classList.contains('asking')&&!busy&&!still.matches&&!zoomed&&scrollY<=1;
+const ready=()=>!root.classList.contains('asking')&&!busy&&!still.matches&&scrollY<=1;
 const body=(v,b)=>{kids.forEach(k=>{k.style.translate=v?`0 ${(v*PULL.drop).toFixed(1)}px`:'';k.style.filter=b>.02?`blur(${(b*PULL.blur).toFixed(1)}px)`:''})};
 // ry: how far the light reaches. core: how much of it is pure white. a: strength. shade: the grey around it. hole: calm page colour opening up behind the wave
 function light(ry,rx,core,a,shade,hole,tint=1){const c=(q,at)=>`rgba(${q.split(',').map(v=>Math.round(255-(255-v)*tint))},${(at*a).toFixed(3)}) `,m=k=>(core+(1-core)*k)*100+'%',lit=root.classList.contains('light'),bg=lit?'255,255,255':'0,0,0';
@@ -432,7 +367,7 @@ function burst(){busy=true;cancelAnimationFrame(run);run=0;goal=0;const p0=p,vh=
  (function step(n){const t=clamp((n-t0)/PULL.wave,0,1),e=sm(t*.62)*.35+ease(t)*.65;
   light(r0+(far-r0)*e,x0+(far*1.05-x0)*e,.16+.2*p0+(.5-.2*p0)*e,1,(1-sm(t*2.6))*sm(p0*1.1),far*1.75*sm((t-.2)*1.25),1-.85*sm(t*2.4));body(p0*(1-ease(t)),(1-sm(t*3.2))*sm((p0-.22)*1.4));
   if(t<1)return requestAnimationFrame(step);
-  el.style.background='var(--bg)';p=0;body(0,0);root.classList.add('replay');stops.forEach(s=>s.track&&slide(s,0,'auto'));
+  el.style.background='var(--bg)';p=0;body(0,0);root.classList.add('replay');
   setTimeout(()=>{railEl.style.opacity='';void root.offsetWidth;root.classList.remove('replay');el.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>{el.style.visibility='';el.style.background='';busy=false}},220)})(t0)}
 // touch
 let t0=null;
@@ -450,9 +385,6 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
  if(!fresh||busy||e.deltaY>=0&&!on||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  sum=Math.max(0,sum-e.deltaY*(e.deltaMode?16:1));pull(sum*.75);clearTimeout(idle);const end=()=>{fresh=false;sum=0;drop()};if(p>PULL.go+.14&&Math.abs(e.deltaY)<8)end();else idle=setTimeout(end,190)},{passive:true})}
 
-// a small copy shows straight away, then the full size file takes over
-const soon=new IntersectionObserver(es=>es.forEach(({isIntersecting,target:e})=>{if(!isIntersecting)return;soon.unobserve(e);const m=$('img',e);if(m.complete&&m.naturalWidth)return;e.style.backgroundImage=`url(img/${e.dataset.bg}.webp)`;m.addEventListener('load',()=>setTimeout(()=>e.style.backgroundImage='',300),{once:true})}),{rootMargin:'150% 60%'});$$('[data-bg]').forEach(e=>soon.observe(e));
-layout();document.fonts?.ready.then(layout);
-
+tick();document.fonts?.ready.then(tick);
 }
 </script></body></html>
