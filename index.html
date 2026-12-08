@@ -90,13 +90,17 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .tile{flex:var(--r) 1 0;aspect-ratio:var(--r);border-radius:14px;overflow:hidden;background:var(--chip);cursor:zoom-in}.tile.tee{background:#cfcfcb}.tile img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--out)}.tile.tee img{object-fit:contain}
 @media(hover:hover){.tile:hover img{scale:1.035}}
 @media(max-width:639px){#all .page{padding-top:92px}#all h2,#pricing h2{font-size:clamp(50px,16.4vw,64px)}.top p{font-size:16px;padding:0}#grid{--g:8px}.tile{border-radius:11px}.pick{margin-inline:-20px;padding-inline:20px}}
+.band{margin-top:clamp(28px,5svh,56px);padding:clamp(24px,4svh,38px) 0 clamp(28px,4.6svh,44px);border-radius:24px;background:var(--ink);color:var(--bg);overflow:hidden;text-align:center}.band h3{font-size:15px;font-weight:400;letter-spacing:0;color:color-mix(in srgb,var(--bg) 66%,var(--ink))}
+.run{display:flex;margin-top:clamp(16px,2.6svh,26px);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.run ul{flex:none;display:flex;align-items:center;list-style:none;margin:0;padding:0;animation:run 48s linear infinite}.run:hover ul{animation-play-state:paused}.run li{flex:none;padding:0 clamp(22px,2.6vw,42px);font-weight:500;font-size:clamp(22px,2vw,30px);line-height:1.3;letter-spacing:-.035em;white-space:nowrap}.run li img{height:40px;width:auto}.run li img{filter:brightness(0)}.light .run li img{filter:brightness(0) invert(1)}@keyframes run{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.run{mask:none;-webkit-mask:none}.run ul{flex:1;flex-wrap:wrap;justify-content:center;gap:8px 0}.run ul+ul{display:none}}
 #big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);animation:fade .45s}
 #big img{position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background:#cfcfcb}
 #big button{position:absolute;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:opacity .3s}#big button:disabled{opacity:.3;cursor:default}#big svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#big .p{left:calc(50% - 81px)}#big .x{left:calc(50% - 23px);font-size:24px;line-height:1}#big .n{left:calc(50% + 35px)}
 </style>
 <section class="stop txt" id="all" data-label="Work" aria-labelledby="allh"><div class="page">
 <div class="top"><h2 id="allh">My <span>work</span></h2><p>Tap anything to see it bigger.</p></div>
-<div class="pick" id="pick" role="group" aria-label="Type of work"></div><div id="grid"></div></div></section>
+<div class="pick" id="pick" role="group" aria-label="Type of work"></div><div id="grid"></div><div class="band"><h3>Churches and artists I’ve worked with</h3><div class="run" id="run"></div></div></div></section>
 <dialog id="big" aria-label="Enlarged piece"><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
 
 <style>
@@ -293,6 +297,9 @@ const to=id=>go(stops.findIndex(s=>s.el.id==id));$$('[data-to]').forEach(b=>b.on
 $('#theme').onclick=()=>{const l=root.classList.toggle('light');try{localStorage.setItem('ng-mode',l?'light':'dark')}catch{}};
 try{if(localStorage.getItem('ng-mode')=='dark')root.classList.remove('light')}catch{}
 
+// the moving row of names. To use a logo, add its file after the name: ['Liquid Church','img/liquid-logo.svg']
+const WITH=[['Liquid Church'],['Brandon Lake'],['The Word Church'],['Phil Wickham'],['CO Church'],['Pat Barrett'],['Avenue Tampa'],['Maverick City Music'],['The Life Christian Church'],['Naomi Raine'],['Nona Students'],['Travis Greene']];
+$('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([n,f])=>`<li>${f?`<img src="${f}" alt="${n}">`:n}</li>`).join('')}</ul>`).join('');
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
 const grid=$('#grid'),big=$('#big'),full=q=>`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
