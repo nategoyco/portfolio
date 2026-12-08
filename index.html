@@ -104,7 +104,8 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 <dialog id="big" aria-label="Enlarged piece"><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
 
 <style>
-.txt{height:auto;min-height:100vh;min-height:100svh}.txt .page{height:auto;min-height:100svh;max-width:1180px;margin:auto;padding:84px 40px 64px 136px;display:grid;align-content:center}
+/* a section with more than fits scrolls inside itself, so a swipe stops at its bottom and the next swipe moves on */
+.txt{overflow:hidden auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.txt::-webkit-scrollbar{display:none}.txt .page{height:auto;min-height:100%;max-width:1180px;margin:auto;padding:84px 40px 64px 136px;display:grid;align-content:center}
 .txt h2{font-weight:500;font-size:clamp(34px,4.2vw,58px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}.txt h3{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:0}
 .lead{max-width:52ch;margin-top:14px;font-size:18px;color:var(--dim);text-wrap:pretty}
 .list{list-style:none;margin:clamp(24px,4svh,44px) 0 0;padding:0;border-bottom:1px solid var(--line)}.list li{border-top:1px solid var(--line)}.list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 24px;gap:4px 32px;align-items:center;width:100%;text-align:left;padding:clamp(10px,1.6svh,17px) 0;transition:padding .5s var(--ease)}.list b{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em}.list span{color:var(--dim)}
@@ -255,18 +256,25 @@ const spring=(o,k,goal,[st,da],eps=.0006)=>{const v=k+'_v';o[v]??=0;for(let n=0;
 const gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);el.style.scrollSnapType='';gliding.delete(el)};
 function glide(el,prop,to,w=MOTION.glide,done){halt(el);const from=el[prop],t0=performance.now(),g={};if(still.matches||Math.abs(to-from)<1){el[prop]=to;done?.();return}
  el.style.scrollSnapType='none';gliding.set(el,g);const step=n=>{const t=Math.max(0,n-t0)/1000,left=Math.exp(-w*t)*(1+(w-MOTION.kick)*t);if(left<.0012||t>1.6){el[prop]=to;halt(el);done?.();return}el[prop]=to-(to-from)*left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
-addEventListener('touchstart',()=>[...gliding.keys()].forEach(halt),{passive:true});
-function go(i){const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now);glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?9:MOTION.glide)}
+addEventListener('touchstart',()=>{[...gliding.keys()].forEach(halt);stopDrift()},{passive:true});
+const room=s=>s.i?s.el.scrollHeight-s.el.clientHeight:0;
+function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?9:MOTION.glide)}
+// wheel and keys inside a long section. Says 0 if there was nowhere to go, 2 once it reaches the edge
+let drift=null;const stopDrift=()=>{if(drift)cancelAnimationFrame(drift.id);drift=null};
+function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();const from=drift?drift.to:e.scrollTop,to=clamp(from+by,0,b);if(b<6||Math.abs(to-from)<1)return 0;halt(e);
+ if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-22*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
+ return by>0&&to>b-2||by<0&&to<2?2:1}
 
 let now=0,raf=0,rail=0,lastF=0;const rl={y:0};
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
  const R=stops.map(s=>s.el.getBoundingClientRect());
  stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
-  if(d>1.15){st.visibility='hidden';return}st.visibility='';
+  const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i)s.el.scrollTop=side<0?room(s):0;s.side=side; // off screen, wait at the edge you would come in from
+  if(d>(still.matches?.98:1.15)){st.visibility='hidden';return}st.visibility='';
   if(still.matches){st.transform=st.filter='';st.opacity=1}
   else{const p=goal,a=Math.abs(p),b=MOTION.blur*(innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
-   st.transformOrigin=p>0?'50% 0':'50% 100%';
+   st.transformOrigin=`50% ${s.el.scrollTop+(p>0?0:s.el.clientHeight)}px`;
    st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3))}}
@@ -280,19 +288,22 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
  if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{raf||=requestAnimationFrame(frame)};
-// wheel and trackpad: one flick moves one screen
-{let lock=false,at=0,last=0,acc=0,prev=0;
-addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now],r=s.el.getBoundingClientRect();
- if(n-last>160){lock=false;acc=0}last=n;const same=prev;prev=a;
- if(lock){e.preventDefault();if(n-at>540&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;acc=0}else return}
- if(r.height>innerHeight+6&&(dir>0?r.bottom>innerHeight+4:r.top<-4))return; // a long page scrolls normally until its end
+// wheel and trackpad: one flick moves one screen. A long section scrolls to its bottom and waits there for a fresh flick
+{let lock=false,at=0,last=0,acc=0,prev=0,edge=0;
+addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
+ const rest=n-last>160;last=n;const same=prev;prev=a;
+ if(edge&&dir!=edge){edge=0;lock=false;acc=0}
+ else if(rest&&!(edge&&n-at<600)){lock=false;edge=0;acc=0}
+ if(lock){e.preventDefault();if(edge?n-at>600&&a>same*1.5+12:n-at>540&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;edge=0;acc=0}else return}
+ const moved=inside(s,dir*a);if(moved){e.preventDefault();if(moved==2){lock=true;edge=dir;at=n}return}
  if(dir<0&&!now&&scrollY<=1)return; // the pull to refresh takes it from here
  e.preventDefault();acc+=dir*a;if(Math.abs(acc)<14||now+dir<0||now+dir>=stops.length)return;
- lock=true;at=n;acc=0;go(now+dir)},{passive:false})}
+ lock=true;edge=0;at=n;acc=0;go(now+dir,dir<0)},{passive:false})}
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);still.addEventListener('change',tick);
 
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
- if((e.key=='ArrowDown'&&now<stops.length-1&&s.el.getBoundingClientRect().bottom<innerHeight+5)||(e.key=='ArrowUp'&&s.el.getBoundingClientRect().top>-5)){e.preventDefault();go(now+(e.key=='ArrowDown'?1:-1))}});
+ const page=e.key=='PageDown'||e.key=='PageUp'||e.key==' '&&!e.target.closest('button,a,summary'),dir=e.key=='ArrowDown'||e.key=='PageDown'||e.key==' '&&page&&!e.shiftKey?1:e.key=='ArrowUp'||page?-1:0;
+ if(!dir)return;e.preventDefault();if(inside(s,dir*(page?innerHeight*.8:110))||e.repeat||now+dir<0||now+dir>=stops.length)return;go(now+dir,dir<0)});
 const to=id=>go(stops.findIndex(s=>s.el.id==id));$$('[data-to]').forEach(b=>b.onclick=()=>to(b.dataset.to));
 $('#theme').onclick=()=>{const l=root.classList.toggle('light');try{localStorage.setItem('ng-mode',l?'light':'dark')}catch{}};
 try{if(localStorage.getItem('ng-mode')=='dark')root.classList.remove('light')}catch{}
@@ -309,9 +320,11 @@ function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,be
  const out=[];for(let j=n;j;j=from[j])out.unshift([from[j],j]);return out}
 function fill(){const list=KINDS[kind][1],W=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).rowGap);wide=W;
  grid.innerHTML=rows(list,W,gap).map(([a,b])=>{const l=list.slice(a,b),h=(W-gap*(b-a-1))/l.reduce((t,q)=>t+q[3],0);return`<div>${l.map((q,k)=>tile(q,a+k,Math.ceil(h*q[3]))).join('')}</div>`}).join('')}
+// pictures a little below the fold load before you get to them
+const early=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.loading='eager';early.unobserve(e.target)}}),{root:$('#all'),rootMargin:'900px 0px'}),ahead=()=>$$('img',grid).forEach(i=>early.observe(i));addEventListener('load',ahead);
 $('#pick').innerHTML=KINDS.map(([n,l],i)=>`<button aria-pressed="${!i}"><span>${n}</span><small>${l.length}</small></button>`).join('');
 $$('#pick button').forEach((b,i)=>b.onclick=()=>{if(i==kind)return;kind=i;$$('#pick button').forEach((e,k)=>e.setAttribute('aria-pressed',k==i));const row=$('#pick');row.scrollTo({left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:behavior()});
- fill();if(!still.matches)grid.animate([{opacity:0,filter:'blur(18px)'},{opacity:1,filter:'blur(0)'}],{duration:650,easing:'cubic-bezier(.16,1,.3,1)'});tick()});
+ fill();ahead();if(!still.matches)grid.animate([{opacity:0,filter:'blur(18px)'},{opacity:1,filter:'blur(0)'}],{duration:650,easing:'cubic-bezier(.16,1,.3,1)'});tick()});
 addEventListener('resize',()=>{if(grid.clientWidth!=wide)fill()});fill();
 // enlarge from the grid: the piece grows out of its place, and goes back to it
 const pic=$('img',big),tileOf=k=>$(`[data-k="${k}"]`,from);

@@ -5,7 +5,7 @@ Everything follows the scroll position. Nothing slides in on its own, and nothin
 - Screens blur (36px, less on phones) and tilt (5deg at 512px perspective) by how far they are from the middle.
 - glide 13, kick 8: how a wheel flick, key press or nav click lands. Fast out, then eases in.
 - settle: a spring with no bounce, for the ruler.
-- Touch uses the phone's own scrolling. Wheel and trackpad move one screen per flick. Pages taller than the screen scroll normally until their end.
+- Touch uses the phone's own scrolling. Wheel and trackpad move one screen per flick. A section taller than the screen stops at its bottom and waits for a fresh flick before moving on.
 
 Pull to refresh settings are in `PULL`. Reduced motion turns all of this off.
 
