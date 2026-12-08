@@ -142,8 +142,8 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 #about details p{color:var(--dim);margin:0;padding-bottom:16px}
 @media(max-width:1000px){#about .two{grid-template-columns:minmax(0,1fr)}#about img{aspect-ratio:16/10;max-height:30svh;object-position:50% 4%}}
 #contact .page{justify-items:center;text-align:center;padding-inline:20px}#contact h2{font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;max-width:9.2em}#contact .lead{margin:20px 0 28px;max-width:46ch}@media(min-width:640px){#contact .page{padding-inline:126px}}#contact .acts{animation:none}
-#later{margin-top:clamp(36px,8svh,84px);color:var(--dim);font-size:16px;width:min(100%,440px)}#later div{display:flex;gap:8px;margin-top:12px}#later input{flex:1;background:var(--bg)!important;box-shadow:inset 0 0 0 1px var(--line)}#later p{min-height:1.5em;margin-top:10px;color:var(--ink)}
-.field,#later input{height:48px;width:100%;border:0;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}::placeholder{color:var(--dim);opacity:1}
+#later{margin-top:clamp(36px,8svh,84px);color:var(--dim);font-size:16px;width:min(100%,440px)}#later .btn{margin-top:14px;color:var(--ink)}
+.field{height:48px;width:100%;border:0;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}::placeholder{color:var(--dim);opacity:1}
 </style>
 <section class="stop txt" id="about" data-label="About"><div class="page"><div class="two">
 <img src="img/portrait.webp" alt="Nate smiling, in a cream trucker cap and a black tee">
@@ -157,11 +157,12 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 
 <section class="stop txt" id="contact" data-label="Contact"><div class="page"><h2>Have something coming up?</h2><p class="lead">Tell me what you need and when. I have room for a few new monthly clients starting in January.</p>
 <div class="acts"><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button><a class="btn" href="mailto:nategoyco@gmail.com" data-next="Send an email">nategoyco@gmail.com</a><a class="btn" href="https://instagram.com/nategoyco" data-next="@nategoyco">Instagram</a></div>
-<form id="later"><label for="lm">Not ready yet? Leave your email and I’ll let you know when a spot opens.</label><div><input id="lm" type="email" required autocomplete="email" placeholder="you@church.com"><button class="btn solid">Keep me posted</button></div><p role="status"></p></form></div></section>
+<div id="later"><p>Not ready yet? Leave your email and I’ll let you know when a spot opens.</p><button class="btn" id="keep">Keep me posted</button></div></div></section>
 </main>
 <style>
 #ask{position:fixed;inset:auto 0 0;margin:auto auto 0;width:min(100%,620px);max-width:none;max-height:94svh;border:0;padding:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 90px #0004;overflow:auto;overscroll-behavior:contain}
 @media(min-width:700px){#ask{inset:0;margin:auto;border-radius:28px}}
+#ask{--bg:#fff;--ink:#0b0b0a;--dim:#6b6b66;--chip:#efefeb;--line:#0b0b0a1f;color-scheme:light}#tally{position:relative;min-height:240px}#tally iframe{display:block;width:100%;min-height:240px;border:0;opacity:0;transition:opacity .5s}#tally.on iframe{opacity:1}#tally p{position:absolute;inset:0 0 auto;color:var(--dim)}#tally.on p{display:none}#tally a{text-decoration:underline;color:var(--ink)}
 #ask[open]{animation:rise .75s cubic-bezier(.2,1.25,.35,1)}@keyframes rise{from{translate:0 90px;scale:.95;opacity:0;filter:blur(14px)}}
 #ask::backdrop{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);animation:fade .45s}@keyframes fade{from{opacity:0}}
 #ask form,#ask .done{padding:26px clamp(20px,5vw,36px) 30px}#ask header{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:15px;margin-bottom:8px}#ask .x{width:44px;height:44px;margin-right:-12px;font-size:26px;line-height:1;color:var(--ink)}
@@ -173,7 +174,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 </style>
 <dialog id="ask" aria-labelledby="askh"><form data-at="1" novalidate><header><span id="stepn">1 of 2</span><button type="button" class="x" aria-label="Close">×</button></header>
 <div data-step="1"><h2 id="askh">What do you need?</h2><fieldset><legend>Pick as many as you like</legend><div class="chips" id="need"></div></fieldset><fieldset><legend>How often?</legend><div class="chips" id="how"></div></fieldset><div class="go"><button type="button" class="btn solid" id="nextstep">Next</button></div></div>
-<div data-step="2"><h2>Where should I reply?</h2><div class="two2"><div class="f"><label class="t" for="nm">Name</label><input class="field" id="nm" required autocomplete="name"></div><div class="f"><label class="t" for="em">Email</label><input class="field" id="em" type="email" required autocomplete="email"></div></div><div class="f"><label class="t" for="org">Church or artist <small>optional</small></label><input class="field" id="org" autocomplete="organization"></div><div class="f"><label class="t" for="note">Anything else? <small>optional, dates help</small></label><textarea class="field" id="note" rows="3"></textarea></div><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="go"><button type="button" class="btn" id="back">Back</button><button class="btn solid" id="sendit">Send</button></div></div></form>
+<div data-step="2"><h2 id="where">Where should I reply?</h2><div id="tally"></div><div class="go"><button type="button" class="btn" id="back">Back</button></div></div></form>
 <div class="done" hidden tabindex="-1"><h2></h2><p></p><div class="acts"></div></div></dialog>
 
 <style>
@@ -404,22 +405,24 @@ $('#help').innerHTML=HELP.map(([n,d,l])=>`<li><button data-ask="${n}"><b>${n}</b
 function label(b,t){const cut=x=>[...x].map((c,i)=>`<s style="--i:${i}">${c}</s>`).join('');b.classList.add('roll');b.innerHTML=`<l-t>${t}</l-t><l-a aria-hidden="true">${cut(t)}</l-a><l-b aria-hidden="true">${cut(b.dataset.next||t)}</l-b>`;
  const h=b.closest('button,a');if(h.rolls)return;h.rolls=1;const set=v=>h.classList.toggle('on-roll',v);h.addEventListener('pointerenter',e=>{if(e.pointerType!='touch')set(true)});h.addEventListener('pointerleave',()=>set(h.matches(':focus-visible')));h.addEventListener('focus',()=>{if(h.matches(':focus-visible'))set(true)});h.addEventListener('blur',()=>set(false))}
 $$('.btn:not(.ic),.lk,.pick span').forEach(b=>label(b,b.textContent));
-// sign ups go to this inbox through formsubmit.co. If a send fails, the visitor gets the same message as a ready made email
-const INBOX='nategoyco@gmail.com',ask=$('#ask'),form=$('form',ask),done=$('.done',ask);
-const post=async d=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('https://formsubmit.co/ajax/'+INBOX,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_template:'table',_captcha:'false',...d})});const j=await q.json();return q.ok&&String(j.success)=='true'}catch{return false}finally{clearTimeout(t)}};
+// the sign up forms are in Tally: tally.so/forms/o9yg65 (start a project) and tally.so/forms/Vp0qEN (keep me posted). The buttons picked in step 1 go along as Needs and Plan
+const TALLY={start:'o9yg65',later:'Vp0qEN'},INBOX='nategoyco@gmail.com',ask=$('#ask'),form=$('form',ask),done=$('.done',ask);let sheet='',slow=0;
+const ready=()=>window.Tally?Promise.resolve():ready.p||=new Promise((y,n)=>{const t=document.createElement('script');t.src='https://tally.so/widgets/embed.js';t.onload=y;t.onerror=()=>{ready.p=null;t.remove();n()};document.head.append(t)});
+function tally(id,extra={}){const box=$('#tally'),f=document.createElement('iframe'),u=new URLSearchParams({alignLeft:1,hideTitle:1,transparentBackground:1,dynamicHeight:1,...extra});sheet=id;box.className='';box.innerHTML='<p role="status">One second</p>';f.title='Your details';f.height=id==TALLY.start?430:200;f.dataset.tallySrc=`https://tally.so/embed/${id}?${u}`;box.append(f);
+ ready().then(()=>window.Tally.loadEmbeds()).catch(()=>{f.src=f.dataset.tallySrc});clearTimeout(slow);
+ slow=setTimeout(()=>{if(!box.className)$('p',box).innerHTML=`The form isn’t loading. Email me at <a href="mailto:${INBOX}">${INBOX}</a> instead.`},9000)}
+addEventListener('message',e=>{if(e.origin!='https://tally.so'||typeof e.data!='string'||!e.data.includes('Tally.'))return;let m;try{m=JSON.parse(e.data)}catch{return}if(m.payload?.formId!=sheet)return;
+ if(m.event=='Tally.FormLoaded'){clearTimeout(slow);$('#tally').className='on'}
+ if(m.event=='Tally.FormSubmitted'){const late=sheet==TALLY.later,n=late?'':String(m.payload.fields?.find(q=>q.title=='Name')?.answer?.value||'').trim().split(' ')[0];form.reset();finish(late?'You’re on the list':n?`Got it, ${n}`:'Got it',late?'I’ll let you know when a spot opens.':'Thanks for reaching out. I’ll reply by email.',[['Done','',()=>ask.close()]])}});
 const chips=(id,type,list)=>$(id).innerHTML=list.map(t=>`<label><input type="${type}" name="${id.slice(1)}" value="${t}"><span>${t}</span></label>`).join('');
 chips('#need','checkbox',[...HELP.map(h=>h[0]),'Branding','Something else']);chips('#how','radio',['One project','Monthly','Monthly plus','Not sure yet']);
-const got=id=>$$(id+' input:checked').map(i=>i.value).join(', '),at=n=>{form.dataset.at=n;$('#stepn').textContent=n+' of 2';ask.scrollTop=0};
-function openAsk(b){form.hidden=false;done.hidden=true;at(1);if(b.dataset.ask)$$('#need input').forEach(i=>{if(i.value==b.dataset.ask)i.checked=true});if(b.dataset.how)$$('#how input').forEach(i=>i.checked=i.value==b.dataset.how);root.classList.add('asking');ask.showModal()}
+const got=id=>$$(id+' input:checked').map(i=>i.value).join(', '),at=n=>{form.dataset.at=n;$('#stepn').textContent=n+' of 2';$('#where').textContent='Where should I reply?';$('#back').hidden=false;if(n==1)$('#tally').textContent='';ask.scrollTop=0};
+function openAsk(b){form.hidden=false;done.hidden=true;at(1);if(b.dataset.ask)$$('#need input').forEach(i=>{if(i.value==b.dataset.ask)i.checked=true});if(b.dataset.how)$$('#how input').forEach(i=>i.checked=i.value==b.dataset.how);root.classList.add('asking');ask.showModal();ready().catch(()=>{})}
+$('#keep').onclick=()=>{form.hidden=false;done.hidden=true;at(2);$('#stepn').textContent='';$('#where').textContent='Keep me posted';$('#back').hidden=true;tally(TALLY.later);root.classList.add('asking');ask.showModal()};
 $$('[data-ask]').forEach(b=>b.onclick=()=>openAsk(b));$('.x',ask).onclick=()=>ask.close();ask.addEventListener('close',()=>root.classList.remove('asking'));ask.addEventListener('pointerdown',e=>{const q=ask.getBoundingClientRect();if(e.target==ask&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))ask.close()});
-$('#nextstep').onclick=()=>{at(2);if(matchMedia('(hover:hover)').matches)$('#nm').focus()};$('#back').onclick=()=>at(1);
+const toTally=()=>{at(2);tally(TALLY.start,{Needs:got('#need')||'Not given',Plan:got('#how')||'Not given'})};$('#nextstep').onclick=toTally;$('#back').onclick=()=>at(1);
 function finish(title,text,acts){form.hidden=true;done.hidden=false;$('h2',done).textContent=title;$('p',done).textContent=text;const a=$('.acts',done);a.textContent='';acts.forEach(([t,href,fn])=>{const b=document.createElement(href?'a':'button');b.className='btn'+(a.children.length?'':' solid');label(b,t);if(href)b.href=href;else b.onclick=()=>fn(b);a.append(b)});done.focus()}
-form.addEventListener('submit',async e=>{e.preventDefault();if(form.dataset.at=='1')return at(2);for(const i of[$('#nm'),$('#em')])if(!i.reportValidity())return;const b=$('#sendit');if(b.disabled)return;
- const d={Name:$('#nm').value.trim(),email:$('#em').value.trim(),'Church or artist':$('#org').value.trim()||'Not given',Needs:got('#need')||'Not given','How often':got('#how')||'Not given',Note:$('#note').value.trim()||'None'};
- b.disabled=true;label(b,'Sending');const ok=$('#hp').value?true:await post({_subject:'New project request from '+d.Name,...d});b.disabled=false;label(b,'Send');
- if(ok){finish(`Got it, ${d.Name.split(' ')[0]}`,`Thanks for reaching out. I’ll reply to ${d.email}.`,[['Done','',()=>ask.close()]]);form.reset();return}
- const text='Hi Nate,\n\n'+Object.entries(d).map(([k,v])=>`${k=='email'?'Email':k}: ${v}`).join('\n');finish('One more tap','That didn’t send, so here’s the same message as an email. Nothing you typed is lost.',[['Open in email',`mailto:${INBOX}?subject=${encodeURIComponent('New project request from '+d.Name)}&body=${encodeURIComponent(text)}`],['Copy message','',async q=>{try{await navigator.clipboard.writeText(`To: ${INBOX}\n\n${text}`);label(q,'Copied')}catch{label(q,'Couldn’t copy')}}]])});
-$('#later').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lm'),o=$('#later p'),b=$('#later .btn');if(b.disabled)return;b.disabled=true;o.textContent='Sending';const ok=await post({_subject:'Let me know when a spot opens',email:m.value.trim()});b.disabled=false;o.textContent=ok?'Thanks, you’re on the list.':`That didn’t send. Email me at ${INBOX} and I’ll add you.`;if(ok)m.value=''});
+form.addEventListener('submit',e=>{e.preventDefault();if(form.dataset.at=='1')toTally()});
 
 // pull to refresh: drag down on the first screen (touch, trackpad, wheel or mouse), let go, and light wipes the page and replays the intro
 {const PULL={go:.6,reach:.3,drop:74,blur:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
