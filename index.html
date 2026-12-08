@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="light home"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" class="light home"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="only light">
 <title>Nate Goyco, creative director for artists and churches</title>
 <meta property="og:title" content="Nate Goyco"><meta property="og:description" content="Creative director for artists and churches. One project or every month."><meta property="og:type" content="website"><meta property="og:url" content="https://nategoyco-site.vercel.app/"><meta property="og:image" content="https://nategoyco-site.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Design for churches and artists. Sermon series, social, merch, print and screens, for one project or every month.">
@@ -334,8 +334,9 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList
  const page=e.key=='PageDown'||e.key=='PageUp'||e.key==' '&&!e.target.closest('button,a,summary'),dir=e.key=='ArrowDown'||e.key=='PageDown'||e.key==' '&&page&&!e.shiftKey?1:e.key=='ArrowUp'||page?-1:0;
  if(!dir)return;e.preventDefault();if(inside(s,dir*(page?innerHeight*.8:110))||e.repeat||now+dir<0||now+dir>=stops.length)return;go(now+dir,dir<0)});
 const to=id=>go(stops.findIndex(s=>s.el.id==id));$$('[data-to]').forEach(b=>b.onclick=()=>to(b.dataset.to));
-$('#theme').onclick=()=>{const l=root.classList.toggle('light');try{localStorage.setItem('ng-mode',l?'light':'dark')}catch{}};
-try{if(localStorage.getItem('ng-mode')=='dark')root.classList.remove('light')}catch{}
+// every visit starts in white. The button switches to black until the page is reloaded
+$('#theme').onclick=()=>{const l=root.classList.toggle('light');$('meta[name=theme-color]').content=l?'#ffffff':'#000000'};
+try{localStorage.removeItem('ng-mode')}catch{}
 
 // the moving row of names. To use a logo, add its file after the name: ['Liquid Church','img/liquid-logo.svg']
 const WITH=[['Liquid Church'],['Brandon Lake'],['The Word Church'],['Phil Wickham'],['CO Church'],['Pat Barrett'],['Avenue Tampa'],['Maverick City Music'],['The Life Christian Church'],['Naomi Raine'],['Nona Students'],['Travis Greene']];
