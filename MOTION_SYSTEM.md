@@ -11,3 +11,7 @@ Settings are in `MOTION` in index.html.
 - Touch uses the phone's own scrolling. Wheel and trackpad move one screen per flick.
 
 Pull to refresh settings are in `PULL`. Reduced motion turns all of this off.
+
+## Buttons
+
+Labels roll one letter at a time on hover. The old label tips up 6px, turns 80deg and blurs 4px while the next one comes in from below. Letters start .01s apart (fade .02s), and the new label starts .1s later. Pressing shrinks the text slightly. Change the second label with `data-next` on a button.
