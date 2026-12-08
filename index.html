@@ -88,7 +88,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .pick button{flex:none;display:flex;align-items:center;gap:9px;height:46px;padding:0 19px;border-radius:99px;background:var(--chip);font-size:16px;white-space:nowrap;outline-offset:-4px}.pick small{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .pick [aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick [aria-pressed=true] small{color:inherit;opacity:.65}.pick [aria-pressed=true]:focus-visible{outline-color:var(--bg)}
 #grid{display:grid;gap:var(--g)}#grid{--g:14px}#grid div{display:flex;gap:var(--g)}
-.tile{flex:var(--r) 1 0;aspect-ratio:var(--r);border-radius:14px;overflow:hidden;background:var(--chip);cursor:zoom-in}.tile.tee{background:#cfcfcb}.tile img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--out)}.tile.tee img{object-fit:contain}
+.tile{flex:var(--r) 1 0;aspect-ratio:var(--r);border-radius:14px;overflow:hidden;background:var(--chip);cursor:zoom-in}.tile.tee{background:none;border-radius:0;overflow:visible}.tile img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--out)}.tile.tee img{object-fit:contain}
 @media(hover:hover){.tile:hover img{scale:1.035}}
 @media(max-width:639px){#all .page{padding-top:92px}#all h2,#pricing h2{font-size:clamp(50px,16.4vw,64px)}.top p{font-size:16px;padding:0}#grid{--g:8px}.tile{border-radius:11px}.pick{margin-inline:-20px;padding-inline:20px}}
 .with{--half:min(530px,50vw - 130px);flex:none;align-self:center;width:calc(var(--half)*2);margin:clamp(20px,4svh,44px) 0 0;text-align:center;animation:fade 1.2s .7s backwards}.with h2{font-size:14px;font-weight:400;letter-spacing:0;line-height:1.3;color:var(--dim)}
@@ -97,7 +97,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 @media(max-width:639px){.with{--half:50vw}}@media(max-height:620px){.with h2{display:none}.with{margin-top:12px}}@media(max-height:700px) and (max-width:639px){#home .page{padding-top:84px!important}}
 @media(prefers-reduced-motion:reduce){.run{mask:none;-webkit-mask:none}.run ul{flex:1;flex-wrap:wrap;justify-content:center;height:auto}.run ul+ul{display:none}}
 #big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:none}#big .veil{position:absolute;inset:0;background:var(--bg);opacity:.97}.away{opacity:0!important;transition:none!important}.asking .tile img{scale:1;transition:none}
-#big img{background:center/contain no-repeat;will-change:transform;position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background-color:#cfcfcb}
+#big img{background:center/contain no-repeat;will-change:transform;position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}
 #big button{position:absolute;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:opacity .3s}#big button:disabled{opacity:.3;cursor:default}#big svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#big .p{left:calc(50% - 81px)}#big .x{left:calc(50% - 23px);font-size:24px;line-height:1}#big .n{left:calc(50% + 35px)}
 </style>
 <section class="stop txt" id="all" data-label="Work" aria-labelledby="allh"><div class="page">
@@ -114,7 +114,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .help button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;height:clamp(236px,calc((100svh - 330px)/2),340px);padding:clamp(16px,1.6vw,24px);border-radius:24px;background:var(--chip);overflow:hidden;text-align:left;outline-offset:-4px}
 .help b{display:block;font-weight:500;font-size:clamp(18px,1.6vw,23px);line-height:1.2;letter-spacing:-.025em}.help span{display:block;margin-top:5px;color:var(--dim);font-size:15px;line-height:1.35;text-wrap:balance}
 /* a little hand of real work in each card. It opens up and rises on hover */
-.help i{position:absolute;left:50%;bottom:0;width:0;height:0}.help img{position:absolute;bottom:calc(var(--w)*-.13);left:calc(var(--w)/-2);width:var(--w);aspect-ratio:var(--r);object-fit:cover;border-radius:9px;box-shadow:0 8px 26px #0003;transform-origin:50% 190%;transform:rotate(calc(var(--k)*10deg));transition:transform 1s var(--out)}.help .tee{background:#cfcfcb}
+.help i{position:absolute;left:50%;bottom:0;width:0;height:0}.help img{position:absolute;bottom:calc(var(--w)*-.13);left:calc(var(--w)/-2);width:var(--w);aspect-ratio:var(--r);object-fit:cover;border-radius:9px;box-shadow:0 8px 26px #0003;transform-origin:50% 190%;transform:rotate(calc(var(--k)*10deg));transition:transform 1s var(--out)}.help .tee{border-radius:0;box-shadow:none;filter:drop-shadow(0 5px 9px #0003)}
 @media(min-width:900px) and (max-height:780px){.help button{height:max(204px,calc((100svh - 262px)/2))}.help img{--w:var(--s)!important}}
 @media(hover:hover){.help button:hover img{transform:translateY(-9%) rotate(calc(var(--k)*15deg))}}.help button:focus-visible img{transform:translateY(-9%) rotate(calc(var(--k)*15deg))}.help button:active img{transform:translateY(-4%) rotate(calc(var(--k)*12deg))}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(26px,4.5svh,50px)}.three p{margin-top:6px;color:var(--dim);text-wrap:pretty}
@@ -229,17 +229,17 @@ const GROUPS=[
  ['journal','Journal Entries','Cover art',SQ,'1769552752883-ANT9AO6F0PYXFSXOQ8OS/ab67616d000082c1f55eb57804a53fdba85cf9bf.jpeg'],
  ['glory','Glory','Cover art',SQ,'1769553048373-B59UIZ7N1X3IBXMSA20S/ab67616d000082c1f323a1c234e83a96f74b551c.jpeg']],'Covers and live releases'],
 ['Merch','#2f5f78',[
- ['t_crew','I’ve Got a Fire crew hoodie','Tour merch, Pat Barrett',1.5,'here'],
- ['t_ptl','Praise the Lord Forever','Merch collection, Pat Barrett',SQ,'1769553326479-2U2FZ13NHSC3OBXB5IIU/Excited+to+share+the+pieces+I+designed+for+%40patbarrett+%2C+Praise+The+Lord+Forever+Collection%21+Now.png'],
- ['t_reunion','The Reunion Tour','Tour merch',SQ,'1769553228768-1HR8HV0FNXQA45RI6537/Designed+a+few+merch+pieces+for+%40reuniontourofficial+%21+Catch+these+on+sale+at+the+tour+now%21.png'],
- ['t_firm','It Is a Firm Foundation','Merch',SQ,'1769553569376-YZU179J19KM24FCAKH48/SnapInsta.to_486787616_18472597504069274_3987200997610641831_n.png'],
- ['t_ptlf','PTLF sunburst tee','Merch collection, Pat Barrett',SQ,'1769553380574-47952RLDQ0Y5V60X2CNO/Excited+to+share+the+pieces+I+designed+for+%40patbarrett+%2C+Praise+The+Lord+Forever+Collection%21+Now+%281%29.png'],
- ['t_hopes','Hopes for You','Merch',SQ,'1769553572220-IV5NGAP9GGDH0XG0A7J7/SnapInsta.to_486599656_18472597522069274_2849175735360644185_n.png'],
- ['t_beautiful','Beautiful Life','Merch',SQ,'1769553574486-BDHJURZOVTJJXYBCBVIQ/SnapInsta.to_487455967_18472597540069274_3985963886134687594_n.png'],
- ['t_leaf','Firm Foundation, leaf','Merch',SQ,'1769553578485-IH799XBKBLHFF4D9QG3F/SnapInsta.to_486782726_18472597549069274_8057743649421441978_n.png'],
- ['t_hallelujah','Hallelujah Everyday','Merch',SQ,'1769553699105-JJNC6Z54F9KBEJMN317J/SnapInsta.to_502331576_18487756963069274_3545900647413174875_n.png'],
- ['t_nona','Nona Students','Student ministry tee',SQ,'1769551798626-YCOYPWO1FITHPQ5QXL8R/BlueNona_Mockup.png'],
- ['t_hand','Every Good Thing','Merch',SQ,'1769553576738-EFI6KE8L1FYZD3I5D48R/SnapInsta.to_487695345_18472597531069274_31192853619752957_n.png']],'Artist and ministry merch'],
+ ['t_crew','I’ve Got a Fire crew hoodie','Tour merch, Pat Barrett',1.897,'here'],
+ ['t_ptl','Praise the Lord Forever','Merch collection, Pat Barrett',0.883,'here'],
+ ['t_reunion','The Reunion Tour','Tour merch',1.154,'here'],
+ ['t_firm','It Is a Firm Foundation','Merch',1.215,'here'],
+ ['t_ptlf','PTLF sunburst tee','Merch collection, Pat Barrett',0.894,'here'],
+ ['t_hopes','Hopes for You','Merch',1.229,'here'],
+ ['t_beautiful','Beautiful Life','Merch',1.231,'here'],
+ ['t_leaf','Firm Foundation, leaf','Merch',1.216,'here'],
+ ['t_hallelujah','Hallelujah Everyday','Merch',1.231,'here'],
+ ['t_nona','Nona Students','Student ministry tee',1.227,'here'],
+ ['t_hand','Every Good Thing','Merch',1.23,'here']],'Artist and ministry merch'],
 ['LED','#8c1f12',[
  ['silhouette',"Easter ’25",'LED visuals, Liquid Church',P,'1769581185302-4OHXOAXCNIFRPUC3B0BD/Morris+Easter+2025-2.jpg',1],
  ['worthy',"Easter ’25, Worthy",'Opener and LED visuals, Liquid Church',P,'1769581172438-GGAU5NMBYQQO7AWNUO8K/Morris+Easter+2025-149.jpg',1],
@@ -352,7 +352,7 @@ $('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
 const grid=$('#grid'),big=$('#big'),here=q=>q[4]=='here',full=q=>here(q)?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
-const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${q[3]<1?Math.round(1000*q[3]):1000}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1536}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
+const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${Math.round((q[0].startsWith('t_')?640:1000)*Math.min(q[3],1))}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1529}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
 function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,best=[0],from=[];
  for(let j=1;j<=n;j++){best[j]=1e9;for(let i=j-1,sum=0;i>=0&&j-i<9;i--){sum+=list[i][3];const c=best[i]+Math.log((W-gap*(j-i-1))/sum/aim)**2;if(c<best[j]){best[j]=c;from[j]=i}}}
  const out=[];for(let j=n;j;j=from[j])out.unshift([from[j],j]);return out}
@@ -370,7 +370,7 @@ function place(q){const r=q[3],pad=innerWidth<640?12:40,h=Math.min(innerHeight-7
 const CURVE='cubic-bezier(.32,.72,0,1)';let moving=Promise.resolve(),fly=null;
 // the real piece is hidden while its enlarged copy is out, so there is only ever one of it
 const hide=k=>{$$('.away').forEach(e=>e.classList.remove('away'));if(k!=null)tileOf(k).classList.add('away')};
-function show(k,dir){const list=set,q=list[k],t=$('img',tileOf(k)),src=t.currentSrc||t.src;open=k;hide(k);pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=src;pic.style.backgroundImage=`url("${src}")`;place(q);
+function show(k,dir){const list=set,q=list[k],t=$('img',tileOf(k)),src=t.currentSrc||t.src;open=k;hide(k);pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=src;pic.style.backgroundImage=pic.className?'none':`url("${src}")`;place(q);
  const f=new Image();f.src=full(q);f.decode().then(()=>moving).then(()=>{if(open==k&&big.open&&!shutting)pic.src=f.src}).catch(()=>{}); // full size swaps in once it is ready and nothing is moving
  $('.p',big).disabled=!k;$('.n',big).disabled=k==list.length-1;if(dir&&!still.matches)pic.animate([{opacity:0,filter:'blur(16px)'},{opacity:1,filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})}
 // where the piece sits on the page, as a transform of the enlarged copy
@@ -395,8 +395,8 @@ big.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:fals
 addEventListener('resize',()=>{if(big.open)place(set[open])});
 
 // what I can help with. The last list is the work shown in each card, left to right
-const HELP=[['Sermon series','Title art, slides, lower thirds and social posts',['next','rts','welcome']],['Events','Announcements, signage and everything on screen',['hosting','noche','summer']],['Social','Posts, stories and carousels',['bl_bf','acoustic','igaf']],['Kids and students','Series art, weekly nights, camps and shirts',['hs','t_nona']],['Print','Booklets, mailers, banners and signs',['greater','increase']],['Merch','Shirts and hoodies, ready for your printer',['t_hopes','t_firm','t_ptlf']],['Screens','Openers, song visuals and LED backgrounds',['jesus2','silhouette','worthy']],['Music','Cover art, tour merch and release graphics',['jesus_live','nueva','journal']]];
-$('#help').innerHTML=HELP.map(([n,d,l])=>`<li><button data-ask="${n}"><b>${n}</b><span>${d}</span><i aria-hidden="true">${l.map((f,k)=>{const r=GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f)[3],x=k-(l.length-1)/2,w=r>1.2?196:r>.9?142:r>.7?122:96;return`<img${f.startsWith('t_')?' class="tee"':''} loading="lazy" decoding="async" src="img/${f}.webp" alt="" style="--r:${r};--k:${x*(l.length<3?1.5:r>1.2?1:1.35)};--w:${w}px;--m:${Math.round(w*.7)}px;--s:${Math.round(w*.78)}px;z-index:${x?1:2}">`}).join('')}</i></button></li>`).join('');
+const HELP=[['Sermon series','Title art, slides, lower thirds and social posts',['next','rts','welcome']],['Events','Announcements, signage and everything on screen',['hosting','noche','summer']],['Social','Posts, stories and carousels',['bl_bf','acoustic','igaf']],['Kids and students','Series art, weekly nights, camps and shirts',['hs','t_nona']],['Print','Booklets, mailers, banners and signs',['greater','increase']],['Merch','Shirts and hoodies, ready for your printer',['t_hopes','t_firm','t_hand']],['Screens','Openers, song visuals and LED backgrounds',['jesus2','silhouette','worthy']],['Music','Cover art, tour merch and release graphics',['jesus_live','nueva','journal']]];
+$('#help').innerHTML=HELP.map(([n,d,l])=>`<li><button data-ask="${n}"><b>${n}</b><span>${d}</span><i aria-hidden="true">${l.map((f,k)=>{const r=GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f)[3],x=k-(l.length-1)/2,w=f.startsWith('t_')?178:r>1.2?196:r>.9?142:r>.7?122:96;return`<img${f.startsWith('t_')?' class="tee"':''} loading="lazy" decoding="async" src="img/${f}.webp" alt="" style="--r:${r};--k:${x*(l.length<3?1.5:r>1.3?1:1.35)};--w:${w}px;--m:${Math.round(w*.7)}px;--s:${Math.round(w*.78)}px;z-index:${x?1:2}">`}).join('')}</i></button></li>`).join('');
 
 // labels that roll letter by letter on hover. data-next is the label it rolls to, or it repeats itself
 function label(b,t){const cut=x=>[...x].map((c,i)=>`<s style="--i:${i}">${c}</s>`).join('');b.classList.add('roll');b.innerHTML=`<l-t>${t}</l-t><l-a aria-hidden="true">${cut(t)}</l-a><l-b aria-hidden="true">${cut(b.dataset.next||t)}</l-b>`;
