@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" class="light home"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nate Goyco Portfolio</title>
-<meta name="description" content="Nate Goyco is a New Jersey based creative director and designer for artists and churches.">
+<title>Nate Goyco, creative director for artists and churches</title>
+<meta property="og:title" content="Nate Goyco"><meta property="og:description" content="Creative director for artists and churches. One project or every month."><meta property="og:type" content="website"><meta property="og:url" content="https://nategoyco-site.vercel.app/"><meta property="og:image" content="https://nategoyco-site.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Design for churches and artists. Sermon series, social, merch, print and screens, for one project or every month.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32'/%3E%3Cpath d='M22 44V20l20 24V20' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
 <style>
@@ -25,9 +27,14 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#nav{position:fixed;top:14px;right:18px;z-index:8;transition:opacity .5s,filter .5s,visibility .5s}.home #nav,.last #nav,.zoomed #nav{opacity:0;filter:blur(8px);visibility:hidden}#nav .btn{height:44px}
+#nav{position:fixed;inset:0 0 auto;z-index:8;display:flex;align-items:center;gap:4px;padding:12px 18px 20px;pointer-events:none;transition:opacity .5s,filter .5s,visibility .5s}#nav>*{pointer-events:auto}
+#nav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 55%,transparent);opacity:0;transition:opacity .4s}.reading #nav::before{opacity:1}
+#nav .who{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-weight:500;transition:opacity .5s,filter .5s,visibility .5s}#nav .who img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 22%}
+.home #nav .who,.zoomed #nav{opacity:0;filter:blur(8px);visibility:hidden}
+#nav .lk{height:44px;padding:0 13px;color:var(--dim);transition:color .3s}#nav .lk:hover,#nav .lk.on{color:var(--ink)}#nav .btn{height:44px;margin-left:8px;gap:.28em}
+@media(max-width:639px){#nav{padding:10px 12px 18px;gap:0}#nav .who span{display:none}#nav .lk{padding:0 9px}#nav .btn{padding:0 16px;margin-left:5px}#nav .btn span{display:none}}
 </style>
-<div id="nav"><button class="btn" data-to="contact">Work with me</button></div>
+<nav id="nav" aria-label="Main"><button class="who" data-to="home" aria-label="Nate Goyco, back to the start"><img src="https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/9579dd47-93f6-4adb-9913-d60fd74f1e9c/JdltK1NjGeYHG06fxtLBYOVewgg.webp" onerror="this.onerror=null;this.src='img/nate.webp'" alt=""><span>Nate Goyco</span></button><button class="lk" data-to="w0">Work</button><button class="lk" data-to="services">Services</button><button class="lk" data-to="about">About</button><button class="btn solid" data-ask aria-label="Start a project">Start<span>a project</span></button></nav>
 <style>
 #bloom{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden}.replay #home *,.replay #rail{animation:none!important}.pulling,.pulling *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 </style>
@@ -35,11 +42,10 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 
 <style>
 #home .page{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(64px,13svh,150px) 20px 0}
-.open{display:flex;align-items:center;gap:9px;font-size:16px;animation:focus 1s .1s var(--ease) backwards}.open::before{content:"";width:8px;height:8px;border-radius:50%;background:#1fa35b}
-.sub{max-width:60ch;text-wrap:balance;font-size:18px;line-height:1.45;margin-bottom:22px;animation:focus 1s .6s var(--ease) backwards}
+.sub{color:var(--dim);font-size:18px;line-height:1.45;text-wrap:balance;margin-bottom:clamp(18px,3svh,28px);animation:focus 1s .62s var(--ease) backwards}
 .me{display:flex;align-items:center;gap:10px;font-size:16px;animation:focus 1s .1s var(--ease) backwards}
 .me img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 22%}
-h1{font-weight:500;font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;margin:20px 0 clamp(20px,3.4svh,34px)}
+h1{font-weight:500;font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;margin:20px 0 clamp(12px,2svh,20px)}
 h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var(--ease) backwards}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:focus 1s .75s var(--ease) backwards}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;min-width:46px;padding:0 19px;border-radius:99px;background:var(--chip);text-decoration:none;font-size:16px;transition:transform .45s cubic-bezier(.3,1.7,.5,1),background .5s}
@@ -57,7 +63,8 @@ h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var
 <section class="stop" id="home" data-label="Home"><div class="page">
 <div class="me"><img src="https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/9579dd47-93f6-4adb-9913-d60fd74f1e9c/JdltK1NjGeYHG06fxtLBYOVewgg.webp" onerror="this.onerror=null;this.src='img/nate.webp'" alt="">Nate Goyco</div>
 <h1 aria-label="Creative director for artists and churches"><span style="--i:0">Creative</span> <span style="--i:1">director</span><br><span style="--i:2">for</span> <span style="--i:3">artists</span> <span style="--i:4">and</span> <span style="--i:5">churches</span></h1>
-<div class="acts"><button class="btn solid" data-to="contact">Work with me</button>
+<p class="sub">Sermon series, social, merch and screens. One project or every month.</p>
+<div class="acts"><button class="btn solid" data-ask>Start a project</button>
 <a class="btn ic" href="https://instagram.com/nategoyco" aria-label="Instagram, @nategoyco"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></a>
 <button class="btn ic" id="theme" aria-label="Switch between white and black"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></button></div>
 <div class="fan" id="fan"></div>
@@ -91,20 +98,21 @@ h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var
 .txt{height:auto;min-height:100vh;min-height:100svh}.txt .page{height:auto;min-height:100svh;max-width:1180px;margin:auto;padding:84px 40px 64px 136px;display:grid;align-content:center}
 .txt h2{font-weight:500;font-size:clamp(34px,4.2vw,58px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}.txt h3{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:0}
 .lead{max-width:52ch;margin-top:14px;font-size:18px;color:var(--dim);text-wrap:pretty}
-.list{list-style:none;margin:clamp(24px,4svh,44px) 0 0;padding:0;border-bottom:1px solid var(--line)}.list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 32px;align-items:baseline;padding:clamp(11px,1.75svh,18px) 0;border-top:1px solid var(--line)}.list span{color:var(--dim)}
+.list{list-style:none;margin:clamp(24px,4svh,44px) 0 0;padding:0;border-bottom:1px solid var(--line)}.list li{border-top:1px solid var(--line)}.list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 24px;gap:4px 32px;align-items:center;width:100%;text-align:left;padding:clamp(10px,1.6svh,17px) 0;transition:padding .5s var(--ease)}.list b{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em}.list span{color:var(--dim)}
+.list i{width:9px;height:9px;border:solid var(--ink);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);opacity:.3;transition:.4s var(--ease)}.list button:hover{padding-left:10px}.list button:hover i{opacity:1;translate:5px 0}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(26px,4.5svh,50px)}.three p{margin-top:6px;color:var(--dim);text-wrap:pretty}
-.three.pr>div{border-top:1px solid var(--line);padding-top:20px}.three .amt{color:var(--ink);font-weight:500;font-size:clamp(32px,3.5vw,48px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap}.amt small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--dim)}
-.fine{margin-top:clamp(22px,3.6svh,38px);color:var(--dim);max-width:74ch}
-@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:20px}}
-@media(max-width:639px){.txt .page{padding:84px 20px 64px}.list li{grid-template-columns:minmax(0,1fr)}}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(28px,5svh,54px)}.ways button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:clamp(20px,2.4vw,30px);border-radius:20px;background:var(--chip);transition:transform .5s cubic-bezier(.3,1.6,.5,1),background .5s}.ways button:hover{transform:translateY(-4px)}.ways button:active{transform:scale(.98);transition-duration:.1s}
+.ways b{font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.025em}.ways span{color:var(--dim);margin-bottom:14px;text-wrap:pretty}.ways em{font-style:normal;margin-top:auto;font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+@media(max-width:700px){.ways{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:639px){.txt .page{padding:84px 20px 64px}.list button{grid-template-columns:minmax(0,1fr) 24px}.list span{grid-row:2}.list i{grid-area:1/2/3/3}}
 </style>
 <section class="stop txt" id="services" data-label="Services"><div class="page"><h2>What I can help with</h2>
-<ul class="list"><li><h3>Sermon series</h3><span>Title art, slides, lower thirds and social posts</span></li><li><h3>Events</h3><span>Announcements, signage and everything on screen</span></li><li><h3>Social</h3><span>Posts, stories and carousels</span></li><li><h3>Kids and students</h3><span>Series art, weekly nights, camps and shirts</span></li><li><h3>Print</h3><span>Booklets, mailers, banners and signs</span></li><li><h3>Merch</h3><span>Shirts and hoodies, ready for your printer</span></li><li><h3>Screens</h3><span>Openers, song visuals and LED backgrounds</span></li><li><h3>Music</h3><span>Cover art, tour merch and release graphics</span></li></ul></div></section>
+<p class="lead">Tap one to get started.</p>
+<ul class="list"><li><button data-ask="Sermon series"><b>Sermon series</b><span>Title art, slides, lower thirds and social posts</span><i aria-hidden="true"></i></button></li><li><button data-ask="Events"><b>Events</b><span>Announcements, signage and everything on screen</span><i aria-hidden="true"></i></button></li><li><button data-ask="Social"><b>Social</b><span>Posts, stories and carousels</span><i aria-hidden="true"></i></button></li><li><button data-ask="Kids and students"><b>Kids and students</b><span>Series art, weekly nights, camps and shirts</span><i aria-hidden="true"></i></button></li><li><button data-ask="Print"><b>Print</b><span>Booklets, mailers, banners and signs</span><i aria-hidden="true"></i></button></li><li><button data-ask="Merch"><b>Merch</b><span>Shirts and hoodies, ready for your printer</span><i aria-hidden="true"></i></button></li><li><button data-ask="Screens"><b>Screens</b><span>Openers, song visuals and LED backgrounds</span><i aria-hidden="true"></i></button></li><li><button data-ask="Music"><b>Music</b><span>Cover art, tour merch and release graphics</span><i aria-hidden="true"></i></button></li></ul></div></section>
 
-<section class="stop txt" id="monthly" data-label="Monthly"><div class="page"><h2>Working together</h2><p class="lead">You can hire me for one project, or have me on your team every month.</p>
+<section class="stop txt" id="monthly" data-label="Monthly"><div class="page"><h2>Working together</h2><p class="lead">It’s simple, and you always work with me directly.</p>
 <div class="three"><div><h3>Send what’s coming up</h3><p>A sentence is enough. You choose what goes first.</p></div><div><h3>We agree on a direction</h3><p>For bigger pieces, you see the idea before I build it all out.</p></div><div><h3>You get the files</h3><p>Sized for your screens, feeds and printer, with the source files.</p></div></div>
-<div class="three pr"><div><h3>One request</h3><p class="amt">$1,450 <small>a month</small></p><p>A steady weekly rhythm</p></div><div><h3>Two requests</h3><p class="amt">$2,350 <small>a month</small></p><p>Something new most weeks</p></div><div><h3>Three requests</h3><p class="amt">$3,250 <small>a month</small></p><p>A full calendar or a few campuses</p></div></div>
-<p class="fine">The number is how many requests I work on at once. Plans are month to month. Single projects are quoted before we start. <span id="draft">(Draft prices, for Nate to confirm.)</span></p></div></section>
+<div class="ways"><button data-ask data-how="One project"><b>One project</b><span>A series, an event, a shirt or a cover. You get a price before we start.</span><em>Start a project</em></button><button data-ask data-how="Every month"><b>Every month</b><span>I keep up with whatever is coming. One flat rate, agreed before we start.</span><em>Ask about monthly</em></button></div></div></section>
 
 <style>
 #about .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
@@ -114,6 +122,8 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 #about details p{color:var(--dim);margin:0;padding-bottom:16px}
 @media(max-width:1000px){#about .two{grid-template-columns:minmax(0,1fr)}#about img{aspect-ratio:16/10;max-height:30svh;object-position:50% 22%}}
 #contact .page{justify-items:center;text-align:center;padding-inline:20px}#contact h2{font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;max-width:9.2em}#contact .lead{margin:20px 0 28px;max-width:46ch}@media(min-width:640px){#contact .page{padding-inline:126px}}#contact .acts{animation:none}
+#later{margin-top:clamp(36px,8svh,84px);color:var(--dim);font-size:16px;width:min(100%,440px)}#later div{display:flex;gap:8px;margin-top:12px}#later input{flex:1;background:var(--bg)!important;box-shadow:inset 0 0 0 1px var(--line)}#later .btn{background:var(--ink);color:var(--bg);white-space:nowrap}#later p{min-height:1.5em;margin-top:10px;color:var(--ink)}
+.field,#later input{height:48px;width:100%;border:0;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}::placeholder{color:var(--dim);opacity:1}
 </style>
 <section class="stop txt" id="about" data-label="About"><div class="page"><div class="two">
 <img src="https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/9579dd47-93f6-4adb-9913-d60fd74f1e9c/JdltK1NjGeYHG06fxtLBYOVewgg.webp" onerror="this.onerror=null;this.src='img/nate.webp'" alt="Nate in a brown hoodie and black cap, chin resting on his hand">
@@ -125,9 +135,26 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 <details name="q"><summary>Can you work with our designer?</summary><p>Yes. I can help with overflow, or take one bigger project off their plate.</p></details></div>
 </div></div></section>
 
-<section class="stop txt" id="contact" data-label="Contact"><div class="page"><h2>Have something coming up?</h2><p class="lead">Tell me what you need and when you need it. I have room for a few new monthly clients starting in January.</p>
-<div class="acts"><a class="btn solid" href="mailto:nategoyco@gmail.com">nategoyco@gmail.com</a><button class="btn" id="copy" aria-live="polite">Copy email</button><a class="btn" href="https://instagram.com/nategoyco">Instagram</a></div></div></section>
+<section class="stop txt" id="contact" data-label="Contact"><div class="page"><h2>Have something coming up?</h2><p class="lead">Tell me what you need and when. I have room for a few new monthly clients starting in January.</p>
+<div class="acts"><button class="btn solid" data-ask>Start a project</button><a class="btn" href="mailto:nategoyco@gmail.com">nategoyco@gmail.com</a><a class="btn" href="https://instagram.com/nategoyco">Instagram</a></div>
+<form id="later"><label for="lm">Not ready yet? Leave your email and I’ll let you know when a spot opens.</label><div><input id="lm" type="email" required autocomplete="email" placeholder="you@church.com"><button class="btn">Keep me posted</button></div><p role="status"></p></form></div></section>
 </main>
+<style>
+#ask{position:fixed;inset:auto 0 0;margin:auto auto 0;width:min(100%,620px);max-width:none;max-height:94svh;border:0;padding:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 90px #0004;overflow:auto;overscroll-behavior:contain}
+@media(min-width:700px){#ask{inset:0;margin:auto;border-radius:28px}}
+#ask[open]{animation:rise .75s cubic-bezier(.2,1.25,.35,1)}@keyframes rise{from{translate:0 90px;scale:.95;opacity:0;filter:blur(14px)}}
+#ask::backdrop{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);animation:fade .45s}@keyframes fade{from{opacity:0}}
+#ask form,#ask .done{padding:26px clamp(20px,5vw,36px) 30px}#ask header{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:15px;margin-bottom:8px}#ask .x{width:44px;height:44px;margin-right:-12px;font-size:26px;line-height:1;color:var(--ink)}
+#ask h2{font-weight:500;font-size:clamp(27px,5vw,36px);line-height:1.08;letter-spacing:-.035em;margin-bottom:22px}#ask legend,#ask label.t{font-weight:500;padding:0;margin-bottom:10px;display:block}#ask fieldset{border:0;margin:0 0 24px;padding:0}#ask small{font-size:15px;font-weight:400;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.chips span{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:99px;background:var(--chip);transition:background .25s,color .25s,scale .4s cubic-bezier(.3,1.9,.5,1)}.chips label:active span{scale:.94}.chips input:checked+span{background:var(--ink);color:var(--bg)}.chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ask .f{margin-bottom:18px}textarea.field{height:auto;min-height:92px;padding:13px 16px;resize:vertical;display:block}#ask .go{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}#ask .go .btn.solid{height:52px;padding:0 28px;margin-left:auto}
+#ask [data-step]{display:none}#ask form[data-at="1"] [data-step="1"],#ask form[data-at="2"] [data-step="2"]{display:block;animation:focus .6s var(--ease)}.hp{position:absolute;left:-9999px}#ask .done{text-align:center;padding-block:60px 56px}#ask .done p{color:var(--dim);max-width:40ch;margin:0 auto 26px}#ask .done .acts{animation:none}[hidden]{display:none!important}
+@media(max-width:460px){.two2{grid-template-columns:1fr}}
+</style>
+<dialog id="ask" aria-labelledby="askh"><form data-at="1" novalidate><header><span id="stepn">1 of 2</span><button type="button" class="x" aria-label="Close">×</button></header>
+<div data-step="1"><h2 id="askh">What do you need?</h2><fieldset><legend>Pick as many as you like</legend><div class="chips" id="need"></div></fieldset><fieldset><legend>How often?</legend><div class="chips" id="how"></div></fieldset><div class="go"><button type="button" class="btn solid" id="nextstep">Next</button></div></div>
+<div data-step="2"><h2>Where should I reply?</h2><div class="two2"><div class="f"><label class="t" for="nm">Name</label><input class="field" id="nm" required autocomplete="name"></div><div class="f"><label class="t" for="em">Email</label><input class="field" id="em" type="email" required autocomplete="email"></div></div><div class="f"><label class="t" for="org">Church or artist <small>optional</small></label><input class="field" id="org" autocomplete="organization"></div><div class="f"><label class="t" for="note">Anything else? <small>optional, dates help</small></label><textarea class="field" id="note" rows="3"></textarea></div><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="go"><button type="button" class="btn" id="back">Back</button><button class="btn solid" id="sendit">Send</button></div></div></form>
+<div class="done" hidden tabindex="-1"><h2></h2><p></p><div class="acts"></div></div></dialog>
 <div id="hint">Scroll or click to exit</div>
 
 <style>
@@ -272,12 +299,12 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
  if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.trail,.08))busy=true;rail=rl.y;
  bar.style.transform=`translateY(${-rail}px)`;
  marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s&&m.k==s.k;m.b.classList.toggle('on',on);m.b.style.opacity=m.s==s&&!m.k||on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
- if(near!=now){unzoom();now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);root.classList.toggle('last',near==stops.length-1);root.style.setProperty('--glow',s.data?s.data[1]:s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
+ if(near!=now){unzoom();now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to=='w0'?!!s.data:l.dataset.to=='services'?/services|monthly/.test(s.el.id):l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.data?s.data[1]:s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{raf||=requestAnimationFrame(frame)};
 // wheel and trackpad: one flick moves one screen
 {let lock=false,at=0,last=0,acc=0,prev=0;
-addEventListener('wheel',e=>{if(e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now],r=s.el.getBoundingClientRect();
+addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now],r=s.el.getBoundingClientRect();
  if(n-last>160){lock=false;acc=0}last=n;const same=prev;prev=a;
  if(lock){e.preventDefault();if(n-at>540&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;acc=0}else return}
  if(zoomed){e.preventDefault();unzoom();lock=true;at=n;return}
@@ -308,7 +335,7 @@ stops.forEach(s=>{if(!s.track)return;const t=s.track;
  if(s.data[2][0][5])caption(s)});
 
 addEventListener('click',e=>{if(zoomed&&!e.target.closest('.card'))unzoom()});
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input'))return;const s=stops[now];
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
  if(e.key=='Escape')unzoom();
  else if(s.track&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();slide(s,clamp(s.k+(e.key=='ArrowRight'?1:-1),0,s.cards.length-1))}
  else if((e.key=='ArrowDown'&&now<stops.length-1&&s.el.getBoundingClientRect().bottom<innerHeight+5)||(e.key=='ArrowUp'&&s.el.getBoundingClientRect().top>-5)){e.preventDefault();go(now+(e.key=='ArrowDown'?1:-1))}});
@@ -316,12 +343,29 @@ $$('#fan button').forEach(b=>b.onclick=()=>go(stops.findIndex(s=>s.el.id=='w'+b.
 const to=id=>go(stops.findIndex(s=>s.el.id==id));$$('[data-to]').forEach(b=>b.onclick=()=>to(b.dataset.to));
 $('#theme').onclick=()=>{const l=root.classList.toggle('light');try{localStorage.setItem('ng-mode',l?'light':'dark')}catch{}};
 try{if(localStorage.getItem('ng-mode')=='dark')root.classList.remove('light')}catch{}
-$('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('nategoyco@gmail.com');b.textContent='Copied'}catch{b.textContent='Select the address to copy'}setTimeout(()=>b.textContent='Copy email',1800)};
+
+// sign ups go to this inbox through formsubmit.co. If a send fails, the visitor gets the same message as a ready made email
+const INBOX='nategoyco@gmail.com',ask=$('#ask'),form=$('form',ask),done=$('.done',ask);
+const post=async d=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch('https://formsubmit.co/ajax/'+INBOX,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_template:'table',_captcha:'false',...d})});const j=await q.json();return q.ok&&String(j.success)=='true'}catch{return false}finally{clearTimeout(t)}};
+const chips=(id,type,list)=>$(id).innerHTML=list.map(t=>`<label><input type="${type}" name="${id.slice(1)}" value="${t}"><span>${t}</span></label>`).join('');
+chips('#need','checkbox',[...$$('.list b').map(b=>b.textContent),'Branding','Something else']);chips('#how','radio',['One project','Every month','Not sure yet']);
+const got=id=>$$(id+' input:checked').map(i=>i.value).join(', '),at=n=>{form.dataset.at=n;$('#stepn').textContent=n+' of 2';ask.scrollTop=0};
+function openAsk(b){unzoom();form.hidden=false;done.hidden=true;at(1);if(b.dataset.ask)$$('#need input').forEach(i=>{if(i.value==b.dataset.ask)i.checked=true});if(b.dataset.how)$$('#how input').forEach(i=>i.checked=i.value==b.dataset.how);root.classList.add('asking');ask.showModal()}
+$$('[data-ask]').forEach(b=>b.onclick=()=>openAsk(b));$('.x',ask).onclick=()=>ask.close();ask.addEventListener('close',()=>root.classList.remove('asking'));ask.addEventListener('pointerdown',e=>{const q=ask.getBoundingClientRect();if(e.target==ask&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))ask.close()});
+$('#nextstep').onclick=()=>{at(2);if(matchMedia('(hover:hover)').matches)$('#nm').focus()};$('#back').onclick=()=>at(1);
+function finish(title,text,acts){form.hidden=true;done.hidden=false;$('h2',done).textContent=title;$('p',done).textContent=text;const a=$('.acts',done);a.textContent='';acts.forEach(([t,href,fn])=>{const b=document.createElement(href?'a':'button');b.className='btn'+(a.children.length?'':' solid');b.textContent=t;if(href)b.href=href;else b.onclick=()=>fn(b);a.append(b)});done.focus()}
+form.addEventListener('submit',async e=>{e.preventDefault();if(form.dataset.at=='1')return at(2);for(const i of[$('#nm'),$('#em')])if(!i.reportValidity())return;const b=$('#sendit');if(b.disabled)return;
+ const d={Name:$('#nm').value.trim(),email:$('#em').value.trim(),'Church or artist':$('#org').value.trim()||'Not given',Needs:got('#need')||'Not given','How often':got('#how')||'Not given',Note:$('#note').value.trim()||'None'};
+ b.disabled=true;b.textContent='Sending';const ok=$('#hp').value?true:await post({_subject:'New project request from '+d.Name,...d});b.disabled=false;b.textContent='Send';
+ if(ok){finish(`Got it, ${d.Name.split(' ')[0]}`,`Thanks for reaching out. I’ll reply to ${d.email}.`,[['Done','',()=>ask.close()]]);form.reset();return}
+ const text='Hi Nate,\n\n'+Object.entries(d).map(([k,v])=>`${k=='email'?'Email':k}: ${v}`).join('\n');finish('One more tap','That didn’t send, so here’s the same message as an email. Nothing you typed is lost.',[['Open in email',`mailto:${INBOX}?subject=${encodeURIComponent('New project request from '+d.Name)}&body=${encodeURIComponent(text)}`],['Copy message','',async q=>{try{await navigator.clipboard.writeText(`To: ${INBOX}\n\n${text}`);q.textContent='Copied'}catch{q.textContent='Couldn’t copy'}}]])});
+$('#later').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lm'),o=$('#later p'),b=$('#later .btn');if(b.disabled)return;b.disabled=true;o.textContent='Sending';const ok=await post({_subject:'Let me know when a spot opens',email:m.value.trim()});b.disabled=false;o.textContent=ok?'Thanks, you’re on the list.':`That didn’t send. Email me at ${INBOX} and I’ll add you.`;if(ok)m.value=''});
+
 // pull to refresh: drag down on the first screen (touch, trackpad, wheel or mouse), let go, and light wipes the page and replays the intro
 {const PULL={go:.6,reach:.3,drop:74,blur:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
 const el=$('#bloom'),kids=[...$('#home .page').children],railEl=$('#rail'),ease=t=>1-(1-t)**3,sm=t=>(t=clamp(t,0,1))*t*(3-2*t);
 let goal=0,p=0,on=false,run=0,busy=false,buzzed=false;
-const ready=()=>!busy&&!still.matches&&!zoomed&&scrollY<=1;
+const ready=()=>!root.classList.contains('asking')&&!busy&&!still.matches&&!zoomed&&scrollY<=1;
 const body=(v,b)=>{kids.forEach(k=>{k.style.translate=v?`0 ${(v*PULL.drop).toFixed(1)}px`:'';k.style.filter=b>.02?`blur(${(b*PULL.blur).toFixed(1)}px)`:''})};
 // ry: how far the light reaches. core: how much of it is pure white. a: strength. shade: the grey around it. hole: calm page colour opening up behind the wave
 function light(ry,rx,core,a,shade,hole,tint=1){const c=(q,at)=>`rgba(${q.split(',').map(v=>Math.round(255-(255-v)*tint))},${(at*a).toFixed(3)}) `,m=k=>(core+(1-core)*k)*100+'%',lit=root.classList.contains('light'),bg=lit?'255,255,255':'0,0,0';
