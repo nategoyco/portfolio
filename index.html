@@ -64,7 +64,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .fan{position:absolute;left:50%;bottom:calc(var(--w)*-.16);--w:min(23vw,39svh,400px);width:0;height:var(--w);transform:translateY(calc(var(--rise,0)*var(--w)*-.62))}
 .fan button{position:absolute;left:calc(var(--w)/-2);top:0;width:var(--w);height:var(--w);transform-origin:50% 430%;transform:rotate(calc(var(--k)*var(--spread,12.4deg)));animation:deal 1.5s calc(.5s + var(--n)*.05s) var(--ease) backwards}
 .fan img{width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 14px 40px #0007;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
-.fan button:hover{z-index:2}.fan button:hover img{transform:translateY(-13%) scale(1.04)}
+.fan button:nth-child(4){z-index:1;width:calc(var(--w)*1.16);left:calc(var(--w)*-.58)}.fan button:nth-child(4) img{object-position:53% 50%}.fan button:hover{z-index:2}.fan button:hover img{transform:translateY(-13%) scale(1.04)}
 @media(max-aspect-ratio:1/1){#home .page{padding-top:19svh}.fan{--w:min(37vw,36svh);bottom:0}}
 @keyframes deal{from{transform:translateY(120%) rotate(0);filter:blur(14px);opacity:0}}
 </style>
@@ -208,26 +208,26 @@ const GROUPS=[
  ['mailer',"You’re Good Here",'Launch mailer, CO Church',773/500,'1794000770950-QAHJIL8CSZXTKRL9PQAT/CO+CHURCH_MAILER_FRONT.png'],
  ['increase','Increase','Offering booklet, The Life Christian Church',W,'1794001640031-M1BCVK02ERS7VX67JQGL/increse+mockup.jpg']],'Launches, mailers and print'],
 ['Artists','#43127c',[
- ['nueva','Nuevayorkino','Album cover, Frias',SQ,'here'],
+ ['hfh','Hard Fought Hallelujah','Live at the Opry, Brandon Lake and Jelly Roll',W,'1769549732628-B7ZQ64YOW7GC2UAJLJMV/HFH+OPRY+w+TEXT.jpg'],
+ ['mav','Mary, Did You Know?','Cover art, Maverick City Music',SQ,'1769552963441-Z9XMRH84D0AT41WKZLQP/ab67616d000082c197a106ff04be746fe46e28e7.jpeg'],
+ ['raine','Journey','Acoustic Sessions, Naomi Raine',SQ,'1769552804437-HRXZ9CSMQAD3NLTNJSTO/ab67616d000082c13edfb8199314b98f7f6f8b22.jpeg'],
+ ['bl_bf','Black Friday','Sale graphic, Brandon Lake',.8,'here'],
+ ['ptlf','Praise the Lord Forever','Cover art, Pat Barrett',SQ,'1769549046719-V1TKGWH1AC0T4O56Z9IK/PTLF_CVR.jpg'],
  ['igaf','I’ve Got a Fire','Tour playlist cover, Pat Barrett',SQ,'here'],
  ['stories','Stories','Video thumbnail, Pat Barrett',W,'here'],
- ['jesus_live','Jesus, Live','Cover art, Bennie Mosley',SQ,'here'],
- ['bl_bf','Black Friday','Sale graphic, Brandon Lake',.8,'here'],
  ['acoustic','Acoustic Night of Worship','Event graphic, Pat Barrett',9/16,'here'],
  ['pb_bf','Black Friday','Web banner, Pat Barrett',W,'here'],
- ['hfh','Hard Fought Hallelujah','Live at the Opry, Brandon Lake and Jelly Roll',W,'1769549732628-B7ZQ64YOW7GC2UAJLJMV/HFH+OPRY+w+TEXT.jpg'],
- ['ptlf','Praise the Lord Forever','Cover art, Pat Barrett',SQ,'1769549046719-V1TKGWH1AC0T4O56Z9IK/PTLF_CVR.jpg'],
- ['expect','Expect Impossible','Travis Greene and Forward City',SQ,'1769549219536-N6ZPBKJCAP3015P0BHQT/UVt3Zy1Cd1FjSxS4KLqFBjg.jpg'],
- ['swn','SWN Livestream','Phil Wickham and Brandon Lake at BMO Stadium',SQ,'1769549623462-9HJJDCT8E6X8RG88T3ER/SQUARE.jpg'],
- ['fathers',"Father’s Day",'Cover art',SQ,'1769549069660-LOIHGVPL1984HX01KXFO/original-d3328978998fd163173eeadcc10335aa.webp'],
+ ['jesus_live','Jesus, Live','Cover art, Bennie Mosley',SQ,'here'],
+ ['nueva','Nuevayorkino','Album cover, Frias',SQ,'here'],
+ ['however','However You Want To','Cover art, Family Music',SQ,'1769552926501-JB5WGHAD1T4KI3ZQLW2I/ab67616d000082c19d51610cd722912c94eb86ce.jpeg'],
  ['greater','Even Greater','Cover art and posters',SQ,'1769549906105-W53GEIP896W14DRK2ND6/EL_EVENGREATER_3.jpg'],
  ['elmar','El Mar Abriras','Cover art, Oasis Ministry',SQ,'1769552905771-SQOTJZ6OW85EY8AIXXVI/ab67616d000082c12532c4cf8089183627f0c239.jpeg'],
  ['1971','Live From 1971','Cover art',SQ,'1769552822590-83GW498BEVKVHXMTO3RD/ab67616d000082c1d51960b490244098868fe13d.jpeg'],
- ['raine','Journey','Acoustic Sessions, Naomi Raine',SQ,'1769552804437-HRXZ9CSMQAD3NLTNJSTO/ab67616d000082c13edfb8199314b98f7f6f8b22.jpeg'],
- ['however','However You Want To','Cover art, Family Music',SQ,'1769552926501-JB5WGHAD1T4KI3ZQLW2I/ab67616d000082c19d51610cd722912c94eb86ce.jpeg'],
- ['mav','Mary, Did You Know?','Cover art, Maverick City Music',SQ,'1769552963441-Z9XMRH84D0AT41WKZLQP/ab67616d000082c197a106ff04be746fe46e28e7.jpeg'],
+ ['fathers',"Father’s Day",'Cover art',SQ,'1769549069660-LOIHGVPL1984HX01KXFO/original-d3328978998fd163173eeadcc10335aa.webp'],
  ['journal','Journal Entries','Cover art',SQ,'1769552752883-ANT9AO6F0PYXFSXOQ8OS/ab67616d000082c1f55eb57804a53fdba85cf9bf.jpeg'],
- ['glory','Glory','Cover art',SQ,'1769553048373-B59UIZ7N1X3IBXMSA20S/ab67616d000082c1f323a1c234e83a96f74b551c.jpeg']],'Covers and live releases'],
+ ['glory','Glory','Cover art',SQ,'1769553048373-B59UIZ7N1X3IBXMSA20S/ab67616d000082c1f323a1c234e83a96f74b551c.jpeg'],
+ ['expect','Expect Impossible','Travis Greene and Forward City',SQ,'1769549219536-N6ZPBKJCAP3015P0BHQT/UVt3Zy1Cd1FjSxS4KLqFBjg.jpg'],
+ ['swn','SWN Livestream','Phil Wickham and Brandon Lake at BMO Stadium',SQ,'1769549623462-9HJJDCT8E6X8RG88T3ER/SQUARE.jpg']],'Covers and live releases'],
 ['Merch','#2f5f78',[
  ['t_crew','I’ve Got a Fire crew hoodie','Tour merch, Pat Barrett',1.897,'here'],
  ['t_ptl','Praise the Lord Forever','Merch collection, Pat Barrett',0.883,'here'],
@@ -254,8 +254,8 @@ const still=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(v,a,b)=>Math.mi
 const behavior=()=>still.matches?'auto':'smooth';
 const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M20 12H4m6-6-6 6 6 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`;
 // the hand of covers on the first screen
-const FAN=['fathers','swn','rts','expect','ptlf','summer','elmar'].map(f=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f));
-$('#fan').innerHTML=FAN.map((q,n)=>`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-k="${n}" aria-label="Enlarge ${q[1]}"><img src="${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`).join('');
+const FAN=['rts','ptlf','igaf','hfh','mav','welcome','raine'].map(f=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f));
+$('#fan').innerHTML=FAN.map((q,n)=>`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-k="${n}" aria-label="Enlarge ${q[1]}"><img src="${q[4]=="here"?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w`}" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`).join('');
 
 // on shorter screens the covers sit lower, so they never run into the logos
 const clearFan=()=>{const w=$('.with'),f=$('#fan');f.style.translate=`0 ${Math.max(0,w.offsetTop+w.offsetHeight+14-f.offsetTop)}px`};addEventListener('resize',clearFan);addEventListener('load',clearFan);document.fonts?.ready.then(clearFan);
@@ -347,10 +347,12 @@ $('#theme').onclick=()=>{const l=root.classList.toggle('light');$('meta[name=the
 try{localStorage.removeItem('ng-mode')}catch{}
 
 // the moving row of logos, from each one's own website: file, name, share of the row's height, 1 to spell the name out beside it
-const WITH=[['brandon','Brandon Lake',.36],['word','The Word Church',.9,1],['tithely','Tithely',.66],['maverick','Maverick City Music'],['pat','Pat Barrett',.86],['tlcc','The Life Christian Church',.74,1],['phil','Phil Wickham',.32],['avenue','Avenue Tampa',.5,1]];
+const WITH=[['brandon','Brandon Lake',.36],['maverick','Maverick City Music'],['word','The Word Church',.9,1],['pat','Pat Barrett',.86],['tlcc','The Life Christian Church',.74,1],['phil','Phil Wickham',.32],['tithely','Tithely',.66],['avenue','Avenue Tampa',.5,1]];
 $('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([f,n,k,t])=>`<li>${f=='maverick'?'<svg viewBox="0 0 1178 722" aria-hidden="true"><path fill-rule="evenodd" d="M0,719.5L415,0.5L588,297.5L761,0.5L1176.5,720L719,720.5L415,197.5L170.5,621L401,621.5L474,496.5L530.5,596L459.5,719L0,720.5Z M1005.5,621L760,197.5L645.5,398L766.5,608L775,621.5L1005.5,621Z"/></svg>MAVERICK CITY':`<img src="img/logos/${f}.webp" alt="${t?'':n}" style="--s:${k}">${t?`<b>${n}</b>`:''}`}</li>`).join('')}</ul>`).join('');
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
-const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
+// what people see first in My work: the best known artists and churches, in this order
+const BEST=['hfh','mav','igaf','raine','bl_bf','welcome','ptlf','rts','stories','t_crew','increase','t_ptl','jesus2','next'];
+const KINDS=[['Featured',BEST.map(f=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f))],...[['Artists',[2]],['Series and events',[0]],['Merch',[3]],['LED and stage',[4]],['Campaigns',[1]],['Everything',[2,0,3,4,1]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])])];
 const grid=$('#grid'),big=$('#big'),here=q=>q[4]=='here',full=q=>here(q)?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
 const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${Math.round((q[0].startsWith('t_')?640:1000)*Math.min(q[3],1))}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1529}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
 function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,best=[0],from=[];
@@ -395,7 +397,7 @@ big.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:fals
 addEventListener('resize',()=>{if(big.open)place(set[open])});
 
 // what I can help with. The last list is the work shown in each card, left to right
-const HELP=[['Sermon series','Title art, slides, lower thirds and social posts',['next','rts','welcome']],['Events','Announcements, signage and everything on screen',['hosting','noche','summer']],['Social','Posts, stories and carousels',['bl_bf','acoustic','igaf']],['Kids and students','Series art, weekly nights, camps and shirts',['hs','t_nona']],['Print','Booklets, mailers, banners and signs',['greater','increase']],['Merch','Shirts and hoodies, ready for your printer',['t_hopes','t_firm','t_hand']],['Screens','Openers, song visuals and LED backgrounds',['jesus2','silhouette','worthy']],['Music','Cover art, tour merch and release graphics',['jesus_live','nueva','journal']]];
+const HELP=[['Sermon series','Title art, slides, lower thirds and social posts',['next','rts','welcome']],['Events','Announcements, signage and everything on screen',['hosting','noche','summer']],['Social','Posts, stories and carousels',['bl_bf','acoustic','igaf']],['Kids and students','Series art, weekly nights, camps and shirts',['hs','t_nona']],['Print','Booklets, mailers, banners and signs',['greater','increase']],['Merch','Shirts and hoodies, ready for your printer',['t_hopes','t_firm','t_hand']],['Screens','Openers, song visuals and LED backgrounds',['jesus2','silhouette','worthy']],['Music','Cover art, tour merch and release graphics',['mav','ptlf','raine']]];
 $('#help').innerHTML=HELP.map(([n,d,l])=>`<li><button data-ask="${n}"><b>${n}</b><span>${d}</span><i aria-hidden="true">${l.map((f,k)=>{const r=GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f)[3],x=k-(l.length-1)/2,w=f.startsWith('t_')?178:r>1.2?196:r>.9?142:r>.7?122:96;return`<img${f.startsWith('t_')?' class="tee"':''} loading="lazy" decoding="async" src="img/${f}.webp" alt="" style="--r:${r};--k:${x*(l.length<3?1.5:r>1.3?1:1.35)};--w:${w}px;--m:${Math.round(w*.7)}px;--s:${Math.round(w*.78)}px;z-index:${x?1:2}">`}).join('')}</i></button></li>`).join('');
 
 // labels that roll letter by letter on hover. data-next is the label it rolls to, or it repeats itself
