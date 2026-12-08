@@ -14,11 +14,11 @@
 :root{color-scheme:dark;--bg:#000;--ink:#f4f4f1;--dim:#96968f;--line:#ffffff24;--chip:#1a1a19;--ease:cubic-bezier(.16,1,.3,1);--glow:#5a2c14;--glowo:.34;background:var(--bg)}
 :root.light{color-scheme:light;--bg:#fff;--ink:#0d0d0c;--dim:#6b6b66;--line:#0000001f;--chip:#efefec;--glowo:.13}
 *{box-sizing:border-box;min-width:0}
-html{scroll-snap-type:y mandatory;overscroll-behavior-y:none;scrollbar-width:none;transition:background .5s}html::-webkit-scrollbar{display:none}
+html{overscroll-behavior-y:none;scrollbar-width:none;transition:background .5s}html::-webkit-scrollbar{display:none}
 body{margin:0;color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}img{display:block}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.stop{position:relative;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:clip}
+.stop{position:relative;height:100vh;height:100svh;overflow-x:clip}
 .page{position:relative;height:100%}
 #glow{position:fixed;inset:0;z-index:-1;background:var(--glow);opacity:var(--glowo);transition:background-color 1.2s,opacity .5s;-webkit-mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);pointer-events:none}
 .edge{position:fixed;inset-inline:0;height:46px;z-index:5;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -92,7 +92,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 @media(max-width:639px){#all .page{padding-top:92px}#all h2,#pricing h2{font-size:clamp(50px,16.4vw,64px)}.top p{font-size:16px;padding:0}#grid{--g:8px}.tile{border-radius:11px}.pick{margin-inline:-20px;padding-inline:20px}}
 .band{margin-top:clamp(28px,5svh,56px);padding:clamp(24px,4svh,38px) 0 clamp(28px,4.6svh,44px);border-radius:24px;background:var(--ink);color:var(--bg);overflow:hidden;text-align:center}.txt .band h3{padding:0 20px;font-size:15px;font-weight:400;letter-spacing:0;color:color-mix(in srgb,var(--bg) 66%,var(--ink))}
 .run{display:flex;margin-top:clamp(16px,2.6svh,26px);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.run ul{flex:none;display:flex;align-items:center;list-style:none;margin:0;padding:0;animation:run 48s linear infinite}.run:hover ul{animation-play-state:paused}.run li{flex:none;padding:0 clamp(22px,2.6vw,42px);font-weight:500;font-size:clamp(22px,2vw,30px);line-height:1.3;letter-spacing:-.035em;white-space:nowrap}.run li img{height:40px;width:auto}.run li img{filter:brightness(0)}.light .run li img{filter:brightness(0) invert(1)}@keyframes run{to{transform:translateX(-100%)}}
+.run ul{flex:none;display:flex;align-items:center;list-style:none;margin:0;padding:0;animation:run 48s linear infinite}.run:hover ul,.run.hold ul{animation-play-state:paused}@media(pointer:coarse){.page{will-change:transform,filter,opacity}}.run li{flex:none;padding:0 clamp(22px,2.6vw,42px);font-weight:500;font-size:clamp(22px,2vw,30px);line-height:1.3;letter-spacing:-.035em;white-space:nowrap}.run li img{height:40px;width:auto}.run li img{filter:brightness(0)}.light .run li img{filter:brightness(0) invert(1)}@keyframes run{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.run{mask:none;-webkit-mask:none}.run ul{flex:1;flex-wrap:wrap;justify-content:center;gap:8px 0}.run ul+ul{display:none}}
 #big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);animation:fade .45s}
 #big img{position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background:#cfcfcb}
@@ -261,9 +261,9 @@ stops.forEach(s=>{const b=document.createElement('button');b.textContent=s.el.da
 let dt=1/60;
 const spring=(o,k,goal,[st,da],eps=.0006)=>{const v=k+'_v';o[v]??=0;for(let n=0;n<3;n++){const h=dt/3;o[v]+=((goal-o[k])*st-o[v]*da)*h;o[k]+=o[v]*h}if(Math.abs(goal-o[k])<eps&&Math.abs(o[v])<eps*12){o[k]=goal;o[v]=0;return false}return true};
 // eases out of one section and settles into the next. A new move picks up the speed of the one before, so nothing jerks
-const gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);el.style.scrollSnapType='';gliding.delete(el)};
-function glide(el,prop,to,w=MOTION.glide,done,push){const old=gliding.get(el),v=push??(old?old.v:0);halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;done?.();return}
- el.style.scrollSnapType='none';gliding.set(el,g);const c=w*d-v,step=n=>{const t=Math.max(0,n-t0)/1000,e=Math.exp(-w*t),left=e*(d+c*t);g.v=e*(w*d-c+w*c*t);if(t>.2&&Math.abs(left)<.7&&Math.abs(g.v)<12||t>3){el[prop]=to;halt(el);done?.();return}el[prop]=to-left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
+const coarse=matchMedia('(pointer:coarse)').matches,gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);gliding.delete(el);if(el==root)drive(false)};
+function glide(el,prop,to,w=MOTION.glide,done,push){const old=gliding.get(el),v=push??(old?old.v:0);halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;if(el==root)drive(false);done?.();return}
+ const set=el==root?put:y=>el[prop]=y;gliding.set(el,g);if(el==root)drive(true);const c=w*d-v,step=n=>{const t=Math.max(0,n-t0)/1000,e=Math.exp(-w*t),left=e*(d+c*t);g.v=e*(w*d-c+w*c*t);if(t>.2&&Math.abs(left)<.7&&Math.abs(g.v)<12||t>3){set(to);halt(el);done?.();return}set(to-left);g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
 addEventListener('touchstart',()=>{[...gliding.keys()].forEach(e=>e!=root&&halt(e));stopDrift()},{passive:true});
 const room=s=>s.i?s.el.scrollHeight-s.el.clientHeight:0;
 function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?5:MOTION.glide)}
@@ -273,16 +273,19 @@ function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();co
  if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-13*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
  return by>0&&to>b-2||by<0&&to<2?2:1}
 
-let now=0,raf=0,rail=0,lastF=0;const rl={y:0};
+let now=0,raf=0,rail=0,lastF=0,off=0,driving=false;const rl={y:0};
+// moves the page and draws the blur and tilt in the same frame, so they never lag behind. off is the part of a pixel the browser rounds away
+function put(y){root.scrollTop=y;off=y-root.scrollTop;if(Math.abs(off)>=1)off=0;cancelAnimationFrame(raf);frame()}
+function drive(v){if(driving==v)return;driving=v;$('#run')?.classList.toggle('hold',v);if(!v){off=0;tick()}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
- const R=stops.map(s=>s.el.getBoundingClientRect());
+ const R=stops.map(s=>{const r=s.el.getBoundingClientRect();return{top:r.top-off,bottom:r.bottom-off,k:s.el.scrollTop,h:r.height}}); // read everything first, then write
  stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
-  const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i)s.el.scrollTop=side<0?room(s):0;s.side=side; // off screen, wait at the edge you would come in from
-  if(d>(still.matches?.98:1.15)){st.visibility='hidden';return}st.visibility='';
+  const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i){const y=side<0?room(s):0;if(Math.abs(r.k-y)>1)s.el.scrollTop=R[i].k=y}s.side=side; // off screen, wait at the edge you would come in from
+  if(d>(still.matches?.98:1.15)){if(!coarse||!i||still.matches)st.visibility='hidden';return}st.visibility='';st.translate=off?`0 ${(-off).toFixed(3)}px`:'';
   if(still.matches){st.transform=st.filter='';st.opacity=1}
-  else{const p=goal,a=Math.abs(p),b=MOTION.blur*(innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
-   st.transformOrigin=`50% ${s.el.scrollTop+(p>0?0:s.el.clientHeight)}px`;
+  else{const p=goal,a=Math.abs(p),b=MOTION.blur*(coarse?.36:innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
+   st.transformOrigin=`50% ${(R[i].k+(p>0?0:r.h)).toFixed(1)}px`;
    st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3))}}
@@ -295,7 +298,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
  marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
  if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
-const tick=()=>{raf||=requestAnimationFrame(frame)};
+const tick=()=>{if(!driving)raf||=requestAnimationFrame(frame)};
 // wheel and trackpad: one flick moves one screen. A long section scrolls to its bottom and waits there for a fresh flick
 {let lock=false,at=0,last=0,acc=0,prev=0,edge=0;
 addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
@@ -313,15 +316,19 @@ addEventListener('touchstart',e=>{if(e.touches.length>1||lost()){if(t?.on)drop(0
 addEventListener('touchmove',e=>{if(!t)return;const p=at(e),dx=p.clientX-t.x,dy=p.clientY-t.y;
  if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);
   if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0){t.mode=2;return}
-  t.mode=1;t.on=true;t.dir=dir;t.i=now;t.y=p.clientY;halt(root);root.style.scrollSnapType='none';t.from=scrollY;
+  t.mode=1;t.on=true;t.dir=dir;t.i=now;t.y=p.clientY;halt(root);t.from=t.to=scrollY;drive(true);const g=t;(function follow(){if(t!=g||!g.on)return;put(g.to);requestAnimationFrame(follow)})();
   const top=i=>scrollY+stops[clamp(i,0,stops.length-1)].el.getBoundingClientRect().top;t.lo=top(now-1);t.home=top(now);t.hi=top(now+1);if(dir>0&&k<free-2)t.hi=t.home;if(dir<0&&k>2)t.lo=t.home}
- if(t.mode!=1)return;if(e.cancelable)e.preventDefault();const y=clamp(t.from-(p.clientY-t.y),t.lo,t.hi);root.scrollTop=y;t.log.push([e.timeStamp,p.clientY]);while(t.log.length>2&&e.timeStamp-t.log[0][0]>90)t.log.shift()},{passive:false});
-function drop(n){const g=t,a=g.log[0],b=g.log.at(-1);let v=a&&b&&b[0]>a[0]&&n-b[0]<70?(a[1]-b[1])/(b[0]-a[0])*1000:0;const moved=scrollY-g.home,side=Math.sign(moved);
+ if(t.mode!=1)return;if(e.cancelable)e.preventDefault();t.to=clamp(t.from-(p.clientY-t.y),t.lo,t.hi);t.log.push([e.timeStamp,p.clientY]);while(t.log.length>2&&e.timeStamp-t.log[0][0]>90)t.log.shift()},{passive:false});
+function drop(n){const g=t;g.on=false;put(g.to);const a=g.log[0],b=g.log.at(-1);let v=a&&b&&b[0]>a[0]&&n-b[0]<70?(a[1]-b[1])/(b[0]-a[0])*1000:0;const moved=scrollY-g.home,side=Math.sign(moved);
  const next=side&&(v*side>220||Math.abs(moved)>innerHeight*.2&&v*side>-120)?clamp(g.i+side,0,stops.length-1):g.i,to=next==g.i?g.home:side>0?g.hi:g.lo,d=to-scrollY;
- if(next!=g.i)stops[next].el.scrollTop=side<0?room(stops[next]):0;root.style.scrollSnapType='';
- const w=clamp(d?v/d:0,7,11);if(v*d<0||Math.abs(v)>Math.abs(w*d))v=v*d<0?0:w*d;glide(root,'scrollTop',to,w,null,v)}
+ if(next!=g.i)stops[next].el.scrollTop=side<0?room(stops[next]):0;
+ const w=clamp(d?v/d:0,7,11);if(v*d<0||Math.abs(v)>Math.abs(w*d))v=v*d<0?0:w*d;if(Math.abs(d)<1)drive(false);glide(root,'scrollTop',to,w,null,v)}
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(t?.on)drop(e.timeStamp);t=null},{passive:true})}
-addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);still.addEventListener('change',tick);
+addEventListener('scroll',tick,{passive:true});
+// anything else that moves the page (tabbing, find, turning the phone) gets lined up again
+{let w;const line=fast=>{if(driving||(visualViewport?.scale??1)>1.05)return;const y=scrollY+stops[now].el.getBoundingClientRect().top;if(Math.abs(y-scrollY)>1.5)fast?scrollTo(0,y):glide(root,'scrollTop',y)};
+addEventListener('scroll',()=>{clearTimeout(w);w=setTimeout(line,180)},{passive:true});addEventListener('resize',()=>{line(true);tick()})}
+still.addEventListener('change',tick);
 
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
  const page=e.key=='PageDown'||e.key=='PageUp'||e.key==' '&&!e.target.closest('button,a,summary'),dir=e.key=='ArrowDown'||e.key=='PageDown'||e.key==' '&&page&&!e.shiftKey?1:e.key=='ArrowUp'||page?-1:0;
