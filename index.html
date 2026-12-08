@@ -343,7 +343,7 @@ $('#theme').onclick=()=>{const l=root.classList.toggle('light');$('meta[name=the
 try{localStorage.removeItem('ng-mode')}catch{}
 
 // the moving row of logos, from each one's own website: file, name, share of the row's height, 1 to spell the name out beside it
-const WITH=[['brandon','Brandon Lake',.36],['word','The Word Church',.9,1],['tithely','Tithely',.66],['maverick','Maverick City Music'],['co','CO Church',.74,1],['pat','Pat Barrett',.86],['tlcc','The Life Christian Church',.74,1],['phil','Phil Wickham',.32],['avenue','Avenue Tampa',.5,1],['travis','Travis Greene',.76,1]];
+const WITH=[['brandon','Brandon Lake',.36],['word','The Word Church',.9,1],['tithely','Tithely',.66],['maverick','Maverick City Music'],['pat','Pat Barrett',.86],['tlcc','The Life Christian Church',.74,1],['phil','Phil Wickham',.32],['avenue','Avenue Tampa',.5,1]];
 $('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([f,n,k,t])=>`<li>${f=='maverick'?'<svg viewBox="0 0 1178 722" aria-hidden="true"><path fill-rule="evenodd" d="M0,719.5L415,0.5L588,297.5L761,0.5L1176.5,720L719,720.5L415,197.5L170.5,621L401,621.5L474,496.5L530.5,596L459.5,719L0,720.5Z M1005.5,621L760,197.5L645.5,398L766.5,608L775,621.5L1005.5,621Z"/></svg>MAVERICK CITY':`<img src="img/logos/${f}.webp" alt="${t?'':n}" style="--s:${k}">${t?`<b>${n}</b>`:''}`}</li>`).join('')}</ul>`).join('');
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 const KINDS=[['Series and events',[0]],['Campaigns',[1]],['Artists',[2]],['Merch',[3]],['LED and stage',[4]],['Everything',[0,1,2,3,4]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])]);
