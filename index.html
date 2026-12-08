@@ -94,14 +94,14 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 .run{display:flex;margin-top:clamp(16px,2.6svh,26px);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .run ul{flex:none;display:flex;align-items:center;list-style:none;margin:0;padding:0;animation:run 48s linear infinite}.run:hover ul,.run.hold ul{animation-play-state:paused}@media(pointer:coarse){.page{will-change:transform,filter,opacity}}.run li{flex:none;padding:0 clamp(22px,2.6vw,42px);font-weight:500;font-size:clamp(22px,2vw,30px);line-height:1.3;letter-spacing:-.035em;white-space:nowrap}.run li img{height:40px;width:auto}.run li img{filter:brightness(0)}.light .run li img{filter:brightness(0) invert(1)}@keyframes run{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.run{mask:none;-webkit-mask:none}.run ul{flex:1;flex-wrap:wrap;justify-content:center;gap:8px 0}.run ul+ul{display:none}}
-#big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);animation:fade .45s}
-#big img{position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background:#cfcfcb}
+#big{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}#big::backdrop{background:none}#big .veil{position:absolute;inset:0;background:var(--bg);opacity:.97}.away{opacity:0!important;transition:none!important}.asking .tile img{scale:1;transition:none}
+#big img{background:center/contain no-repeat;will-change:transform;position:absolute;border-radius:16px;object-fit:contain;user-select:none;-webkit-user-drag:none}#big img.tee{background-color:#cfcfcb}
 #big button{position:absolute;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:opacity .3s}#big button:disabled{opacity:.3;cursor:default}#big svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#big .p{left:calc(50% - 81px)}#big .x{left:calc(50% - 23px);font-size:24px;line-height:1}#big .n{left:calc(50% + 35px)}
 </style>
 <section class="stop txt" id="all" data-label="Work" aria-labelledby="allh"><div class="page">
 <div class="top"><h2 id="allh">My <span>work</span></h2><p>Tap anything to see it bigger.</p></div>
 <div class="pick" id="pick" role="group" aria-label="Type of work"></div><div id="grid"></div><div class="band"><h3>Churches and artists I’ve worked with</h3><div class="run" id="run"></div></div></div></section>
-<dialog id="big" aria-label="Enlarged piece"><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
+<dialog id="big" aria-label="Enlarged piece"><div class="veil"></div><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
 
 <style>
 /* a section with more than fits scrolls inside itself, so a swipe stops at its bottom and the next swipe moves on */
@@ -358,12 +358,25 @@ addEventListener('resize',()=>{if(grid.clientWidth!=wide)fill()});fill();
 // enlarge from the grid: the piece grows out of its place, and goes back to it
 const pic=$('img',big),tileOf=k=>$(`[data-k="${k}"]`,from);
 function place(q){const r=q[3],pad=innerWidth<640?12:40,h=Math.min(innerHeight-74-Math.max(pad,20),(innerWidth-pad*2)/r),w=h*r;Object.assign(pic.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:(innerHeight-74-h)/2+6+'px'})}
-function show(k,dir){const list=set,q=list[k],t=$('img',tileOf(k));open=k;pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=t.currentSrc||t.src;place(q);const f=new Image();f.onload=()=>{if(open==k&&big.open)pic.src=f.src};f.src=full(q);
+const CURVE='cubic-bezier(.32,.72,0,1)';let moving=Promise.resolve(),fly=null;
+// the real piece is hidden while its enlarged copy is out, so there is only ever one of it
+const hide=k=>{$$('.away').forEach(e=>e.classList.remove('away'));if(k!=null)tileOf(k).classList.add('away')};
+function show(k,dir){const list=set,q=list[k],t=$('img',tileOf(k)),src=t.currentSrc||t.src;open=k;hide(k);pic.className=q[0].startsWith('t_')?'tee':'';pic.alt=q[1]+', '+q[2];pic.src=src;pic.style.backgroundImage=`url("${src}")`;place(q);
+ const f=new Image();f.src=full(q);f.decode().then(()=>moving).then(()=>{if(open==k&&big.open&&!shutting)pic.src=f.src}).catch(()=>{}); // full size swaps in once it is ready and nothing is moving
  $('.p',big).disabled=!k;$('.n',big).disabled=k==list.length-1;if(dir&&!still.matches)pic.animate([{opacity:0,filter:'blur(16px)'},{opacity:1,filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})}
-const grow=back=>{const e=tileOf(open),a=e.getBoundingClientRect(),b=pic.getBoundingClientRect(),f=[{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${e.offsetWidth/b.width})`},{transform:'none'}];return pic.animate(back?f.reverse():f,{duration:back?320:560,easing:'cubic-bezier(.16,1,.3,1)',fill:back?'forwards':'none'})};
-const view=(box,list,k)=>{from=box;set=list;root.classList.add('asking');big.showModal();show(k);$('.x',big).focus({focusVisible:false});if(!still.matches)grow()};
+// where the piece sits on the page, as a transform of the enlarged copy
+function seat(){const e=tileOf(open),a=e.getBoundingClientRect(),w=pic.offsetWidth,h=pic.offsetHeight,m=new DOMMatrix(getComputedStyle(e).transform),z=e.offsetWidth/w;
+ return{transform:`translate(${a.left+a.width/2-pic.offsetLeft-w/2}px,${a.top+a.height/2-pic.offsetTop-h/2}px) rotate(${Math.atan2(m.b,m.a)}rad) scale(${z})`,borderRadius:(parseFloat(getComputedStyle(from==grid?e:$('img',e)).borderTopLeftRadius)||0)/z+'px'}}
+function move(back){const d=back?440:520,o={duration:d,easing:CURVE,fill:back?'forwards':'none'},now=getComputedStyle(pic),here={transform:now.transform,borderRadius:now.borderTopLeftRadius},veil=$('.veil',big),v=getComputedStyle(veil).opacity;
+ const rest={transform:'none',borderRadius:'16px'},f=back?[here,seat()]:[seat(),rest];fly?.forEach(a=>a.cancel());
+ fly=[pic.animate(f,o),veil.animate([{opacity:back?v:0},{opacity:back?0:.97}],{...o,duration:back?d*.85:d*.8,easing:'ease-out'}),...$$('button',big).map(b=>b.animate(back?{opacity:0}:[{opacity:0},{}],{...o,duration:back?140:300}))];
+ if(back&&from!=grid)fly.push(pic.animate({opacity:0},{duration:150,delay:d-190,fill:'forwards'})); // the covers overlap each other, so melt into place
+ if(back&&from!=grid)setTimeout(()=>hide(),d-200);return moving=fly[0].finished.catch(()=>{})}
+const view=(box,list,k)=>{if(big.open)return;from=box;set=list;root.classList.add('asking');big.showModal();show(k);$('.x',big).focus({focusVisible:false});if(!still.matches)move()};
 grid.onclick=e=>{const t=e.target.closest('.tile');if(t)view(grid,KINDS[kind][1],+t.dataset.k)};$$('#fan button').forEach((b,k)=>b.onclick=()=>view($('#fan'),FAN,k));
-let shutting=false;async function shut(){if(shutting)return;shutting=true;const t=tileOf(open).getBoundingClientRect();let a;if(!still.matches&&t.bottom>0&&t.top<innerHeight){a=grow(true);await a.finished.catch(()=>{})}big.close();a?.cancel();shutting=false}
+let shutting=false;async function shut(){if(shutting)return;shutting=true;
+ if(from==grid){const e=$('#all'),a=tileOf(open).getBoundingClientRect(),lo=78,hi=innerHeight-56;if(a.top<lo||a.bottom>hi)e.scrollTop+=a.height>hi-lo||a.top<lo?a.top-lo:a.bottom-hi} // bring its place into view behind the scenes
+ if(!still.matches)await move(true);hide();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));big.close();fly?.forEach(a=>a.cancel());fly=null;shutting=false}
 const turn=d=>{if(!shutting&&set[open+d])show(open+d,d)};
 $('.p',big).innerHTML=arrow(-1);$('.n',big).innerHTML=arrow(1);$('.p',big).onclick=()=>turn(-1);$('.n',big).onclick=()=>turn(1);
 big.addEventListener('cancel',e=>{e.preventDefault();shut()});big.addEventListener('close',()=>{root.classList.remove('asking');tileOf(open)?.focus({preventScroll:true,focusVisible:false})});

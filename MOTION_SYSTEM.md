@@ -16,4 +16,4 @@ Labels roll one letter at a time on hover. The old label tips up 6px, turns 80de
 
 ## My work grid
 
-Switching type blurs the new set into focus. A tapped piece grows out of its place and returns to it when closed. Rows are worked out so nothing is cropped and every row fills the width. The types are in `KINDS`.
+Switching type blurs the new set into focus. A tapped piece grows out of its place and returns to it when closed (520ms out, 440ms back, cubic-bezier(.32,.72,0,1)). The page fades with it. Rows are worked out so nothing is cropped and every row fills the width. The types are in `KINDS`.
