@@ -6,7 +6,7 @@ Everything follows the scroll position. Nothing slides in on its own, and nothin
 - glide 6: the pace of a wheel flick, key press or nav click. Starts from still, eases in to the next section. Lower is slower.
 - calm 750: the shortest time, in ms, between two section changes from the wheel.
 - settle: a spring with no bounce, for the ruler.
-- Touch uses the phone's own scrolling. Wheel and trackpad move one screen per flick. A section taller than the screen stops at its bottom and waits for a fresh flick before moving on.
+- On touch, the page follows the finger between sections and settles softly. Inside a long section the phone scrolls as usual. Wheel and trackpad move one screen per flick. A section taller than the screen stops at its bottom and waits for a fresh flick before moving on.
 
 Pull to refresh settings are in `PULL`. Reduced motion turns all of this off.
 

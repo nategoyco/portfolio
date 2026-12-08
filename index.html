@@ -105,7 +105,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 
 <style>
 /* a section with more than fits scrolls inside itself, so a swipe stops at its bottom and the next swipe moves on */
-.txt{overflow:hidden auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.txt::-webkit-scrollbar{display:none}.txt .page{height:auto;min-height:100%;max-width:1180px;margin:auto;padding:84px 40px 64px 136px;display:grid;align-content:center}
+.txt{overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.txt::-webkit-scrollbar{display:none}.txt .page{height:auto;min-height:100%;max-width:1180px;margin:auto;padding:84px 40px 64px 136px;display:grid;align-content:center}
 .txt h2{font-weight:500;font-size:clamp(34px,4.2vw,58px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}.txt h3{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:0}
 .lead{max-width:52ch;margin-top:14px;font-size:18px;color:var(--dim);text-wrap:pretty}
 .list{list-style:none;margin:clamp(24px,4svh,44px) 0 0;padding:0;border-bottom:1px solid var(--line)}.list li{border-top:1px solid var(--line)}.list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 24px;gap:4px 32px;align-items:center;width:100%;text-align:left;padding:clamp(10px,1.6svh,17px) 0;transition:padding .5s var(--ease)}.list b{font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.015em}.list span{color:var(--dim)}
@@ -262,9 +262,9 @@ let dt=1/60;
 const spring=(o,k,goal,[st,da],eps=.0006)=>{const v=k+'_v';o[v]??=0;for(let n=0;n<3;n++){const h=dt/3;o[v]+=((goal-o[k])*st-o[v]*da)*h;o[k]+=o[v]*h}if(Math.abs(goal-o[k])<eps&&Math.abs(o[v])<eps*12){o[k]=goal;o[v]=0;return false}return true};
 // eases out of one section and settles into the next. A new move picks up the speed of the one before, so nothing jerks
 const gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);el.style.scrollSnapType='';gliding.delete(el)};
-function glide(el,prop,to,w=MOTION.glide,done){const old=gliding.get(el),v=old?old.v:0;halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;done?.();return}
+function glide(el,prop,to,w=MOTION.glide,done,push){const old=gliding.get(el),v=push??(old?old.v:0);halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;done?.();return}
  el.style.scrollSnapType='none';gliding.set(el,g);const c=w*d-v,step=n=>{const t=Math.max(0,n-t0)/1000,e=Math.exp(-w*t),left=e*(d+c*t);g.v=e*(w*d-c+w*c*t);if(t>.2&&Math.abs(left)<.7&&Math.abs(g.v)<12||t>3){el[prop]=to;halt(el);done?.();return}el[prop]=to-left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
-addEventListener('touchstart',()=>{[...gliding.keys()].forEach(halt);stopDrift()},{passive:true});
+addEventListener('touchstart',()=>{[...gliding.keys()].forEach(e=>e!=root&&halt(e));stopDrift()},{passive:true});
 const room=s=>s.i?s.el.scrollHeight-s.el.clientHeight:0;
 function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?5:MOTION.glide)}
 // wheel and keys inside a long section. Says 0 if there was nowhere to go, 2 once it reaches the edge
@@ -298,7 +298,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
 const tick=()=>{raf||=requestAnimationFrame(frame)};
 // wheel and trackpad: one flick moves one screen. A long section scrolls to its bottom and waits there for a fresh flick
 {let lock=false,at=0,last=0,acc=0,prev=0,edge=0;
-addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
+addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
  const rest=n-last>160;last=n;const same=prev;prev=a;
  if(edge&&dir!=edge){edge=0;lock=false;acc=0}
  else if(rest&&n-at>(edge?600:MOTION.calm)){lock=false;edge=0;acc=0}
@@ -307,6 +307,20 @@ addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||st
  if(dir<0&&!now&&scrollY<=1)return; // the pull to refresh takes it from here
  e.preventDefault();acc+=dir*a;if(Math.abs(acc)<14||now+dir<0||now+dir>=stops.length)return;
  lock=true;edge=0;at=n;acc=0;go(now+dir,dir<0)},{passive:false})}
+// touch: inside a long section the phone scrolls as usual. From its edge, the page follows the finger and settles on the next section
+{let t=null;const at=e=>e.changedTouches[0],lost=()=>root.classList.contains('asking')||(visualViewport?.scale??1)>1.05;
+addEventListener('touchstart',e=>{if(e.touches.length>1||lost()){if(t?.on)drop(0);t=null;return}const p=at(e);t={x:p.clientX,y:p.clientY,mode:0,log:[]}},{passive:true});
+addEventListener('touchmove',e=>{if(!t)return;const p=at(e),dx=p.clientX-t.x,dy=p.clientY-t.y;
+ if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);
+  if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0){t.mode=2;return}
+  t.mode=1;t.on=true;t.dir=dir;t.i=now;t.y=p.clientY;halt(root);root.style.scrollSnapType='none';t.from=scrollY;
+  const top=i=>scrollY+stops[clamp(i,0,stops.length-1)].el.getBoundingClientRect().top;t.lo=top(now-1);t.home=top(now);t.hi=top(now+1);if(dir>0&&k<free-2)t.hi=t.home;if(dir<0&&k>2)t.lo=t.home}
+ if(t.mode!=1)return;if(e.cancelable)e.preventDefault();const y=clamp(t.from-(p.clientY-t.y),t.lo,t.hi);root.scrollTop=y;t.log.push([e.timeStamp,p.clientY]);while(t.log.length>2&&e.timeStamp-t.log[0][0]>90)t.log.shift()},{passive:false});
+function drop(n){const g=t,a=g.log[0],b=g.log.at(-1);let v=a&&b&&b[0]>a[0]&&n-b[0]<70?(a[1]-b[1])/(b[0]-a[0])*1000:0;const moved=scrollY-g.home,side=Math.sign(moved);
+ const next=side&&(v*side>220||Math.abs(moved)>innerHeight*.2&&v*side>-120)?clamp(g.i+side,0,stops.length-1):g.i,to=next==g.i?g.home:side>0?g.hi:g.lo,d=to-scrollY;
+ if(next!=g.i)stops[next].el.scrollTop=side<0?room(stops[next]):0;root.style.scrollSnapType='';
+ const w=clamp(d?v/d:0,7,11);if(v*d<0||Math.abs(v)>Math.abs(w*d))v=v*d<0?0:w*d;glide(root,'scrollTop',to,w,null,v)}
+for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(t?.on)drop(e.timeStamp);t=null},{passive:true})}
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);still.addEventListener('change',tick);
 
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
