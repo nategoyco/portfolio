@@ -172,7 +172,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 
 <script>
 {
-const MOTION={tilt:9,perspective:900,blur:34,sideTilt:16,page:[170,23],pop:[210,19],trail:[150,17],glide:13,kick:8}; // springs are [stiffness, damping]: lower damping bounces more. glide is how fast a swipe lands
+const MOTION={tilt:5,perspective:512,blur:36,sideTilt:12,settle:[170,27],glide:13,kick:8}; // everything follows the scroll position. settle is a spring with no bounce, for the ruler and stretched edges. glide is how fast a flick lands
 const CDN='https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
 const SQ=1,W=16/9,P=800/533;
 // name on the ruler, glow colour, pieces, heading. Each piece: [file, title, line under it, shape, full size path on the CDN]
@@ -238,7 +238,7 @@ $('#work').outerHTML=GROUPS.map(([g,,c,h],i)=>`<section class="stop work" id="w$
 const FAN=['fathers','swn','rts','expect','ptlf','summer','elmar'].map(f=>{const g=GROUPS.findIndex(q=>q[2].some(c=>c[0]==f));return[g,GROUPS[g][2].findIndex(c=>c[0]==f)]});
 $('#fan').innerHTML=FAN.map(([g,c],n)=>{const q=GROUPS[g][2][c];return`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-g="${g}" data-c="${c}" aria-label="Go to ${q[1]}"><img src="${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`}).join('');
 
-const stops=$$('.stop').map((el,i)=>{const track=$('.track',el);return{el,i,page:$('.page',el),track,p:i?1:0,x:0,k:0,sx:0,ox:0,u:0,f:0,gap:0,head:$('.head',el),foot:$('.foot',el),words:$$('.head h2,.head p',el),dots:$('.foot .dots',el),cards:$$('.card',el),data:GROUPS[el.dataset.g]}});
+const stops=$$('.stop').map((el,i)=>{const track=$('.track',el);return{el,i,page:$('.page',el),track,p:i?1:0,x:0,k:0,ox:0,gap:0,head:$('.head',el),foot:$('.foot',el),cards:$$('.card',el),data:GROUPS[el.dataset.g]}});
 
 // the ruler
 const bar=$('#bar'),marks=[];let y=0;
@@ -261,42 +261,35 @@ function go(i,k){unzoom();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(
 let now=0,raf=0,rail=0,lastF=0;const rl={y:0};
 function caption(s){const d=s.data[2][s.k],e=$('.head',s.el),h=$('p',e);$('h2',e).textContent=d[1];h.textContent=d[2];
  if(d[5]){const a=document.createElement('a');a.className='film';a.href='https://www.nategoyco.com/liquid-church';a.textContent='Watch the film';h.append('. ',a)}
- if(!still.matches)e.animate([{opacity:0,filter:'blur(10px)',transform:'translateY(6px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:550,easing:'cubic-bezier(.16,1,.3,1)'});
+ if(!still.matches)e.animate([{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'});
  $$('.dots i',s.el).forEach((e,k)=>e.classList.toggle('on',k==s.k));$('.prev',s.el).disabled=!s.k;$('.next',s.el).disabled=s.k==s.cards.length-1}
-function measure(){stops.forEach(s=>{s.kids=s.track?null:s.i?[...($('.two',s.el)||s.page).children]:null;if(!s.track)return;s.hh=$('.head',s.el).offsetHeight;s.th=s.track.offsetHeight;s.tt=s.track.offsetTop;s.ch=s.cards.map(c=>c.offsetHeight)})}
+function measure(){stops.forEach(s=>{if(!s.track)return;s.hh=$('.head',s.el).offsetHeight;s.th=s.track.offsetHeight;s.tt=s.track.offsetTop;s.ch=s.cards.map(c=>c.offsetHeight);s.gap||=(s.th-s.ch[s.k])/2})}
 function cardsFrame(s){const t=s.track,mid=t.scrollLeft+t.clientWidth/2,c=s.cards.map(e=>e.offsetLeft+e.offsetWidth/2);let best=0;
  c.forEach((m,k)=>{if(Math.abs(m-mid)<Math.abs(c[best]-mid))best=k;const d=clamp((m-mid)/(s.cards[k].offsetWidth||1),-1.6,1.6),a=Math.abs(d),e=s.cards[k].firstChild;
-  e.style.opacity=1-Math.min(a,1)*.68;const drag=clamp((s.x-s.sx)*s.cards[k].offsetWidth*.11*(1+Math.min(a,1.5)*.7),-70,70)+s.ox;e.style.transform=still.matches||a<.002&&Math.abs(drag)<.05?'':`translateX(${drag.toFixed(1)}px) perspective(1100px) rotateY(${(-d*MOTION.sideTilt).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.06).toFixed(4)})`;e.style.transformOrigin=d>0?'0 50%':'100% 50%'});
+  e.style.opacity=1-Math.min(a,1)*.68;const drag=s.ox;e.style.transform=still.matches||a<.002&&Math.abs(drag)<.05?'':`translateX(${drag.toFixed(1)}px) perspective(1100px) rotateY(${(-d*MOTION.sideTilt).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.06).toFixed(4)})`;e.style.transformOrigin=d>0?'0 50%':'100% 50%'});
  let x=best;for(let k=0;k<c.length-1;k++)if(mid>=c[k]&&mid<=c[k+1])x=k+(mid-c[k])/(c[k+1]-c[k]);s.x=x;
  if(best!=s.k){s.k=best;caption(s);s.hh=$('.head',s.el).offsetHeight}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
  const R=stops.map(s=>s.el.getBoundingClientRect());
  stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
-  if(d>1.15){s.p=goal;s.p_v=s.u=s.u_v=s.f=s.f_v=0;st.visibility='hidden';return}st.visibility='';
-  if(still.matches){s.p=goal;st.transform=st.filter='';st.opacity=1;if(s.track)[s.head,s.foot,s.track].forEach(e=>e.style.translate='');s.kids?.forEach(k=>k.style.translate='');if(s.words)s.words.forEach(w=>w.style.opacity='');return}
-  if(spring(s,'p',goal,MOTION.page))busy=true;
-  const p=clamp(s.p,-1.2,1.2),a=Math.abs(p),b=MOTION.blur*(vh<500||innerWidth<640?.55:1)*a**2.1;
-  st.transformOrigin=p>0?'50% 0':'50% 100%';
-  st.transform=a<.001?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
-  st.filter=b<.2?'none':`blur(${b.toFixed(1)}px)`;st.pointerEvents=d>.5?'none':'';
-  st.opacity=(1-a*.5)*(i==1&&p>0?1-clamp(a,0,1)**6:1);
-  if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3))}
-  const late=clamp(p-raw,-.6,.6)*vh; // how far the content is trailing the scroll
-  if(s.track){const ch=s.ch[s.k],gap=(s.th-ch)/2;
-   // the card arrives first. The title then slides out from behind it, and the dots follow
-   if([spring(s,'u',d<.17?1:0,MOTION.pop),spring(s,'f',s.u>.45&&d<.17?1:0,MOTION.trail),spring(s,'gap',gap,MOTION.pop,.1)].some(Boolean))busy=true;
-   // neighbours lean in, so their colour glows at the edge of the screen
-   const top=s.tt+gap,lean=raw*.82+p*.18,ty=-lean*(lean>0?top+30:vh-top-ch+30)+late*.05;
-   s.track.style.translate=`0 ${ty.toFixed(1)}px`;
-   s.head.style.translate=`0 ${(ty+s.gap+(1-s.u)*(s.hh+4)).toFixed(1)}px`;s.foot.style.translate=`0 ${(ty-s.gap-(1-s.f)*52).toFixed(1)}px`;
-   const o=clamp(s.u*1.7-.25,0,1);s.words.forEach(w=>w.style.opacity=o);s.dots.style.opacity=clamp(s.f*1.5-.2,0,1);
-   const moving=spring(s,'sx',s.x,MOTION.trail),pulled=!s.held&&spring(s,'ox',0,MOTION.pop,.1);if(moving||pulled||s.was){cardsFrame(s);s.was=moving||pulled;busy=true}}
-  else if(s.kids){if([spring(s,'u',p,MOTION.trail)].some(Boolean))busy=true;s.kids.forEach((k,n)=>k.style.translate=`0 ${((late*.06+(s.u-p)*vh*.5+p*vh*.05)*(n+1)).toFixed(1)}px`)}});
+  if(d>1.15){st.visibility='hidden';return}st.visibility='';
+  if(still.matches){st.transform=st.filter='';st.opacity=1}
+  else{const p=goal,a=Math.abs(p),b=MOTION.blur*(innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
+   st.transformOrigin=p>0?'50% 0':'50% 100%';
+   st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
+   st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
+   if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3))}}
+  st.pointerEvents=d>.5?'none':'';
+  if(s.track){const ch=s.ch[s.k],gap=(s.th-ch)/2,top=s.tt+gap;
+   // the title and dots stay put. The card leans towards the middle of the screen, so it glides over them and uncovers them as it lands
+   s.track.style.translate=still.matches?'':`0 ${(-goal*(goal>0?top+18:vh-top-ch+18)).toFixed(1)}px`;
+   if(spring(s,'gap',gap,MOTION.settle,.1))busy=true;s.head.style.translate=`0 ${s.gap.toFixed(1)}px`;s.foot.style.translate=`0 ${(-s.gap).toFixed(1)}px`;
+   if(s.ox&&!s.held){if(spring(s,'ox',0,MOTION.settle,.1))busy=true;cardsFrame(s)}}});
  // position on the ruler, blended between the two stops on screen
  const at=s=>{const k=Math.floor(s.x);return s.y[k]+((s.y[k+1]??s.y[k])-s.y[k])*(s.x-k)};
  const s=stops[near],n=stops[near+(R[near].top>0?-1:1)],f=n?Math.min(nd,1):0,goal=at(s)+(n?(at(n)-at(s))*f:0);
- if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.trail,.08))busy=true;rail=rl.y;
+ if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.settle,.08))busy=true;rail=rl.y;
  bar.style.transform=`translateY(${-rail}px)`;
  marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s&&m.k==s.k;m.b.classList.toggle('on',on);m.b.style.opacity=m.s==s&&!m.k||on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
  if(near!=now){unzoom();now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to=='w0'?!!s.data:l.dataset.to=='services'?/services|monthly/.test(s.el.id):l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.data?s.data[1]:s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
@@ -328,7 +321,7 @@ stops.forEach(s=>{if(!s.track)return;const t=s.track;
  let from=null,moved=false;
  t.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType=='mouse'&&!e.button)from={x:e.clientX,l:t.scrollLeft,k:s.k}});
  addEventListener('pointermove',e=>{if(!from)return;const d=e.clientX-from.x;if(Math.abs(d)>6&&!moved){moved=true;halt(t);s.held=true;t.classList.add('drag')}if(moved){const w=from.l-d,c=clamp(w,0,mid(s,s.cards.length-1)),lo=mid(s,0);t.scrollLeft=clamp(c,lo,9e9);const over=w<lo?lo-w:w>c?c-w:0;s.ox=Math.sign(over)*130*(1-Math.exp(-Math.abs(over)/260));s.ox_v=0;cardsFrame(s);tick()}});
- addEventListener('pointerup',e=>{if(!from)return;const d=e.clientX-from.x,k=from.k;from=null;s.held=false;if(!moved)return;s.was=true;tick();
+ addEventListener('pointerup',e=>{if(!from)return;const d=e.clientX-from.x,k=from.k;from=null;s.held=false;if(!moved)return;tick();
   slide(s,clamp(s.k==k&&Math.abs(d)>50?k-Math.sign(d):s.k,0,s.cards.length-1));t.classList.remove('drag')});
  s.cards.forEach((c,k)=>{c.onclick=()=>{if(moved)return;if(k!=s.k)slide(s,k);else zoomed?unzoom():zoom(s)};
   c.addEventListener('focus',()=>{if(c.matches(':focus-visible')&&k!=s.k)slide(s,k)})});
@@ -373,7 +366,7 @@ function light(ry,rx,core,a,shade,hole,tint=1){const c=(q,at)=>`rgba(${q.split('
  el.style.background=`${h}radial-gradient(${rx.toFixed(0)}px ${ry.toFixed(0)}px at 50% 0,${c('255,255,255',1)}0%,${c('255,255,255',1)}${m(0)},${c('255,246,236',.97)}${m(.16)},${c('251,247,196',.92)}${m(.3)},${c('222,245,229',.85)}${m(.45)},${c('211,228,252',.76)}${m(.59)},${c('228,202,247',.6)}${m(.74)},${c('228,212,242',.22)}${m(.88)},${c('225,215,235',0)}100%),rgba(${lit?'88,76,82':'0,0,0'},${(shade*(lit?.2:.45)).toFixed(3)})`}
 const reach=v=>innerHeight*(.2+.42*v),wide=v=>Math.min(innerWidth*.66,reach(v)*1.05);
 const q={p:0};
-function draw(){run=0;if(on){p+=(goal-p)*.28;q.p=p;q.p_v=0}else{const was=dt;dt=1/60;spring(q,'p',goal,MOTION.trail,.002);dt=was;p=q.p}if(goal===0&&p===0&&!on){el.style.visibility='';body(0,0);railEl.style.opacity='';return}
+function draw(){run=0;if(on){p+=(goal-p)*.28;q.p=p;q.p_v=0}else{const was=dt;dt=1/60;spring(q,'p',goal,MOTION.settle,.002);dt=was;p=q.p}if(goal===0&&p===0&&!on){el.style.visibility='';body(0,0);railEl.style.opacity='';return}
  el.style.visibility='visible';light(reach(p),wide(p),.16+.2*p,sm((p-.06)*1.7),sm(p*1.1),0);body(p,sm((p-.22)*1.4));railEl.style.opacity=1-sm(p*1.3);
  if(p>PULL.go&&!buzzed){buzzed=true;try{navigator.vibrate?.(8)}catch{}}
  run=requestAnimationFrame(draw)}
