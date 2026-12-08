@@ -182,7 +182,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 
 <script>
 {
-const MOTION={tilt:5,perspective:512,blur:36,settle:[170,27],glide:13,kick:8}; // everything follows the scroll position. settle is a spring with no bounce, for the ruler. glide is how fast a flick lands
+const MOTION={tilt:5,perspective:512,blur:36,settle:[170,27],glide:6,calm:750}; // everything follows the scroll position. settle is a spring with no bounce, for the ruler. glide is the pace between sections (lower is slower), calm is the shortest time between two moves in ms
 const CDN='https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
 const SQ=1,W=16/9,P=800/533;
 // name on the ruler, glow colour, pieces, heading. Each piece: [file, title, line under it, shape, full size path on the CDN]
@@ -260,17 +260,17 @@ stops.forEach(s=>{const b=document.createElement('button');b.textContent=s.el.da
 // a spring that keeps its speed between frames. Returns true while it is still moving
 let dt=1/60;
 const spring=(o,k,goal,[st,da],eps=.0006)=>{const v=k+'_v';o[v]??=0;for(let n=0;n<3;n++){const h=dt/3;o[v]+=((goal-o[k])*st-o[v]*da)*h;o[k]+=o[v]*h}if(Math.abs(goal-o[k])<eps&&Math.abs(o[v])<eps*12){o[k]=goal;o[v]=0;return false}return true};
-// land like a flick: leaves quickly, then eases in
+// eases out of one section and settles into the next. A new move picks up the speed of the one before, so nothing jerks
 const gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);el.style.scrollSnapType='';gliding.delete(el)};
-function glide(el,prop,to,w=MOTION.glide,done){halt(el);const from=el[prop],t0=performance.now(),g={};if(still.matches||Math.abs(to-from)<1){el[prop]=to;done?.();return}
- el.style.scrollSnapType='none';gliding.set(el,g);const step=n=>{const t=Math.max(0,n-t0)/1000,left=Math.exp(-w*t)*(1+(w-MOTION.kick)*t);if(left<.0012||t>1.6){el[prop]=to;halt(el);done?.();return}el[prop]=to-(to-from)*left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
+function glide(el,prop,to,w=MOTION.glide,done){const old=gliding.get(el),v=old?old.v:0;halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;done?.();return}
+ el.style.scrollSnapType='none';gliding.set(el,g);const c=w*d-v,step=n=>{const t=Math.max(0,n-t0)/1000,e=Math.exp(-w*t),left=e*(d+c*t);g.v=e*(w*d-c+w*c*t);if(t>.2&&Math.abs(left)<.7&&Math.abs(g.v)<12||t>3){el[prop]=to;halt(el);done?.();return}el[prop]=to-left;g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
 addEventListener('touchstart',()=>{[...gliding.keys()].forEach(halt);stopDrift()},{passive:true});
 const room=s=>s.i?s.el.scrollHeight-s.el.clientHeight:0;
-function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?9:MOTION.glide)}
+function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?5:MOTION.glide)}
 // wheel and keys inside a long section. Says 0 if there was nowhere to go, 2 once it reaches the edge
 let drift=null;const stopDrift=()=>{if(drift)cancelAnimationFrame(drift.id);drift=null};
 function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();const from=drift?drift.to:e.scrollTop,to=clamp(from+by,0,b);if(b<6||Math.abs(to-from)<1)return 0;halt(e);
- if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-22*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
+ if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-13*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
  return by>0&&to>b-2||by<0&&to<2?2:1}
 
 let now=0,raf=0,rail=0,lastF=0;const rl={y:0};
@@ -301,8 +301,8 @@ const tick=()=>{raf||=requestAnimationFrame(frame)};
 addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||still.matches||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
  const rest=n-last>160;last=n;const same=prev;prev=a;
  if(edge&&dir!=edge){edge=0;lock=false;acc=0}
- else if(rest&&!(edge&&n-at<600)){lock=false;edge=0;acc=0}
- if(lock){e.preventDefault();if(edge?n-at>600&&a>same*1.5+12:n-at>540&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;edge=0;acc=0}else return}
+ else if(rest&&n-at>(edge?600:MOTION.calm)){lock=false;edge=0;acc=0}
+ if(lock){e.preventDefault();if(edge?n-at>600&&a>same*1.5+12:n-at>MOTION.calm+150&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;edge=0;acc=0}else return}
  const moved=inside(s,dir*a);if(moved){e.preventDefault();if(moved==2){lock=true;edge=dir;at=n}return}
  if(dir<0&&!now&&scrollY<=1)return; // the pull to refresh takes it from here
  e.preventDefault();acc+=dir*a;if(Math.abs(acc)<14||now+dir<0||now+dir>=stops.length)return;

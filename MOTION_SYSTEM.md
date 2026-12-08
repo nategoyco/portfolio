@@ -3,7 +3,8 @@
 Everything follows the scroll position. Nothing slides in on its own, and nothing bounces. Settings are in `MOTION` in index.html.
 
 - Screens blur (36px, less on phones) and tilt (5deg at 512px perspective) by how far they are from the middle.
-- glide 13, kick 8: how a wheel flick, key press or nav click lands. Fast out, then eases in.
+- glide 6: the pace of a wheel flick, key press or nav click. Starts from still, eases in to the next section. Lower is slower.
+- calm 750: the shortest time, in ms, between two section changes from the wheel.
 - settle: a spring with no bounce, for the ruler.
 - Touch uses the phone's own scrolling. Wheel and trackpad move one screen per flick. A section taller than the screen stops at its bottom and waits for a fresh flick before moving on.
 
