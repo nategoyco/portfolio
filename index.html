@@ -138,7 +138,9 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 #about .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
 #about img{width:100%;aspect-ratio:4/5;max-height:72svh;object-fit:cover;border-radius:18px}
 #about p{max-width:54ch;margin-top:14px;text-wrap:pretty}#about details{border-top:1px solid var(--line)}#about details:last-of-type{border-bottom:1px solid var(--line)}#about details:first-of-type{margin-top:24px}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;transition:transform .4s var(--ease)}details[open] summary::after{transform:rotate(45deg)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1;transition:transform .7s cubic-bezier(.5,0,.15,1)}details.on summary::after{transform:rotate(135deg)}
+/* answers ease open while the words come into focus */
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.5,0,.15,1)}.ans>div{overflow:hidden;min-height:0}.ans p{opacity:0;filter:blur(12px);translate:0 -8px;transition:opacity .3s,filter .4s,translate .6s}.on .ans{grid-template-rows:1fr}.on .ans p{opacity:1;filter:none;translate:0;transition:opacity .6s .18s,filter .7s .18s,translate .8s .1s cubic-bezier(.2,.7,.2,1)}@media(prefers-reduced-motion:reduce){.ans,.ans p,.on .ans p,summary::after{transition:none!important}}
 #about details p{color:var(--dim);margin:0;padding-bottom:16px}
 @media(max-width:1000px){#about .two{grid-template-columns:minmax(0,1fr)}#about img{aspect-ratio:16/10;max-height:30svh;object-position:50% 4%}}
 #contact .page{justify-items:center;text-align:center;padding-inline:20px}#contact h2{font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;max-width:9.2em}#contact .lead{margin:20px 0 28px;max-width:46ch}@media(min-width:640px){#contact .page{padding-inline:126px}}#contact .acts{animation:none}
@@ -150,9 +152,9 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 <div><h2>Hi, I’m Nate</h2>
 <p>I’m a designer and creative director in New Jersey. I work with churches and artists on the things they need week to week, and the bigger moments in between.</p>
 <p>I’ve gotten to work with teams for Brandon Lake, Phil Wickham, Pat Barrett and Maverick City Music.</p>
-<details name="q"><summary>How long does a project take?</summary><p>Usually 3 to 4 business days per garment and 4 to 6 for visual campaigns. Rush work is available for a fee.</p></details>
-<details name="q"><summary>Can you work with our brand?</summary><p>Yes. Send me your guide and I’ll work inside it. If you don’t have one yet, we can make one.</p></details>
-<details name="q"><summary>Can you work with our designer?</summary><p>Yes. I can help with overflow, or take one bigger project off their plate.</p></details></div>
+<details><summary>How long does a project take?</summary><div class="ans"><div><p>Usually 3 to 4 business days per garment and 4 to 6 for visual campaigns. Rush work is available for a fee.</p></div></div></details>
+<details><summary>Can you work with our brand?</summary><div class="ans"><div><p>Yes. Send me your guide and I’ll work inside it. If you don’t have one yet, we can make one.</p></div></div></details>
+<details><summary>Can you work with our designer?</summary><div class="ans"><div><p>Yes. I can help with overflow, or take one bigger project off their plate.</p></div></div></details></div>
 </div></div></section>
 
 <section class="stop txt" id="contact" data-label="Contact"><div class="page"><h2>Have something coming up?</h2><p class="lead">Tell me what you need and when. I have room for a few new monthly clients starting in January.</p>
@@ -396,6 +398,10 @@ big.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e
 {let x=null,y=0,swiped=false;big.addEventListener('touchstart',e=>{swiped=false;x=e.touches.length==1&&(visualViewport?.scale??1)<1.05?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});big.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],d=t.clientX-x,v=t.clientY-y;x=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(v)){swiped=true;turn(d<0?1:-1)}else if(Math.abs(v)>70){swiped=true;shut()}});
 big.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:false});big.addEventListener('click',e=>{if(swiped){swiped=false;return}if(!e.target.closest('.p,.n'))shut()})}
 addEventListener('resize',()=>{if(big.open)place(set[open])});
+
+// questions: one open at a time. The answer stays in the page until it has finished closing
+const faq=$$('#about details'),fold=(d,v)=>{if(v){d.open=true;d.offsetHeight}d.classList.toggle('on',v);$('summary',d).setAttribute('aria-expanded',v);if(!v&&still.matches)d.open=false};
+faq.forEach(d=>{$('summary',d).onclick=e=>{e.preventDefault();const v=!d.classList.contains('on');faq.forEach(o=>{if(o!=d&&o.classList.contains('on'))fold(o,false)});fold(d,v)};$('.ans',d).addEventListener('transitionend',e=>{if(e.propertyName=='grid-template-rows'&&e.target==e.currentTarget&&!d.classList.contains('on'))d.open=false});d.addEventListener('toggle',()=>{if(d.open&&!d.classList.contains('on')&&!$('.ans',d).getAnimations().length)fold(d,true)})});
 
 // what I can help with. The last list is the work shown in each card, left to right
 const HELP=[['Sermon series','Title art, slides, lower thirds and social posts',['next','rts','welcome']],['Events','Announcements, signage and everything on screen',['hosting','noche','summer']],['Social','Posts, stories and carousels',['bl_bf','acoustic','igaf']],['Kids and students','Series art, weekly nights, camps and shirts',['hs','t_nona']],['Print','Booklets, mailers, banners and signs',['greater','increase']],['Merch','Shirts and hoodies, ready for your printer',['t_hopes','t_firm','t_hand']],['Screens','Openers, song visuals and LED backgrounds',['jesus2','silhouette','worthy']],['Music','Cover art, tour merch and release graphics',['mav','ptlf','raine']]];
