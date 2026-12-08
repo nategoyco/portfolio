@@ -232,6 +232,9 @@ const GROUPS=[
  ['expect','Expect Impossible','Travis Greene and Forward City',SQ,'1769549219536-N6ZPBKJCAP3015P0BHQT/UVt3Zy1Cd1FjSxS4KLqFBjg.jpg'],
  ['swn','SWN Livestream','Phil Wickham and Brandon Lake at BMO Stadium',SQ,'1769549623462-9HJJDCT8E6X8RG88T3ER/SQUARE.jpg']],'Covers and live releases'],
 ['Merch','#2f5f78',[
+ ['t_worth','Worth Everything','Merch, Josh Baldwin',2.029,'here'],
+ ['t_evidence','Evidence','Merch, Josh Baldwin',2.03,'here'],
+ ['t_stone','Stone Is Rolled','Merch, Josh Baldwin',2.03,'here'],
  ['t_crew','I’ve Got a Fire crew hoodie','Tour merch, Pat Barrett',1.897,'here'],
  ['t_ptl','Praise the Lord Forever','Merch collection, Pat Barrett',0.883,'here'],
  ['t_reunion','The Reunion Tour','Tour merch',1.154,'here'],
@@ -354,10 +357,10 @@ const WITH=[['brandon','Brandon Lake',.36],['maverick','Maverick City Music'],['
 $('#run').innerHTML=[0,1].map(d=>`<ul${d?' aria-hidden="true"':''}>${WITH.map(([f,n,k,t])=>`<li>${f=='maverick'?'<svg viewBox="0 0 1178 722" aria-hidden="true"><path fill-rule="evenodd" d="M0,719.5L415,0.5L588,297.5L761,0.5L1176.5,720L719,720.5L415,197.5L170.5,621L401,621.5L474,496.5L530.5,596L459.5,719L0,720.5Z M1005.5,621L760,197.5L645.5,398L766.5,608L775,621.5L1005.5,621Z"/></svg>MAVERICK CITY':`<img src="img/logos/${f}.webp" alt="${t?'':n}" style="--s:${k}">${t?`<b>${n}</b>`:''}`}</li>`).join('')}</ul>`).join('');
 // the grid of everything. Rows are worked out so every piece keeps its shape and every row fills the width
 // what people see first in My work: the best known artists and churches, in this order
-const BEST=['hfh','mav','igaf','raine','bl_bf','welcome','ptlf','rts','stories','t_crew','increase','t_ptl','jesus2','next'];
+const BEST=['hfh','mav','igaf','raine','bl_bf','welcome','ptlf','rts','t_worth','stories','t_evidence','increase','t_crew','jesus2','next'];
 const KINDS=[['Featured',BEST.map(f=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==f))],...[['Artists',[2]],['Series and events',[0]],['Merch',[3]],['LED and stage',[4]],['Campaigns',[1]],['Everything',[2,0,3,4,1]]].map(([n,g])=>[n,g.flatMap(i=>GROUPS[i][2])])];
 const grid=$('#grid'),big=$('#big'),here=q=>q[4]=='here',full=q=>here(q)?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=2500w`;let kind=0,wide=0,open=0,set=[],from=grid;
-const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${Math.round((q[0].startsWith('t_')?640:1000)*Math.min(q[3],1))}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1529}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
+const tile=(q,k,w)=>`<button class="tile${q[0].startsWith('t_')?' tee':''}" style="--r:${q[3]}" data-k="${k}" aria-label="Enlarge ${q[1]}, ${q[2]}"><img loading="lazy" decoding="async" sizes="${w}px" srcset="${here(q)?`img/${q[0]}.webp ${Math.round((q[0].startsWith('t_')?/worth|evid|stone/.test(q[0])?800:640:1000)*Math.min(q[3],1))}w, img/${q[0]}-l.webp ${{nueva:2400,jesus_live:2400,stories:1920,pb_bf:1920,t_crew:1529,t_worth:2000,t_evidence:2000,t_stone:2000}[q[0]]||1080}w`:[500,750,1000,1500].map(w=>`${CDN+q[4]}?format=${w}w ${w}w`).join()}" src="${here(q)?`img/${q[0]}.webp`:`${CDN+q[4]}?format=750w`}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${q[0]}.webp'" alt=""></button>`;
 function rows(list,W,gap){const aim=W*(W<640?.37:W<900?.26:.19),n=list.length,best=[0],from=[];
  for(let j=1;j<=n;j++){best[j]=1e9;for(let i=j-1,sum=0;i>=0&&j-i<9;i--){sum+=list[i][3];const c=best[i]+Math.log((W-gap*(j-i-1))/sum/aim)**2;if(c<best[j]){best[j]=c;from[j]=i}}}
  const out=[];for(let j=n;j;j=from[j])out.unshift([from[j],j]);return out}
