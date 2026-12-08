@@ -17,7 +17,7 @@ body{margin:0;color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;over
 h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}img{display:block}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .stop{position:relative;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:clip}
-.page{position:relative;height:100%;will-change:transform,filter}
+.page{position:relative;height:100%}
 #glow{position:fixed;inset:0;z-index:-1;background:var(--glow);opacity:var(--glowo);transition:background-color 1.2s,opacity .5s;-webkit-mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);pointer-events:none}
 .edge{position:fixed;inset-inline:0;height:46px;z-index:5;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .edge.t{top:0;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.edge.b{bottom:0;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
@@ -73,7 +73,7 @@ h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var
 .track.drag{scroll-snap-type:none;cursor:grabbing}
 .card{flex:none;scroll-snap-align:center;scroll-snap-stop:always;--cw:min(calc(var(--h)*var(--r)),var(--max,74vw));width:var(--cw);aspect-ratio:var(--r);outline-offset:-5px;border-radius:18px;touch-action:pan-x pan-y}
 .card{transition:scale .45s cubic-bezier(.3,1.7,.5,1)}.card:active{scale:.975;transition-duration:.12s}
-.card span{display:block;height:100%;border-radius:18px;overflow:hidden;background:var(--chip);will-change:transform}
+.card span{display:block;height:100%;border-radius:18px;overflow:hidden;background:var(--chip) center/cover}
 .card img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .card.tee span{background:#cfcfcb}.card.tee img{object-fit:contain}
 .foot{display:flex;align-items:flex-start;justify-content:center;gap:4px;padding-top:12px;transition:opacity .5s}
@@ -204,12 +204,12 @@ const behavior=()=>still.matches?'auto':'smooth';
 const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M20 12H4m6-6-6 6 6 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`;
 $('#work').outerHTML=GROUPS.map(([g,,c,h],i)=>`<section class="stop work" id="w${i}" data-g="${i}" aria-label="${g}"><div class="page">
 <div class="head"><h2>${c[0][1]}</h2><p>${c[0][2]}</p></div>
-<div class="track">${c.map(([f,t,s,r,u])=>`<button class="card${f.startsWith('t_')?' tee':''}" style="--r:${r}" aria-label="Enlarge ${t}, ${s}"><span><img src="${CDN+u}?format=1500w" onerror="this.onerror=null;this.src='img/${f}.webp'" alt="" draggable="false" ${i>1?'loading="lazy"':''}></span></button>`).join('')}</div>
+<div class="track">${c.map(([f,t,s,r,u],k)=>`<button class="card${f.startsWith('t_')?' tee':''}" style="--r:${r}" aria-label="Enlarge ${t}, ${s}"><span data-bg="${f}"><img ${i||k?'loading="lazy"':''} decoding="async" sizes="(max-width:639px) 84vw, min(${(66*r).toFixed(0)}vh, 74vw)" srcset="${[1000,1500,2500].map(w=>`${CDN+u}?format=${w}w ${w}w`).join()}" src="${CDN+u}?format=1500w" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='img/${f}.webp'" alt="" draggable="false"></span></button>`).join('')}</div>
 <div class="foot"><button class="prev" aria-label="Previous piece" disabled>${arrow(-1)}</button><div class="dots">${c.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div><button class="next" aria-label="Next piece">${arrow(1)}</button></div></div></section>`).join('');
 
 // the hand of covers on the first screen
 const FAN=['fathers','swn','rts','expect','ptlf','summer','elmar'].map(f=>{const g=GROUPS.findIndex(q=>q[2].some(c=>c[0]==f));return[g,GROUPS[g][2].findIndex(c=>c[0]==f)]});
-$('#fan').innerHTML=FAN.map(([g,c],n)=>{const q=GROUPS[g][2][c];return`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-g="${g}" data-c="${c}" aria-label="Go to ${q[1]}"><img src="${CDN+q[4]}?format=750w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`}).join('');
+$('#fan').innerHTML=FAN.map(([g,c],n)=>{const q=GROUPS[g][2][c];return`<button style="--k:${n-3};--n:${Math.abs(n-3)}" data-g="${g}" data-c="${c}" aria-label="Go to ${q[1]}"><img src="${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`}).join('');
 
 const stops=$$('.stop').map((el,i)=>{const track=$('.track',el);return{el,i,page:$('.page',el),track,p:i?1:0,x:0,k:0,sx:0,ox:0,u:0,f:0,gap:0,head:$('.head',el),foot:$('.foot',el),words:$$('.head h2,.head p',el),dots:$('.foot .dots',el),cards:$$('.card',el),data:GROUPS[el.dataset.g]}});
 
@@ -239,7 +239,7 @@ function caption(s){const d=s.data[2][s.k],e=$('.head',s.el),h=$('p',e);$('h2',e
 function measure(){stops.forEach(s=>{s.kids=s.track?null:s.i?[...($('.two',s.el)||s.page).children]:null;if(!s.track)return;s.hh=$('.head',s.el).offsetHeight;s.th=s.track.offsetHeight;s.tt=s.track.offsetTop;s.ch=s.cards.map(c=>c.offsetHeight)})}
 function cardsFrame(s){const t=s.track,mid=t.scrollLeft+t.clientWidth/2,c=s.cards.map(e=>e.offsetLeft+e.offsetWidth/2);let best=0;
  c.forEach((m,k)=>{if(Math.abs(m-mid)<Math.abs(c[best]-mid))best=k;const d=clamp((m-mid)/(s.cards[k].offsetWidth||1),-1.6,1.6),a=Math.abs(d),e=s.cards[k].firstChild;
-  e.style.opacity=1-Math.min(a,1)*.68;const drag=clamp((s.x-s.sx)*s.cards[k].offsetWidth*.11*(1+Math.min(a,1.5)*.7),-70,70)+s.ox;e.style.transform=still.matches?'':`translateX(${drag.toFixed(1)}px) perspective(1100px) rotateY(${(-d*MOTION.sideTilt).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.06).toFixed(4)})`;e.style.transformOrigin=d>0?'0 50%':'100% 50%'});
+  e.style.opacity=1-Math.min(a,1)*.68;const drag=clamp((s.x-s.sx)*s.cards[k].offsetWidth*.11*(1+Math.min(a,1.5)*.7),-70,70)+s.ox;e.style.transform=still.matches||a<.002&&Math.abs(drag)<.05?'':`translateX(${drag.toFixed(1)}px) perspective(1100px) rotateY(${(-d*MOTION.sideTilt).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.06).toFixed(4)})`;e.style.transformOrigin=d>0?'0 50%':'100% 50%'});
  let x=best;for(let k=0;k<c.length-1;k++)if(mid>=c[k]&&mid<=c[k+1])x=k+(mid-c[k])/(c[k+1]-c[k]);s.x=x;
  if(best!=s.k){s.k=best;caption(s);s.hh=$('.head',s.el).offsetHeight}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
@@ -292,7 +292,7 @@ addEventListener('resize',()=>{unzoom();stops.forEach(s=>s.track&&slide(s,s.k,'a
 // enlarge
 let zoomed=null;
 function zoom(s){const c=s.cards[s.k],k=Math.min(innerHeight*.92/c.offsetHeight,innerWidth*.95/c.offsetWidth),r=s.track.getBoundingClientRect();
- zoomed=s;root.classList.add('zoomed');s.track.style.transform=`translateY(${innerHeight/2-(r.top+r.height/2)}px) scale(${Math.max(1,k)})`}
+ zoomed=s;root.classList.add('zoomed');const big=$('img',c);if(big.srcset)big.sizes=Math.ceil(c.offsetWidth*Math.max(1,k))+'px';s.track.style.transform=`translateY(${innerHeight/2-(r.top+r.height/2)}px) scale(${Math.max(1,k)})`}
 function unzoom(){if(!zoomed)return;zoomed.track.style.transform='';zoomed=null;root.classList.remove('zoomed')}
 
 stops.forEach(s=>{if(!s.track)return;const t=s.track;
@@ -358,6 +358,8 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
  if(!fresh||busy||e.deltaY>=0&&!on||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  sum=Math.max(0,sum-e.deltaY*(e.deltaMode?16:1));pull(sum*.75);clearTimeout(idle);const end=()=>{fresh=false;sum=0;drop()};if(p>PULL.go+.14&&Math.abs(e.deltaY)<8)end();else idle=setTimeout(end,190)},{passive:true})}
 
+// a small copy shows straight away, then the full size file takes over
+const soon=new IntersectionObserver(es=>es.forEach(({isIntersecting,target:e})=>{if(!isIntersecting)return;soon.unobserve(e);const m=$('img',e);if(m.complete&&m.naturalWidth)return;e.style.backgroundImage=`url(img/${e.dataset.bg}.webp)`;m.addEventListener('load',()=>setTimeout(()=>e.style.backgroundImage='',300),{once:true})}),{rootMargin:'150% 60%'});$$('[data-bg]').forEach(e=>soon.observe(e));
 layout();document.fonts?.ready.then(layout);
 
 }
