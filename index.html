@@ -563,4 +563,6 @@ tick();document.fonts?.ready.then(tick);
 }
 </script><style>/* phones: fill the whole screen, including behind Safari's floating toolbar, so the next section never peeks in */
 @supports (height:100lvh){@media (pointer:coarse){.stop{height:100lvh}.txt .page::after{content:'';display:block;height:calc(100lvh - 100svh)}#home .fan{bottom:calc(100lvh - 100svh)}}@media (pointer:coarse) and (max-width:639px){#home .fan{bottom:calc(3svh + 100lvh - 100svh)}}}</style>
+<style>/* phones: Safari slices anything that spills out of a section, so let Home spill, and carry its colour down behind the toolbar */
+@media (pointer:coarse){.stop:not(.txt){overflow:visible}#home .tone{height:calc(100% + 30svh)}}</style>
 </body></html>
