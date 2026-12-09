@@ -34,14 +34,6 @@ const file = w => '// Your work. Edited by the admin page at /admin. Order here 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (s, o) => res.status(s).json(o);
-  // temporary check: can the server reach a Squarespace image? Returns only the status and size, never the image
-  if (req.method == 'GET' && req.query && req.query.check && SRC.test(req.query.check)) {
-    const out = [];
-    for (const h of [{}, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', Accept: 'image/avif,image/webp,image/*,*/*' }]) {
-      try { const r = await fetch(CDN + req.query.check + '?format=2500w', { headers: h }); const b = await r.arrayBuffer(); out.push({ ua: !!h['User-Agent'], status: r.status, type: r.headers.get('content-type'), bytes: b.byteLength }) } catch (e) { out.push({ error: String(e) }) }
-    }
-    return send(200, out);
-  }
   if (req.method != 'POST') return send(405, { error: 'Use POST' });
   if (!process.env.CMS_PASSWORD || !process.env.GITHUB_TOKEN) return send(503, { error: 'Saving is not set up yet. Add CMS_PASSWORD and GITHUB_TOKEN in Vercel, then redeploy.' });
   if (!same(req.headers['x-cms-key'] || '', process.env.CMS_PASSWORD)) { await new Promise(r => setTimeout(r, 700)); return send(401, { error: 'Wrong password' }) }
