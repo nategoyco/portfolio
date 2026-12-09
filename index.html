@@ -34,7 +34,7 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 #nav .lk{height:44px;padding:0 13px;color:var(--dim);transition:color .3s}#nav .lk:hover,#nav .lk.on{color:var(--ink)}#nav .btn{height:44px;margin-left:8px;gap:.28em}
 @media(max-width:639px){#nav{padding:10px 12px 18px;gap:0}#nav .who span{display:none}#nav .lk{padding:0 6px;font-size:15px}#nav .btn{padding:0 15px;margin-left:5px;font-size:15px}#nav .btn s:nth-child(n+6){display:none}}@media(max-width:374px){#nav .who{display:none}#nav{justify-content:space-between}#nav .lk{padding:0 4px;font-size:14px}}
 </style>
-<nav id="nav" aria-label="Main"><button class="who" data-to="home" aria-label="Nate Goyco, back to the start"><img src="img/face.webp" alt=""><span>Nate Goyco</span></button><button class="lk" data-to="all">Work</button><button class="lk sv" data-to="services">Services</button><button class="lk" data-to="pricing">Pricing</button><button class="lk" data-to="about">About</button><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button></nav>
+<nav id="nav" aria-label="Main"><button class="who" data-to="home" aria-label="Nate Goyco, back to the start"><img src="img/face.webp" alt=""><span>Nate <span class="bl">Goyco</span></span></button><button class="lk" data-to="all">Work</button><button class="lk sv" data-to="services">Services</button><button class="lk" data-to="pricing">Pricing</button><button class="lk" data-to="about">About</button><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button></nav>
 <style>
 #bloom{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden}.replay #home *,.replay #rail{animation:none!important}.pulling,.pulling *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 </style>
@@ -45,6 +45,16 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 .sub{color:var(--dim);font-size:18px;line-height:1.45;text-wrap:balance;margin-bottom:clamp(18px,3svh,28px);animation:focus 1s .62s var(--ease) backwards}
 .me{display:flex;align-items:center;gap:10px;font-size:16px;animation:focus 1s .1s var(--ease) backwards}
 .me img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 22%}
+/* the Goyco stamp: Respira cutting into Inter */
+@font-face{font-family:Goth;src:url(img/respira.woff2) format("woff2");font-display:block}
+.bl{font-family:Goth,Inter,sans-serif;font-weight:400;font-size:1em;line-height:.8;letter-spacing:0;font-feature-settings:"ss01";color:var(--ink)!important;opacity:1!important}#nav .bl,.me .bl{font-size:21px;line-height:1;letter-spacing:.01em}
+/* slow grainy colour behind the covers */
+.tone{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:tone 2.4s .3s ease-out backwards}@keyframes tone{from{opacity:0}}
+/* the artwork shows through the lettering around the cursor */
+h1 .bl,#contact h2 .bl{display:inline-block;line-height:.95;padding:.3em .22em .26em;margin:-.3em -.22em -.26em;position:relative}.bl.lit{color:transparent!important;background:radial-gradient(circle var(--rr,0px) at var(--mx,0px) var(--my,0px),transparent 0 45%,var(--ink)),var(--art) 50%/cover;-webkit-background-clip:text;background-clip:text}
+.fan img{translate:var(--px,0) var(--py,0)}
+@media(prefers-reduced-motion:reduce){.tone{animation:none!important}}
+h2 .bl{white-space:nowrap}#contact .page{position:relative}#contact #later{color:var(--ink)}#contact .lead{margin-top:clamp(16px,2.6svh,28px)}.top h2{padding-bottom:.07em}#pricing .plans{margin-top:clamp(18px,3svh,34px)}#pricing .three{margin-top:clamp(14px,2.4svh,26px)}h1{line-height:1.08!important}#home .page{position:relative}
 h1{font-weight:500;font-size:clamp(40px,min(7.2vw,11.5svh),104px);line-height:1;letter-spacing:-.045em;margin:20px 0 clamp(12px,2svh,20px)}
 h1 span{display:inline-block;animation:focus 1.1s calc(.22s + var(--i)*.07s) var(--ease) backwards}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:focus 1s .75s var(--ease) backwards}
@@ -69,9 +79,9 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 @keyframes deal{from{transform:translateY(120%) rotate(0);filter:blur(14px);opacity:0}}
 </style>
 <main>
-<section class="stop" id="home" data-label="Home"><div class="page">
-<div class="me"><img src="img/face.webp" alt="">Nate Goyco</div>
-<h1 aria-label="Creative director for artists and churches"><span style="--i:0">Creative</span> <span style="--i:1">director</span><br><span style="--i:2">for</span> <span style="--i:3">artists</span> <span style="--i:4">and</span> <span style="--i:5">churches</span></h1>
+<section class="stop" id="home" data-label="Home"><canvas class="tone" aria-hidden="true"></canvas><div class="page">
+<div class="me"><img src="img/face.webp" alt=""><span>Nate <span class="bl">Goyco</span></span></div>
+<h1 aria-label="Creative director for artists and churches"><span style="--i:0">Creative</span> <span style="--i:1">director</span><br><span style="--i:2">for</span> <span class="bl" style="--i:3">artists</span> <span style="--i:4">and</span> <span class="bl" style="--i:5">churches</span></h1>
 <p class="sub">Sermon series, social, merch and screens. One project or every month.</p>
 <div class="acts"><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button>
 <a class="btn ic" href="https://instagram.com/nategoyco" aria-label="Instagram, @nategoyco"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></a>
@@ -101,7 +111,7 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 #big button{position:absolute;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:opacity .3s}#big button:disabled{opacity:.3;cursor:default}#big svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#big .p{left:calc(50% - 81px)}#big .x{left:calc(50% - 23px);font-size:24px;line-height:1}#big .n{left:calc(50% + 35px)}
 </style>
 <section class="stop txt" id="all" data-label="Work" aria-labelledby="allh"><div class="page">
-<div class="top"><h2 id="allh">My <span>work</span></h2><p>Tap anything to see it bigger.</p></div>
+<div class="top"><h2 id="allh">My <span class="bl">work</span></h2><p>Tap anything to see it bigger.</p></div>
 <div class="pick" id="pick" role="group" aria-label="Type of work"></div><div id="grid"></div></div></section>
 <dialog id="big" aria-label="Enlarged piece"><div class="veil"></div><img alt="" draggable="false"><button class="p" aria-label="Previous piece"></button><button class="x" aria-label="Close">×</button><button class="n" aria-label="Next piece"></button></dialog>
 
@@ -127,10 +137,10 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 @media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:639px){.txt .page{padding:84px 20px 64px}.help{gap:8px}.help button{height:168px;border-radius:20px;padding:15px}.help span{display:none}.help img{--w:var(--m)!important;border-radius:7px}}@media(max-width:899px){.help{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:640px) and (max-width:899px){.help button{height:228px}}
 </style>
-<section class="stop txt" id="services" data-label="Services" aria-labelledby="svh"><div class="page"><div class="top"><h2 id="svh">What I <span>can help with</span></h2><p>Tap one to get started.</p></div>
+<section class="stop txt" id="services" data-label="Services" aria-labelledby="svh"><div class="page"><div class="top"><h2 id="svh">What I can <span class="bl">help</span> with</h2><p>Tap one to get started.</p></div>
 <ul class="help" id="help"></ul></div></section>
 
-<section class="stop txt" id="pricing" data-label="Pricing" aria-labelledby="prh"><div class="page"><div class="top"><h2 id="prh">Simple <span>pricing</span></h2><p>One project at a time, or every month.</p></div>
+<section class="stop txt" id="pricing" data-label="Pricing" aria-labelledby="prh"><div class="page"><div class="top"><h2 id="prh">Simple <span class="bl">pricing</span></h2><p>One project at a time, or every month.</p></div>
 <div class="plans"><article class="plan"><h3>One project</h3><p class="cost"><span>From </span><b>$350</b></p><p class="for">A single graphic, shirt or cover. A full series starts at $650.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Exact price before we start</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Work with me directly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Source files included</li></ul><button class="btn solid" data-ask data-how="One project" data-next="Let’s talk">Start a project</button></article><article class="plan main"><h3>Monthly</h3><p class="cost"><b>$1,500</b><span> / month</span></p><p class="for">For steady work, week to week.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Unlimited requests and revisions</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>2 active at a time</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Back in 2 to 3 business days</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Work with me directly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Source files included</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Cancel anytime</li></ul><button class="btn solid" data-ask data-how="Monthly" data-next="Let’s talk">Go monthly</button></article><article class="plan"><h3>Monthly plus</h3><p class="cost"><b>$2,500</b><span> / month</span></p><p class="for">For more campuses, or more going on.</p><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>Everything in Monthly</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>3 active at a time</li></ul><button class="btn solid" data-ask data-how="Monthly plus" data-next="Let’s talk">Go monthly plus</button></article></div>
 <div class="three"><div><h3>Send what’s coming up</h3><p>A sentence is enough. You choose what goes first.</p></div><div><h3>We agree on a direction</h3><p>For bigger pieces, you see the idea before I build it all out.</p></div><div><h3>You get the files</h3><p>Sized for your screens, feeds and printer, with the source files.</p></div></div></div></section>
 
@@ -149,7 +159,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 </style>
 <section class="stop txt" id="about" data-label="About"><div class="page"><div class="two">
 <img src="img/portrait.webp" alt="Nate smiling, in a cream trucker cap and a black tee">
-<div><h2>Hi, I’m Nate</h2>
+<div><h2>Hi, I’m <span class="bl">Nate</span></h2>
 <p>I’m a designer and creative director in New Jersey. I work with churches and artists on the things they need week to week, and the bigger moments in between.</p>
 <p>I’ve gotten to work with teams for Brandon Lake, Phil Wickham, Pat Barrett and Maverick City Music.</p>
 <details><summary>How long does a project take?</summary><div class="ans"><div><p>A full sermon series takes about a week. Shirts are usually 3 to 4 business days, and visual campaigns are 4 to 6. Rush work is available for a fee.</p></div></div></details>
@@ -159,7 +169,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 <details><summary>Can you work with our designer?</summary><div class="ans"><div><p>Yes. I can help with overflow, or take one bigger project off their plate.</p></div></div></details></div>
 </div></div></section>
 
-<section class="stop txt" id="contact" data-label="Contact"><div class="page"><h2>Have something coming up?</h2><p class="lead">Tell me what you need and when. I have room for a few new monthly clients.</p>
+<section class="stop txt" id="contact" data-label="Contact"><canvas class="tone" aria-hidden="true"></canvas><div class="page"><h2>Have something <span class="bl">coming up?</span></h2><p class="lead">Tell me what you need and when. I have room for a few new monthly clients.</p>
 <div class="acts"><button class="btn solid" data-ask data-next="Let’s talk">Start a project</button><a class="btn" href="mailto:nategoyco@gmail.com" data-next="Send an email">nategoyco@gmail.com</a><a class="btn" href="https://instagram.com/nategoyco" data-next="@nategoyco">Instagram</a></div>
 <div id="later"><p>Not ready yet? Leave your email and I’ll let you know when a spot opens.</p><button class="btn" id="keep">Keep me posted</button></div></div></section>
 </main>
@@ -292,7 +302,7 @@ function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();co
 let now=0,raf=0,rail=0,lastF=0,off=0,driving=false;const rl={y:0};
 // moves the page and draws the blur and tilt in the same frame, so they never lag behind. off is the part of a pixel the browser rounds away
 function put(y){root.scrollTop=y;off=y-root.scrollTop;if(Math.abs(off)>=1)off=0;cancelAnimationFrame(raf);frame()}
-function drive(v){if(driving==v)return;driving=v;$('#run')?.classList.toggle('hold',v);if(!v){off=0;tick()}}
+function drive(v){if(driving==v)return;driving=v;$('#run')?.classList.toggle('hold',v);root.classList.toggle('moving',v);if(!v){off=0;tick()}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
  const R=stops.map(s=>{const r=s.el.getBoundingClientRect();return{top:r.top-off,bottom:r.bottom-off,k:s.el.scrollTop,h:r.height}}); // read everything first, then write
  stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
@@ -403,6 +413,31 @@ big.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e
 {let x=null,y=0,swiped=false;big.addEventListener('touchstart',e=>{swiped=false;x=e.touches.length==1&&(visualViewport?.scale??1)<1.05?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});big.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],d=t.clientX-x,v=t.clientY-y;x=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(v)){swiped=true;turn(d<0?1:-1)}else if(Math.abs(v)>70){swiped=true;shut()}});
 big.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:false});big.addEventListener('click',e=>{if(swiped){swiped=false;return}if(!e.target.closest('.p,.n'))shut()})}
 addEventListener('resize',()=>{if(big.open)place(set[open])});
+
+{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('here',e.isIntersecting)));$$('.stop').forEach(e=>io.observe(e))}
+// slow grainy colour, behind the covers and at the very end
+$$('.tone').forEach((c,end)=>{const g=c.getContext('webgl',{premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}),home=c.parentElement;let mx=.5,my=.4,x=.5,y=.4,last=0,t=40;
+if(g){const sh=(k,q)=>{const o=g.createShader(k);g.shaderSource(o,q);g.compileShader(o);return o},P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+g.attachShader(P,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,M;uniform float T,D,E;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 u=gl_FragCoord.xy/R,a=vec2(R.x/R.y,1.);vec2 q=u*a*1.5;float t=T*.05;
+vec2 w=vec2(n(q+vec2(t,-t*.7)),n(q*1.1+vec2(5.2-t*.8,1.3+t)));float f=n(q*1.2+w*2.2+vec2(0.,-t*1.2)),k=n(q*.9-w*1.6+vec2(3.1+t,7.));
+float m=1.-smoothstep(0.,.55,length((u-M)*a*vec2(.8,1.)));
+float al=smoothstep(.56-E*.06,.1-E*.16,u.y+(f-.5)*.42-m*.07)*smoothstep(.1,.7,f+m*.2);
+vec3 c=mix(vec3(1.,.27,.06),vec3(1.,.66,.36),smoothstep(.35,.75,k));c=mix(c,vec3(.74,.1,.05),smoothstep(.55,.85,w.x)*.8);
+float s=h(gl_FragCoord.xy+fract(floor(T*9.)*.137)*91.);al=clamp(al*(.62+.16*D)+(s-.5)*(.16+al)*smoothstep(0.,.25,al)*.95,0.,1.);gl_FragColor=vec4(c*al,al);}`));
+g.linkProgram(P);if(g.getProgramParameter(P,g.LINK_STATUS)){g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'p');g.vertexAttribPointer(g.getAttribLocation(P,'p'),2,g.FLOAT,false,0,0);const U=k=>g.getUniformLocation(P,k),uR=U('R'),uM=U('M'),uT=U('T'),uD=U('D'),uE=U('E');
+const size=()=>{const d=coarse?.75:1;c.width=Math.max(1,c.offsetWidth*d);c.height=Math.max(1,c.offsetHeight*d);g.viewport(0,0,c.width,c.height);paint()},paint=()=>{g.uniform2f(uR,c.width,c.height);g.uniform2f(uM,x,1-y);g.uniform1f(uT,t+end*60);g.uniform1f(uE,end);g.uniform1f(uD,root.classList.contains('light')?0:1);g.drawArrays(g.TRIANGLES,0,3)};
+size();addEventListener('resize',size);const loop=n=>{requestAnimationFrame(loop);if(n-last<32||driving||document.hidden||!home.classList.contains('here')||$('dialog[open]'))return;t+=Math.min(.1,(n-last)/1000);last=n;x+=(mx-x)*.05;y+=(my-y)*.05;paint()};if(!still.matches)requestAnimationFrame(loop);if(!coarse)home.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight})}}});
+// cursor: covers shift in depth and the lettering opens onto the artwork
+if(!coarse&&!still.matches){const fan=$$('#fan button'),words=$$('h1 .bl,#contact h2 .bl');let X=innerWidth/2,Y=innerHeight/2,lx=X,ly=Y,fx=0,fy=0,run=0,near=false;const rad=words.map(()=>0);
+words.forEach((w,i)=>{w.style.setProperty('--art',`url(img/${['hfh','mav','worthy'][i]}.webp)`);setTimeout(()=>w.classList.add('lit'),2200)});
+const step=()=>{lx+=(X-lx)*.2;ly+=(Y-ly)*.2;const home=root.classList.contains('home'),gx=home?X/innerWidth-.5:0,gy=home?Y/innerHeight-.5:0;fx+=(gx-fx)*.07;fy+=(gy-fy)*.07;let busy=Math.abs(X-lx)+Math.abs(Y-ly)>.2||Math.abs(gx-fx)+Math.abs(gy-fy)>.0008;
+ if(home)fan.forEach((b,i)=>{const d=1-Math.abs(i-3)*.24;b.firstChild.style.setProperty('--px',(-fx*30*d).toFixed(1)+'px');b.firstChild.style.setProperty('--py',(-fy*18*d).toFixed(1)+'px')});if(home||root.querySelector('#contact.here')){
+ words.forEach((w,i)=>{const r=w.getBoundingClientRect(),dx=Math.max(r.left-X,0,X-r.right),dy=Math.max(r.top-Y,0,Y-r.bottom),want=Math.hypot(dx,dy)<90?r.height*1.25:0;rad[i]+=(want-rad[i])*.12;if(Math.abs(want-rad[i])>.4)busy=true;w.style.setProperty('--mx',(lx-r.left).toFixed(0)+'px');w.style.setProperty('--my',(ly-r.top).toFixed(0)+'px');w.style.setProperty('--rr',rad[i].toFixed(1)+'px')})}
+ run=busy?requestAnimationFrame(step):0};
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;X=e.clientX;Y=e.clientY;run||=requestAnimationFrame(step)},{passive:true});}
 
 // questions: one open at a time. The answer stays in the page until it has finished closing
 const faq=$$('#about details'),fold=(d,v)=>{if(v){d.open=true;d.offsetHeight}d.classList.toggle('on',v);$('summary',d).setAttribute('aria-expanded',v);if(!v&&still.matches)d.open=false};
