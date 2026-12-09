@@ -316,7 +316,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
   const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i){const y=side<0?room(s):0;if(Math.abs(r.k-y)>1)s.el.scrollTop=R[i].k=y}s.side=side; // off screen, wait at the edge you would come in from
   if(d>(still.matches?.98:1.15)){if(!coarse||!i||still.matches)st.visibility='hidden';return}st.visibility='';st.translate=off?`0 ${(-off).toFixed(3)}px`:'';
   if(still.matches){st.transform=st.filter='';st.opacity=1}
-  else{const p=goal,a=Math.abs(p),b=MOTION.blur*(coarse?.36:innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
+  else{const p=goal,a=Math.abs(p),b=MOTION.blur*(coarse?0:innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
    st.transformOrigin=`50% ${(R[i].k+(p>0?0:r.h)).toFixed(1)}px`;
    st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
@@ -487,7 +487,7 @@ function finish(title,text,acts){form.hidden=true;done.hidden=false;$('h2',done)
 form.addEventListener('submit',e=>{e.preventDefault();if(form.dataset.at=='1')toTally()});
 
 // pull to refresh: drag down on the first screen (touch, trackpad, wheel or mouse), let go, and light wipes the page and replays the intro
-{const PULL={go:.6,reach:.3,drop:74,blur:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
+{const PULL={go:.6,reach:.3,drop:74,blur:matchMedia('(pointer:coarse)').matches?0:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
 const el=$('#bloom'),kids=[...$('#home .page').children],railEl=$('#rail'),ease=t=>1-(1-t)**3,sm=t=>(t=clamp(t,0,1))*t*(3-2*t);
 let goal=0,p=0,on=false,run=0,busy=false,buzzed=false;
 const ready=()=>!root.classList.contains('asking')&&!busy&&!still.matches&&scrollY<=1;
@@ -565,4 +565,6 @@ tick();document.fonts?.ready.then(tick);
 @supports (height:100lvh){@media (pointer:coarse){.stop{height:100lvh}.txt .page::after{content:'';display:block;height:calc(100lvh - 100svh)}#home .fan{bottom:calc(100lvh - 100svh)}}@media (pointer:coarse) and (max-width:639px){#home .fan{bottom:calc(3svh + 100lvh - 100svh)}}}</style>
 <style>/* phones: Safari slices anything that spills out of a section, so let Home spill, and carry its colour down behind the toolbar */
 @media (pointer:coarse){.stop:not(.txt){overflow:visible}#home .tone{height:calc(100% + 30svh)}}</style>
+<style>/* phones: Safari slices big blurs into tiles, so on touch screens things fade and slide in clean instead */
+@media (pointer:coarse){@keyframes focus{from{opacity:0;transform:translateY(.35em) scale(.97)}}@keyframes deal{from{transform:translateY(120%) rotate(0);opacity:0}}@keyframes rise{from{translate:0 90px;scale:.95;opacity:0}}#home{z-index:1}}</style>
 </body></html>
