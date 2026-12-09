@@ -172,7 +172,7 @@ function build() {
 const snd = (() => {
   let a = null, out = null, song = null, want = false, off = false, fallAt = 0, portal = null, fade = 0;
   const AC = window.AudioContext || window.webkitAudioContext, VOL = .62;
-  const mix = () => { if (a || !AC) return; a = new AC(); out = a.createGain(); out.gain.value = off ? 0 : 1; const c = a.createDynamicsCompressor(); out.connect(c).connect(a.destination) };
+  const mix = () => { if (a || !AC) return; a = window.__ac || new AC(); out = a.createGain(); out.gain.value = off ? 0 : 1; const c = a.createDynamicsCompressor(); out.connect(c).connect(a.destination) };
   const ramp = (to, ms, then) => { clearInterval(fade); const from = song.volume, t0 = performance.now(); fade = setInterval(() => { const k = clamp((performance.now() - t0) / ms, 0, 1); song.volume = lerp(from, to, k); if (k == 1) { clearInterval(fade); then?.() } }, 40) };
   const begin = () => { if (!song || !want || off || document.hidden || !song.paused) return; song.play().then(() => { if (!want) song.pause() }).catch(() => {}) };
   function wake() { mix(); if (a && a.state != 'running') a.resume().then(drone).catch(() => {}); else drone(); if (!song) return; if (want) begin(); else if (fallAt && song.paused) { song.play().catch(() => {}); song.pause() } }
@@ -195,7 +195,7 @@ const snd = (() => {
   const hide = () => { if (!song) return; document.hidden ? song.pause() : begin() }, tries = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'];
   return {
     get off() { return off }, get song() { return song }, get ctx() { return a }, get swirl() { return portal },
-    open(fall) { if (!song) { song = new Audio('breathless.mp3'); song.loop = true; song.preload = 'auto' } song.volume = 0; song.currentTime = 0; song.muted = off; fallAt = fall ? performance.now() : 0; portal = null; tries.forEach(n => addEventListener(n, wake, true)); document.addEventListener('visibilitychange', hide); mix(); a?.resume().then(drone).catch(() => {}); drone() },
+    open(fall) { if (!song) { song = window.__song || new Audio('breathless.mp3'); song.__want = 1; song.loop = true; song.preload = 'auto' } song.volume = 0; song.currentTime = 0; song.muted = off; fallAt = fall ? performance.now() : 0; portal = null; tries.forEach(n => addEventListener(n, wake, true)); document.addEventListener('visibilitychange', hide); mix(); a?.resume().then(drone).catch(() => {}); drone() },
     music() { want = true; begin(); ramp(VOL, 900) },
     close() { want = false; fallAt = 0; tries.forEach(n => removeEventListener(n, wake, true)); document.removeEventListener('visibilitychange', hide); if (portal) portal.gain.setTargetAtTime(0, a.currentTime, .08); if (song) ramp(0, 900, () => { song.pause(); a?.suspend().catch(() => {}) }) },
     mute(v) { off = v; if (song) song.muted = v; if (out) out.gain.setTargetAtTime(v ? 0 : 1, a.currentTime, .02); if (!v) wake() },
