@@ -38,7 +38,7 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 <style>
 #bloom{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden}.replay #home *,.replay #rail{animation:none!important}.pulling,.pulling *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 </style>
-<div id="bloom" aria-hidden="true"></div><div id="glow"></div><div class="edge t"></div><div class="edge b"></div>
+<div id="bloom" aria-hidden="true"></div><div id="glow"></div><div id="deep" aria-hidden="true"><canvas></canvas><p></p></div><p id="deepsay" aria-live="polite"></p><div class="edge t"></div><div class="edge b"></div>
 
 <style>
 #home .page{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(64px,13svh,150px) 20px 0}
@@ -48,6 +48,9 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 /* the Goyco stamp: Respira cutting into Inter */
 @font-face{font-family:Goth;src:url(img/respira.woff2) format("woff2");font-display:block}
 .bl{font-family:Goth,Inter,sans-serif;font-weight:400;font-size:1em;line-height:.8;letter-spacing:0;font-feature-settings:"ss01";color:var(--ink)!important;opacity:1!important}#nav .bl,.me .bl{font-size:21px;line-height:1;letter-spacing:.01em}
+/* past the end of the page */
+#deep{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}#deep canvas{position:absolute;inset:0;width:100%;height:100%}#deep p{position:absolute;left:20px;right:20px;bottom:0;margin:0;text-align:center;color:#fff;font-weight:500;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.035em;line-height:1.1;text-wrap:balance;will-change:transform}#deepsay{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.pulling main{overflow-x:clip}.pulling body{overflow-x:clip}.falling,.falling body{overflow:hidden!important}.falling #nav,.falling #rail,.falling .edge{opacity:0!important;pointer-events:none}
 /* slow grainy colour behind the covers */
 .tone{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:tone 2.4s .3s ease-out backwards}@keyframes tone{from{opacity:0}}
 /* the artwork shows through the lettering around the cursor */
@@ -344,7 +347,7 @@ addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||Ma
 addEventListener('touchstart',e=>{if(e.touches.length>1||lost()){if(t?.on)drop(0);t=null;return}const p=at(e);t={x:p.clientX,y:p.clientY,mode:0,log:[]}},{passive:true});
 addEventListener('touchmove',e=>{if(!t)return;const p=at(e),dx=p.clientX-t.x,dy=p.clientY-t.y;
  if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);
-  if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0){t.mode=2;return}
+  if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0||now+dir>=stops.length){t.mode=2;return}
   t.mode=1;t.on=true;t.dir=dir;t.i=now;t.y=p.clientY;halt(root);t.from=t.to=scrollY;drive(true);const g=t;(function follow(){if(t!=g||!g.on)return;put(g.to);requestAnimationFrame(follow)})();
   const top=i=>scrollY+stops[clamp(i,0,stops.length-1)].el.getBoundingClientRect().top;t.lo=top(now-1);t.home=top(now);t.hi=top(now+1);if(dir>0&&k<free-2)t.hi=t.home;if(dir<0&&k>2)t.lo=t.home}
  if(t.mode!=1)return;if(e.cancelable)e.preventDefault();t.to=clamp(t.from-(p.clientY-t.y),t.lo,t.hi);t.log.push([e.timeStamp,p.clientY]);while(t.log.length>2&&e.timeStamp-t.log[0][0]>90)t.log.shift()},{passive:false});
@@ -524,6 +527,37 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
  if(!fresh||busy||e.deltaY>=0&&!on||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  sum=Math.max(0,sum-e.deltaY*(e.deltaMode?16:1));pull(sum*.75);clearTimeout(idle);const end=()=>{fresh=false;sum=0;drop()};if(p>PULL.go+.14&&Math.abs(e.deltaY)<8)end();else idle=setTimeout(end,190)},{passive:true})}
 
+
+// past the end. Keep scrolling on the last section and the page stretches away from the dark underneath. Let go and it snaps back. Go far enough and it doesn't
+{const FAR={wheel:3000,touch:.6,lift:.56},SAY=[[.07,'That’s the end of the site.'],[.22,'There’s nothing down here.'],[.38,'I wouldn’t scroll that far.'],[.55,'I’m warning you.'],[.72,'Seriously, let go.'],[.88,'Okay, don’t say I didn’t warn you.']];
+const deep=$('#deep'),cv=$('canvas',deep),x=cv.getContext('2d'),line=$('p',deep),last=stops.length-1,foot=stops[last],main=foot.el;let goal=0,run=0,lastT=0,word=-1,ask=0,went=false,hot=0,streak=0,prev=0,lastW=0,fresh=false,finger=null,t=0;const q={p:0,p_v:0};
+const ready=()=>!went&&now==last&&!driving&&!root.classList.contains('asking')&&foot.el.scrollTop>=room(foot)-2,pre=()=>pre.p||=new Promise((y,n)=>{const e=document.createElement('script');e.src='abyss.js';e.onload=y;e.onerror=()=>{pre.p=null;e.remove();n()};document.head.append(e)});
+new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&setTimeout(()=>now==last&&pre().catch(()=>{}),600))).observe(foot.el);
+const bits=[...Array(90)].map((_,i)=>({a:i*2.4,r:.25+(i*37%100)/100,s:.4+(i*53%100)/100}));
+function draw(n){run=0;const dt=Math.min(.034,(n-lastT)/1000||.016);lastT=n;t+=dt;
+ if(goal>0&&!finger&&n-hot>(ask||340))goal=0;
+ for(let i=0;i<4;i++){const h=dt/4,[k,d]=goal>0?[260,30]:[150,10.5];q.p_v+=((goal-q.p)*k-q.p_v*d)*h;q.p+=q.p_v*h} // loose on the way back, so it bounces
+ if(goal<=0&&Math.abs(q.p)<.002&&Math.abs(q.p_v)<.02){q.p=q.p_v=0;deep.style.visibility='';main.style.cssText='';root.classList.remove('pulling');word=-1;$('#deepsay').textContent='';return}
+ const vw=innerWidth,vh=innerHeight,p=q.p,e=p>0?(1-Math.exp(-2*p))/(1-Math.exp(-2)):p*.35,lift=e*vh*FAR.lift,shake=goal>.72?(goal-.72)*14:0,jx=(Math.random()-.5)*shake;
+ root.classList.add('pulling');main.style.transformOrigin='50% 100%';main.style.transform=still.matches?'':`perspective(1100px) translate3d(${jx.toFixed(1)}px,${(-lift).toFixed(1)}px,0) rotateX(${(-Math.max(0,e)*15).toFixed(2)}deg) scale(${(1-Math.max(0,e)*.05).toFixed(4)})`;
+ deep.style.visibility='visible';const d=Math.min(devicePixelRatio||1,1.5);if(cv.width!=(vw*d|0)||cv.height!=(vh*d|0)){cv.width=vw*d|0;cv.height=vh*d|0}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,vw,vh);
+ if(lift>0){const y=vh-lift,bow=clamp(q.p_v*26+lift*.16,-60,130);x.save();x.beginPath();x.moveTo(0,vh);x.lineTo(0,y-2);x.quadraticCurveTo(vw/2,y-bow,vw,y-2);x.lineTo(vw,vh);x.closePath();x.fillStyle='#070303';x.fill();x.clip();
+  const cx=vw/2+Math.sin(t*.7)*18,cy=vh+vh*.1*(1-e),R=Math.max(vw*.62,vh*.5);for(let i=13;i--;){const z=(i+1-(t*(.5+p*2.6))%1),k=1/(z*.34+.12);x.beginPath();x.ellipse(cx,cy+vh*.16-k*vh*.06,R*k*.36,R*k*.15,0,0,7);x.strokeStyle=`rgba(255,${74+i*4},20,${clamp(.75-z*.055,0,1)*clamp(z,0,1)})`;x.lineWidth=clamp(5/z,.6,4);x.stroke()}
+  for(const b of bits){const k=((t*b.s*(.28+p*.9)+b.r*9)%1),rr=R*(1-k)*(.5+b.r*.6),al=Math.sin(k*3.14);x.fillStyle=`rgba(255,${110+b.r*90|0},60,${al*.85})`;const sz=(1-k)*3+.6;x.fillRect(cx+Math.cos(b.a+t*.2)*rr,cy+vh*.1+Math.sin(b.a+t*.2)*rr*.42,sz,sz)}
+  x.restore();x.beginPath();x.moveTo(0,y-2);x.quadraticCurveTo(vw/2,y-bow,vw,y-2);x.strokeStyle=`rgba(255,74,20,${clamp(p*1.6,0,1)})`;x.lineWidth=2;x.stroke()}
+ let w=-1;SAY.forEach(([k],i)=>{if(goal>=k)w=i});if(w!=word&&goal>0){word=w;if(w>=0){line.textContent=$('#deepsay').textContent=SAY[w][1];if(!still.matches)line.animate([{opacity:0,filter:'blur(12px)'},{opacity:1,filter:'blur(0)'}],{duration:320,easing:'ease-out'});if(w>2)try{navigator.vibrate?.(6+w*3)}catch{}}}
+ line.style.transform=`translate(${(jx*1.4).toFixed(1)}px,${(-lift*.46+14).toFixed(1)}px)`;line.style.opacity=clamp(lift/90-.3,0,1);
+ run=requestAnimationFrame(draw)}
+const wake=()=>{if(!run){lastT=performance.now();run=requestAnimationFrame(draw)}};
+const pull=v=>{goal=clamp(v,0,1);hot=performance.now();if(goal>.12)pre().catch(()=>{});wake();if(goal>=1)jump()};
+function jump(){if(went)return;if(!window.Abyss){goal=.99;return}went=true;finger=null;cancelAnimationFrame(run);run=0;goal=0;q.p=q.p_v=0;word=-1;stopDrift();halt(root);root.classList.add('asking','falling');deep.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in'}).onfinish=()=>deep.style.visibility='';
+ Abyss.start({main,still:still.matches,scroll:0,onDone(how){root.classList.remove('asking','falling','pulling');went=false;main.style.cssText='';if(how=='rope'){stops[last].el.scrollIntoView({behavior:'instant'});tick();if(!still.matches)main.animate([{transform:'translateY(-46vh)'},{transform:'translateY(5vh)',offset:.5},{transform:'translateY(-1.8vh)',offset:.76},{transform:'none'}],{duration:950,easing:'cubic-bezier(.3,.7,.4,1)'})}else{scrollTo(0,0);tick();if(how=='ask')$('#home [data-ask]').click()}}})}
+addEventListener('wheel',e=>{if(e.ctrlKey||went)return;const n=performance.now(),a=Math.abs(e.deltaY)*(e.deltaMode==1?33:e.deltaMode==2?innerHeight:1),gap=n-lastW;lastW=n;if(gap>160&&goal<=0)fresh=ready();if(e.deltaY<0){if(goal>0)goal=Math.max(0,goal-a/900);return}if(!fresh||!ready())return;
+ streak=a<prev-.01?streak+1:a>prev+.01?0:streak;prev=a;ask=a>60&&gap>60?460:260;pull(goal+Math.min(a,110)*(streak>7?.18:1)*(goal>.55?.8:1)/FAR.wheel)},{passive:true}); // a flick that is only coasting barely counts
+addEventListener('touchstart',e=>{finger=e.touches.length==1&&ready()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+addEventListener('touchmove',e=>{if(!finger||went)return;const a=e.touches[0],d=finger.y-a.clientY;if(goal<=0&&(d<=0||d<Math.abs(a.clientX-finger.x))){if(d<-8)finger=null;return}if(e.cancelable)e.preventDefault();pull((d-12)/(innerHeight*FAR.touch))},{passive:false});
+for(const n of['touchend','touchcancel'])addEventListener(n,()=>{finger=null;goal=0},{passive:true});
+addEventListener('keydown',e=>{if((e.key=='ArrowDown'||e.key=='PageDown')&&!went&&ready()&&!e.target.matches('input,textarea')){ask=420;pull(goal+(e.key=='PageDown'?.06:.022))}})}
 tick();document.fonts?.ready.then(tick);
 }
 </script></body></html>
