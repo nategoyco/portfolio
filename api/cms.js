@@ -1,7 +1,7 @@
 // Saves the work list from /admin. Needs two settings in Vercel:
 // CMS_PASSWORD, the password for /admin
 // GITHUB_TOKEN, a GitHub token that can write to this repo. Saving commits to GitHub, and Vercel publishes it.
-const crypto = require('crypto');
+const crypto = require('crypto'), auth = require('./_auth');
 const CDN = 'https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
 const REPO = 'nategoyco/portfolio', BRANCH = 'main', GH = 'https://api.github.com/repos/' + REPO;
 
@@ -36,10 +36,10 @@ module.exports = async (req, res) => {
   const send = (s, o) => res.status(s).json(o);
   if (req.method != 'POST') return send(405, { error: 'Use POST' });
   if (!process.env.CMS_PASSWORD || !process.env.GITHUB_TOKEN) return send(503, { error: 'Saving is not set up yet. Add CMS_PASSWORD and GITHUB_TOKEN in Vercel, then redeploy.' });
-  if (!same(req.headers['x-cms-key'] || '', process.env.CMS_PASSWORD)) { await new Promise(r => setTimeout(r, 700)); return send(401, { error: 'Wrong password' }) }
+  if (!auth.allowed(req.headers['x-cms-key'])) { await new Promise(r => setTimeout(r, 700)); return send(401, { error: 'Wrong password' }) }
   const b = typeof req.body == 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   try {
-    if (b.action == 'login') return send(200, { ok: true });
+    if (b.action == 'login' || b.action == 'pass') return send(200, { ok: true, pass: auth.pass() });
     if (b.action == 'load') {
       const f = await gh('/contents/work.js?ref=' + BRANCH), t = Buffer.from(f.content, 'base64').toString('utf8');
       return send(200, { work: JSON.parse(t.slice(t.indexOf('=') + 1).trim().replace(/;$/, '')) });

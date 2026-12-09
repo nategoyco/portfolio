@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
     }
     const b = typeof req.body == 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     if (req.method == 'DELETE') {
-      if (!same(req.headers['x-cms-key'] || '', process.env.CMS_PASSWORD)) return send(401, { error: 'Wrong password' });
+      if (!require('./_auth').allowed(req.headers['x-cms-key'])) return send(401, { error: 'Wrong password' });
       const at = Number(b.at); const l = await write(list => list.some(s => s.at == at) && list.filter(s => s.at != at), 'Remove a time');
       return send(200, { top: top(l) });
     }
