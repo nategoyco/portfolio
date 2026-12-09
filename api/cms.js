@@ -2,6 +2,7 @@
 // CMS_PASSWORD, the password for /admin
 // GITHUB_TOKEN, a GitHub token that can write to this repo. Saving commits to GitHub, and Vercel publishes it.
 const crypto = require('crypto');
+const CDN = 'https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
 const REPO = 'nategoyco/portfolio', BRANCH = 'main', GH = 'https://api.github.com/repos/' + REPO;
 
 const same = (a, b) => { const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest(); return crypto.timingSafeEqual(x, y) };
@@ -42,6 +43,18 @@ module.exports = async (req, res) => {
     if (b.action == 'load') {
       const f = await gh('/contents/work.js?ref=' + BRANCH), t = Buffer.from(f.content, 'base64').toString('utf8');
       return send(200, { work: JSON.parse(t.slice(t.indexOf('=') + 1).trim().replace(/;$/, '')) });
+    }
+    // copy a full-size image off the old Squarespace site, at the largest size that fits in one reply
+    if (b.action == 'pull') {
+      const src = String(b.src || '');
+      if (src == 'here' || !SRC.test(src) || src.includes('..')) throw new Error('That image is not on Squarespace');
+      for (const w of [2500, 2000, 1500, 1000]) {
+        const r = await fetch(CDN + src + '?format=' + w + 'w');
+        if (!r.ok) throw new Error('Squarespace did not send ' + src.split('/').pop());
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length < 3.3e6) { res.setHeader('Content-Type', r.headers.get('content-type') || 'image/jpeg'); return res.status(200).send(buf) }
+      }
+      throw new Error('That image is too big to copy');
     }
     // one image at a time, so nothing is too big to send. It is stored now and becomes part of the site on publish
     if (b.action == 'image') {

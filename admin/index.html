@@ -70,6 +70,7 @@ section{margin-bottom:48px}
 .fan .f .mv{display:flex;justify-content:space-between;margin-top:2px}.fan .f .mv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fan .f .mv button{width:30px;height:26px;color:var(--dim);border-radius:8px}.fan .f .mv button:hover{background:var(--chip);color:var(--ink)}
 .empty{color:var(--dim);padding:22px;border-radius:16px;background:var(--chip);text-align:center}
 
+.move[hidden]{display:none}.move{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:16px 18px;border-radius:18px;background:var(--chip);margin-bottom:36px}.move div{display:flex;flex-direction:column;gap:2px}.move span{color:var(--dim)}@media(max-width:640px){.move{flex-direction:column;align-items:stretch}}
 #toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));translate:-50% 20px;opacity:0;padding:12px 18px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;transition:.35s var(--ease);pointer-events:none;z-index:9;max-width:92vw;text-align:center}#toast.on{opacity:1;translate:-50% 0}
 @media(max-width:640px){header{flex-wrap:wrap}#status{order:3;width:100%;text-align:left}#addtop{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.add{min-height:170px}.card .bar select{display:none}.card .bar .ic{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -91,6 +92,7 @@ section{margin-bottom:48px}
   <button class="btn solid" id="pub" disabled>Publish</button>
  </header>
  <main>
+  <div class="move" id="move" hidden><div><b>Move your images off Squarespace</b><span id="movewhy"></span></div><button class="btn solid" id="movego">Move them</button></div>
   <section>
    <h2>On <span class="bl">home</span></h2>
    <p class="hint">The covers fanned out on the first screen, left to right. Drag to reorder. Tap the house on any piece below to add it. Five to nine looks best.</p>
@@ -126,7 +128,7 @@ async function start(){const j=await api('load');work=j.work;sessionStorage.setI
 if(key)start().catch(()=>{sessionStorage.removeItem('cms');key=''});
 
 // ---- drawing
-function draw(){drawFan();drawTabs();drawGrid()}
+function draw(){drawFan();drawTabs();drawGrid();const n=all().filter(q=>q.src!='here').length;$('#move').hidden=!n;$('#movewhy').textContent=`${n} piece${n==1?' still loads its':'s still load their'} full-size image from your old Squarespace site. Move them here before you cancel Squarespace. It takes a few minutes. Keep this page open.`}
 function drawFan(){const f=$('#fan'),l=work.fan.map(find).filter(Boolean);f.innerHTML=l.length?l.map((q,i)=>`<div class="f" draggable="true" data-i="${i}">${img(q)}<button class="x" data-out="${q.key}" aria-label="Take ${esc(q.title)} off home">${I.x}</button><span>${esc(q.title)}</span><div class="mv"><button data-fm="${i},-1" aria-label="Move left">${I.l}</button><button data-fm="${i},1" aria-label="Move right">${I.r}</button></div></div>`).join(''):'<div class="empty">No covers on home yet. Tap the house on any piece below.</div>';drag(f,'.f',(a,b)=>{move(work.fan,a,b);change();drawFan();drawGrid()})}
 const TABS=()=>[{name:'Featured',items:work.featured.map(find).filter(Boolean),feat:1},...work.groups.map(g=>({name:g.tab,items:g.items,g}))];
 function drawTabs(){$('#tabs').innerHTML=TABS().map((t,i)=>`<button role="tab" aria-selected="${i==tab}" data-tab="${i}">${esc(t.name)} <i>${t.items.length}</i></button>`).join('')}
@@ -170,6 +172,19 @@ async function add(files){const t=TABS()[tab],feat=!!t.feat,g=feat?work.groups[+
    blobs[k]={small:small.b,large:large.b,url:URL.createObjectURL(small.b)};g.items.unshift({key:k,title,caption:'',ratio:Math.round(bmp.width/bmp.height*1e5)/1e5,src:'here',lw:large.w});if(feat)work.featured.unshift(k);n++}
   catch{toast('Could not read '+f.name)}}
  if(n){change();drawTabs();drawGrid();toast(n==1?'Added. Give it a title, then publish':`Added ${n} pieces. Give them titles, then publish`)}else say(dirty?'Changes not published yet':'Everything is published')}
+// copy every full-size image off Squarespace, make it the same kind of file as the rest, then publish once
+$('#movego').onclick=async()=>{if(busy)return;if(dirty&&!confirm('This will also publish your other changes. Keep going?'))return;busy=true;$('#movego').disabled=true;$('#pub').disabled=true;
+ const l=all().filter(q=>q.src!='here'),files=[],done=[];let i=0,bad=0;
+ for(const q of l){say(`Moving images ${++i} of ${l.length}…`);
+  try{const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json','x-cms-key':key},body:JSON.stringify({action:'pull',src:q.src})});
+   if(!r.ok)throw 0;const bmp=await createImageBitmap(await r.blob()),big=await fit(bmp,2400,2400,.88);
+   files.push(await api('image',{path:`img/${q.key}-l.webp`,data:await b64(big.b)}));done.push([q,big.w,q.src,q.lw])}catch{bad++}}
+ try{if(!done.length)throw new Error('No images could be moved. Try again in a minute.');
+  for(const[q,w]of done){q.src='here';q.lw=w}
+  say('Publishing…');const j=await api('save',{work,files,message:'Move images off Squarespace'});work=j.work;dirty=false;draw();
+  say(bad?`Moved ${done.length}. ${bad} did not move, press Move them to try those again.`:'All images moved. Live in about 30 seconds','good');toast(bad?'Mostly done':'All moved')}
+ catch(e){for(const[q,,s0,l0]of done){q.src=s0;if(l0)q.lw=l0;else delete q.lw}say(e.message,'bad')}
+ busy=false;$('#movego').disabled=false;$('#pub').disabled=!dirty};
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
 
 // ---- publish
