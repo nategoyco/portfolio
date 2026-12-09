@@ -561,4 +561,6 @@ addEventListener('keydown',e=>{if((e.key=='ArrowDown'||e.key=='PageDown')&&!went
 tick();document.fonts?.ready.then(tick);
 {const go=()=>{for(const n of['pointerdown','keydown','touchend'])removeEventListener(n,go,true);try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!window.__ac){window.__ac=new A();window.__ac.resume()}const s=window.__song||=new Audio('breathless.mp3');s.loop=true;s.preload='none';s.muted=true;const p=s.play();p&&p.then(()=>{if(!s.__want){s.pause();s.currentTime=0}s.muted=false}).catch(()=>{s.muted=false})}catch{}};for(const n of['pointerdown','keydown','touchend'])addEventListener(n,go,{capture:true,passive:true})}
 }
-</script></body></html>
+</script><style>/* phones: fill the whole screen, including behind Safari's floating toolbar, so the next section never peeks in */
+@supports (height:100lvh){@media (pointer:coarse){.stop{height:100lvh}.txt .page::after{content:'';display:block;height:calc(100lvh - 100svh)}#home .fan{bottom:calc(100lvh - 100svh)}}@media (pointer:coarse) and (max-width:639px){#home .fan{bottom:calc(3svh + 100lvh - 100svh)}}}</style>
+</body></html>
