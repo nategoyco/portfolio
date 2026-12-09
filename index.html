@@ -511,4 +511,7 @@ tick();document.fonts?.ready.then(tick);
 @media (pointer:coarse){.stop:not(.txt){overflow:visible}#home .tone{height:calc(100% + 30svh)}}</style>
 <style>/* phones: Safari slices big blurs into tiles, so on touch screens things fade and slide in clean instead */
 @media (pointer:coarse){@keyframes focus{from{opacity:0;transform:translateY(.35em) scale(.97)}}@keyframes deal{from{transform:translateY(120%) rotate(0);opacity:0}}@keyframes rise{from{translate:0 90px;scale:.95;opacity:0}}#home{z-index:1}}</style>
+<style>/* phones: Home's colour only reaches past Home while you're on Home, so it never covers the next section */
+@media (pointer:coarse){#home .tone{transition:clip-path .45s cubic-bezier(.16,1,.3,1)}#home.gone .tone{clip-path:inset(0 0 30svh 0)}}</style>
+<script>{const h=document.getElementById('home');if(h&&matchMedia('(pointer:coarse)').matches)new IntersectionObserver(([e])=>h.classList.toggle('gone',e.intersectionRatio<.6),{threshold:[0,.2,.4,.6,.8,1]}).observe(h)}</script>
 </body></html>
