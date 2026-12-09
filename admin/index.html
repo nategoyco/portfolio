@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Work, Nate Goyco</title>
+<link rel="icon" href="/img/face.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Goth;src:url(/img/respira.woff2) format("woff2");font-display:block}
+:root{--bg:#fff;--ink:#0d0d0c;--dim:#6b6b66;--line:#0000001f;--chip:#efefec;--ember:#ff4a14;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bl{font-family:Goth,Inter;font-feature-settings:"ss01";font-weight:400;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:99px;background:var(--chip);font-weight:500;white-space:nowrap;transition:transform .15s var(--ease),opacity .2s}
+.btn{text-decoration:none;color:inherit}.btn.solid{color:var(--bg)}.btn:active{transform:scale(.97)}.btn.solid{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn svg,.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* sign in */
+#gate{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#gate h1{font-size:clamp(40px,8vw,72px);font-weight:500;letter-spacing:-.045em;line-height:1;margin:0 0 10px}
+#gate form{display:flex;gap:8px;width:min(360px,90vw)}
+#gate input{flex:1;height:48px;border-radius:99px;border:0;background:var(--chip);padding:0 20px;outline-offset:2px}
+#gate p{margin:0;color:var(--dim);min-height:1.4em}
+
+/* the editor */
+#app{display:none}.on #app{display:block}.on #gate{display:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left));background:#ffffffe6;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header .me{display:flex;align-items:center;gap:9px;font-weight:500;margin-right:auto}header .me img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 22%}
+#status{color:var(--dim);font-size:14px;text-align:right}#status.bad{color:#c2310c}#status.good{color:#127a3a}
+main{max-width:1280px;margin:0 auto;padding:28px 18px 120px}
+h2{font-size:clamp(30px,4.4vw,48px);font-weight:500;letter-spacing:-.04em;line-height:1;margin:0}
+.hint{color:var(--dim);margin:8px 0 0}
+section{margin-bottom:48px}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 20px;scrollbar-width:none;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:42px;padding:0 16px;border-radius:99px;background:var(--chip);font-weight:500;display:flex;gap:8px;align-items:center}.tabs button i{font-style:normal;font-size:12px;color:var(--dim)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}.tabs button[aria-selected=true] i{color:#ffffff99}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line);overflow:hidden;transition:box-shadow .2s,transform .25s var(--ease),opacity .2s}
+.card.drag{opacity:.35}.card.over{box-shadow:0 0 0 2px var(--ink)}
+.card .pic{position:relative;aspect-ratio:4/3;background:var(--chip);display:grid;place-items:center;overflow:hidden;cursor:grab}
+.card .pic img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.card.tee .pic{background:#f6f6f4}
+.card .new{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:99px;background:var(--ember);color:#fff;font-size:12px;font-weight:500}
+.card .body{display:flex;flex-direction:column;gap:2px;padding:12px 12px 6px}
+.card input{width:100%;border:0;border-radius:8px;padding:5px 7px;margin:0 -7px;width:calc(100% + 14px);background:none}.card input:hover{background:var(--chip)}.card input:focus{background:var(--chip);outline:0}
+.card .t{font-weight:500;font-size:15px}.card .c{color:var(--dim);font-size:14px}
+.card .bar{display:flex;align-items:center;gap:2px;padding:4px 6px 8px;margin-top:auto}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--dim);transition:background .2s,color .2s}.ic:hover{background:var(--chip);color:var(--ink)}
+.ic.lit{color:var(--ink)}.ic.lit svg{fill:currentColor}.ic.star.lit{color:#e8a400}.ic.home.lit{color:var(--ember)}.ic.home.lit svg{fill:none}
+.ic.del:hover{color:#c2310c}.bar .sp{flex:1}
+.bar select{height:32px;max-width:120px;border:0;border-radius:99px;background:var(--chip);padding:0 10px;font-size:13px;color:var(--dim);cursor:pointer}
+
+.add{display:grid;place-content:center;justify-items:center;gap:8px;min-height:220px;border-radius:18px;border:1.5px dashed #0000002e;color:var(--dim);text-align:center;padding:18px;cursor:pointer;transition:background .2s,border-color .2s}
+.add:hover,.add.over{background:var(--chip);border-color:var(--ink);color:var(--ink)}.add b{color:var(--ink);font-weight:500}.add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+
+/* the covers on the first screen */
+.fan{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;margin-top:18px;scrollbar-width:thin}
+.fan .f{position:relative;flex:none;width:132px;cursor:grab}.fan .f img{width:132px;height:132px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 6px 18px #0002;pointer-events:none}
+.fan .f.drag{opacity:.35}.fan .f.over img{outline:2px solid var(--ink);outline-offset:2px}
+.fan .f span{display:block;font-size:13px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fan .f .x{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}.fan .f .x svg{width:14px;height:14px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round}
+.fan .f .mv{display:flex;justify-content:space-between;margin-top:2px}.fan .f .mv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fan .f .mv button{width:30px;height:26px;color:var(--dim);border-radius:8px}.fan .f .mv button:hover{background:var(--chip);color:var(--ink)}
+.empty{color:var(--dim);padding:22px;border-radius:16px;background:var(--chip);text-align:center}
+
+#toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));translate:-50% 20px;opacity:0;padding:12px 18px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;transition:.35s var(--ease);pointer-events:none;z-index:9;max-width:92vw;text-align:center}#toast.on{opacity:1;translate:-50% 0}
+@media(max-width:640px){header{flex-wrap:wrap}#status{order:3;width:100%;text-align:left}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.add{min-height:170px}.card .bar select{display:none}.card .bar .ic{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate">
+ <h1>Your <span class="bl">work</span></h1>
+ <form id="in"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" aria-label="Password" required><button class="btn solid">Open</button></form>
+ <p id="why" role="alert"></p>
+</div>
+
+<div id="app">
+ <header>
+  <div class="me"><img src="/img/face.webp" alt=""><span>Nate <span class="bl">Goyco</span></span></div>
+  <span id="status" aria-live="polite">Everything is published</span>
+  <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
+  <button class="btn solid" id="pub" disabled>Publish</button>
+ </header>
+ <main>
+  <section>
+   <h2>On <span class="bl">home</span></h2>
+   <p class="hint">The covers fanned out on the first screen, left to right. Drag to reorder. Tap the house on any piece below to add it. Five to nine looks best.</p>
+   <div class="fan" id="fan"></div>
+  </section>
+  <section>
+   <h2>My <span class="bl">work</span></h2>
+   <p class="hint">Drag pieces to reorder them. Edit a title or caption by clicking it. The star puts a piece in Featured.</p>
+   <div class="tabs" id="tabs" role="tablist"></div>
+   <div class="grid" id="grid"></div>
+  </section>
+ </main>
+</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CDN='https://images.squarespace-cdn.com/content/v1/696816039acee237ff084624/';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7m-7 0l1 13h8l1-13"/></svg>',l:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',r:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+let seen={},key=sessionStorage.getItem('cms')||'',work=null,tab=0,dirty=false,busy=false,blobs={}; // blobs: new images waiting to go up, by piece name
+const say=(t,k='')=>{const s=$('#status');s.textContent=t;s.className=k},toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
+async function api(action,o={}){const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json','x-cms-key':key},body:JSON.stringify({action,...o})});const j=await r.json().catch(()=>({error:'The site could not be reached'}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong'),{status:r.status});return j}
+const all=()=>work.groups.flatMap(g=>g.items),find=k=>all().find(q=>q.key==k);
+const pic=q=>blobs[q.key]?blobs[q.key].url:seen[q.key]?seen[q.key]:q.src=='here'?`/img/${q.key}.webp`:`${CDN+q.src}?format=500w`;
+const img=q=>`<img src="${pic(q)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/${q.key}.webp'">`;
+const change=()=>{dirty=true;$('#pub').disabled=false;say('Changes not published yet')};
+
+// ---- sign in
+$('#in').onsubmit=async e=>{e.preventDefault();key=$('#pw').value;$('#why').textContent='Opening…';try{await start()}catch(err){$('#why').textContent=err.message}};
+async function start(){const j=await api('load');work=j.work;sessionStorage.setItem('cms',key);document.body.classList.add('on');draw()}
+if(key)start().catch(()=>{sessionStorage.removeItem('cms');key=''});
+
+// ---- drawing
+function draw(){drawFan();drawTabs();drawGrid()}
+function drawFan(){const f=$('#fan'),l=work.fan.map(find).filter(Boolean);f.innerHTML=l.length?l.map((q,i)=>`<div class="f" draggable="true" data-i="${i}">${img(q)}<button class="x" data-out="${q.key}" aria-label="Take ${esc(q.title)} off home">${I.x}</button><span>${esc(q.title)}</span><div class="mv"><button data-fm="${i},-1" aria-label="Move left">${I.l}</button><button data-fm="${i},1" aria-label="Move right">${I.r}</button></div></div>`).join(''):'<div class="empty">No covers on home yet. Tap the house on any piece below.</div>';drag(f,'.f',(a,b)=>{move(work.fan,a,b);change();drawFan();drawGrid()})}
+const TABS=()=>[{name:'Featured',items:work.featured.map(find).filter(Boolean),feat:1},...work.groups.map(g=>({name:g.tab,items:g.items,g}))];
+function drawTabs(){$('#tabs').innerHTML=TABS().map((t,i)=>`<button role="tab" aria-selected="${i==tab}" data-tab="${i}">${esc(t.name)} <i>${t.items.length}</i></button>`).join('')}
+function drawGrid(){const t=TABS()[tab],g=$('#grid'),gi=work.groups.indexOf(t.g);
+ g.innerHTML=(t.feat?'':`<button class="add" data-add><span>${I.plus}</span><b>Add work</b><span>Drop images here or tap to choose</span></button>`)+t.items.map((q,i)=>`<div class="card${q.key.startsWith('t_')?' tee':''}" draggable="true" data-i="${i}" data-k="${q.key}"><div class="pic">${img(q)}${blobs[q.key]?'<span class="new">New</span>':''}</div><div class="body"><input class="t" value="${esc(q.title)}" data-f="title" aria-label="Title" placeholder="Title"><input class="c" value="${esc(q.caption)}" data-f="caption" aria-label="Caption" placeholder="Caption, like Cover art, Pat Barrett"></div><div class="bar"><button class="ic star${work.featured.includes(q.key)?' lit':''}" data-star aria-pressed="${work.featured.includes(q.key)}" aria-label="Featured">${I.star}</button><button class="ic home${work.fan.includes(q.key)?' lit':''}" data-home aria-pressed="${work.fan.includes(q.key)}" aria-label="On home">${I.home}</button><span class="sp"></span>${t.feat?'':`<select data-to aria-label="Move to">${work.groups.map((x,j)=>`<option value="${j}"${j==gi?' selected':''}>${esc(x.tab)}</option>`).join('')}</select>`}<button class="ic del" data-del aria-label="Remove ${esc(q.title)}">${I.del}</button></div></div>`).join('')+(t.feat&&!t.items.length?'<div class="empty">Tap the star on any piece to feature it.</div>':'');
+ drag(g,'.card',(a,b)=>{move(t.feat?work.featured:t.g.items,a,b);change();drawGrid()})}
+const move=(l,a,b)=>{if(a==b)return;const[x]=l.splice(a,1);l.splice(b,0,x)};
+
+// drag to reorder, with mouse or finger. The arrow buttons on home do the same without dragging
+function drag(box,sel,done){let from=null,over=null;box.querySelectorAll(sel).forEach(el=>{
+ el.ondragstart=e=>{if(e.target.closest('input,select,button'))return e.preventDefault();from=+el.dataset.i;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x')};
+ el.ondragend=()=>{el.classList.remove('drag');box.querySelectorAll('.over').forEach(o=>o.classList.remove('over'))};
+ el.ondragover=e=>{if(from==null)return;e.preventDefault();if(over!=el){over?.classList.remove('over');over=el;el.classList.add('over')}};
+ el.ondrop=e=>{e.preventDefault();if(from!=null)done(from,+el.dataset.i);from=null}});
+ let t=null;box.querySelectorAll(sel+' .pic,'+sel+'>img').forEach(h=>{const el=h.closest(sel);h.ontouchstart=e=>{t={el,y:e.touches[0].clientY,x:e.touches[0].clientX,go:false};t.hold=setTimeout(()=>{t.go=true;el.classList.add('drag');navigator.vibrate?.(8)},350)};h.ontouchmove=e=>{if(!t)return;const p=e.touches[0];if(!t.go){if(Math.hypot(p.clientX-t.x,p.clientY-t.y)>8)clearTimeout(t.hold);return}e.preventDefault();const o=document.elementFromPoint(p.clientX,p.clientY)?.closest(sel);box.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(o&&o!=t.el){o.classList.add('over');t.to=+o.dataset.i}};h.ontouchend=()=>{if(!t)return;clearTimeout(t.hold);t.el.classList.remove('drag');if(t.go&&t.to!=null)done(+t.el.dataset.i,t.to);t=null}})}
+
+// ---- edits
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy&&!b.dataset.tab)return;
+ if(b.dataset.tab){tab=+b.dataset.tab;drawTabs();drawGrid();return}
+ if(b.dataset.out){work.fan=work.fan.filter(k=>k!=b.dataset.out);change();drawFan();drawGrid();return}
+ if(b.dataset.fm){const[i,d]=b.dataset.fm.split(',').map(Number);if(i+d<0||i+d>=work.fan.length)return;move(work.fan,i,i+d);change();drawFan();return}
+ if(b.hasAttribute('data-add')){$('#file').click();return}
+ const c=b.closest('.card');if(!c)return;const k=c.dataset.k,q=find(k);
+ if(b.hasAttribute('data-star')){work.featured.includes(k)?work.featured=work.featured.filter(x=>x!=k):work.featured.unshift(k);change();drawTabs();drawGrid()}
+ if(b.hasAttribute('data-home')){if(work.fan.includes(k))work.fan=work.fan.filter(x=>x!=k);else{work.fan.push(k);toast('Added to home')}change();drawFan();drawGrid()}
+ if(b.hasAttribute('data-del')){if(!confirm(`Remove “${q.title}” from your site?`))return;work.groups.forEach(g=>g.items=g.items.filter(x=>x.key!=k));work.fan=work.fan.filter(x=>x!=k);work.featured=work.featured.filter(x=>x!=k);delete blobs[k];change();drawFan();drawTabs();drawGrid();toast('Removed. Publish to make it live')}});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const q=find(e.target.closest('.card').dataset.k);q[f]=e.target.value;change();if(f=='title')drawFan()});
+document.addEventListener('change',e=>{if(!e.target.matches('[data-to]'))return;const k=e.target.closest('.card').dataset.k,q=find(k),to=work.groups[+e.target.value];work.groups.forEach(g=>g.items=g.items.filter(x=>x!=q));to.items.unshift(q);change();drawTabs();drawGrid();toast('Moved to '+to.tab)});
+
+// ---- new work: images are resized here, in the browser, before they go anywhere
+$('#file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.querySelector('.add')?.classList.add('over')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelector('.add')?.classList.remove('over')});
+document.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();document.querySelector('.add')?.classList.remove('over');add([...e.dataTransfer.files])});
+const slug=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'piece';
+const fit=(img,W,H,type)=>new Promise(r=>{const k=Math.min(1,W/img.width,H/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b&&b.type=='image/webp'?r({b,w:c.width}):c.toBlob(j=>r({b:j,w:c.width}),'image/jpeg',.88),'image/webp',type)});
+async function add(files){const t=TABS()[tab];if(t.feat){tab=1;drawTabs()}const g=TABS()[tab].g;let n=0;
+ for(const f of files.filter(f=>f.type.startsWith('image/'))){say('Getting '+f.name+' ready…');
+  try{const bmp=await createImageBitmap(f),title=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();let k=(g.name=='Merch'?'t_':'')+slug(title),i=2;while(find(k)||k.length>40)k=(g.name=='Merch'?'t_':'')+slug(title).slice(0,26)+'_'+i++;
+   const small=await fit(bmp,800,1000,.86),large=await fit(bmp,2400,2400,.88);
+   blobs[k]={small:small.b,large:large.b,url:URL.createObjectURL(small.b)};g.items.unshift({key:k,title,caption:'',ratio:Math.round(bmp.width/bmp.height*1e5)/1e5,src:'here',lw:large.w});n++}
+  catch{toast('Could not read '+f.name)}}
+ if(n){change();drawTabs();drawGrid();toast(n==1?'Added. Give it a title, then publish':`Added ${n} pieces. Give them titles, then publish`)}else say(dirty?'Changes not published yet':'Everything is published')}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
+
+// ---- publish
+$('#pub').onclick=async()=>{if(busy)return;busy=true;$('#pub').disabled=true;const files=[],keys=Object.keys(blobs).filter(find);
+ try{let n=0;for(const k of keys){for(const [s,p] of [['small',`img/${k}.webp`],['large',`img/${k}-l.webp`]]){say(`Uploading images ${++n} of ${keys.length*2}…`);files.push(await api('image',{path:p,data:await b64(blobs[k][s])}))}}
+  say('Publishing…');const j=await api('save',{work,files,message:'Update work from /admin'});work=j.work;for(const k in blobs)seen[k]=blobs[k].url;blobs={};dirty=false;draw();say('Published. Live on your site in about 30 seconds','good');toast('Published')}
+ catch(e){say(e.message,'bad');$('#pub').disabled=false;if(e.status==401){sessionStorage.removeItem('cms');location.reload()}}
+ busy=false};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
