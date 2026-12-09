@@ -530,12 +530,12 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
 
 // past the end. Keep scrolling on the last section and the page stretches away from the dark underneath. Let go and it snaps back. Go far enough and it doesn't
 {const FAR={wheel:3000,touch:.6,lift:.56},SAY=[[.07,'That’s the end of the site.'],[.22,'There’s nothing down here.'],[.38,'I wouldn’t scroll that far.'],[.55,'I’m warning you.'],[.72,'Seriously, let go.'],[.88,'Okay, don’t say I didn’t warn you.']];
-const deep=$('#deep'),cv=$('canvas',deep),x=cv.getContext('2d'),line=$('p',deep),last=stops.length-1,foot=stops[last],main=foot.el;let goal=0,run=0,lastT=0,word=-1,ask=0,went=false,hot=0,streak=0,prev=0,lastW=0,fresh=false,finger=null,t=0;const q={p:0,p_v:0};let ease=0;
+const deep=$('#deep'),cv=$('canvas',deep),x=cv.getContext('2d'),line=$('p',deep),last=stops.length-1,foot=stops[last],main=foot.el;let goal=0,run=0,lastT=0,word=-1,ask=0,went=false,hot=0,streak=0,prev=0,lastW=0,fresh=false,finger=null,t=0;const q={p:0,p_v:0};let ease=0,pad=false;
 const ready=()=>!went&&now==last&&!driving&&!root.classList.contains('asking')&&foot.el.scrollTop>=room(foot)-2,pre=()=>pre.p||=new Promise((y,n)=>{const e=document.createElement('script');e.src='abyss.js';e.onload=y;e.onerror=()=>{pre.p=null;e.remove();n()};document.head.append(e)});
 new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&setTimeout(()=>now==last&&pre().catch(()=>{}),600))).observe(foot.el);
 const bits=[...Array(90)].map((_,i)=>({a:i*2.4,r:.25+(i*37%100)/100,s:.4+(i*53%100)/100}));
 function draw(n){run=0;const dt=Math.min(.034,(n-lastT)/1000||.016);lastT=n;t+=dt;
- if(goal>0&&!finger&&n-hot>(ask||340))goal=0;
+ if(goal>0&&!finger&&n-hot>(ask||340)){goal=pad&&goal>.05?Math.max(0,goal-dt*.85):0}
  ease+=(goal-ease)*(1-Math.exp(-dt*(goal>0?10:60)));for(let i=0;i<4;i++){const h=dt/4,[k,d]=goal>0?[150,24]:[120,11];q.p_v+=((ease-q.p)*k-q.p_v*d)*h;q.p+=q.p_v*h} // loose on the way back, so it bounces
  if(goal<=0&&Math.abs(q.p)<.002&&Math.abs(q.p_v)<.02){q.p=q.p_v=ease=0;deep.style.visibility='';main.style.cssText='';root.classList.remove('pulling');word=-1;$('#deepsay').textContent='';return}
  const vw=innerWidth,vh=innerHeight,p=q.p,e=p>0?(1-Math.exp(-2*p))/(1-Math.exp(-2)):p*.35,lift=e*vh*FAR.lift,shake=goal>.72?(goal-.72)*9:0,jx=Math.sin(t*41)*shake*.35+Math.sin(t*23)*shake*.15;
@@ -553,7 +553,7 @@ const pull=v=>{goal=clamp(v,0,1);hot=performance.now();if(goal>.12)pre().catch((
 function jump(){if(went)return;if(!window.Abyss){goal=.99;return}went=true;finger=null;cancelAnimationFrame(run);run=0;goal=ease=0;q.p=q.p_v=0;word=-1;stopDrift();halt(root);root.classList.add('asking','falling');deep.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in'}).onfinish=()=>deep.style.visibility='';
  Abyss.start({main,still:still.matches,scroll:0,onDone(how){root.classList.remove('asking','falling','pulling');went=false;main.style.cssText='';if(how=='rope'){stops[last].el.scrollIntoView({behavior:'instant'});tick();if(!still.matches)main.animate([{transform:'translateY(-46vh)'},{transform:'translateY(5vh)',offset:.5},{transform:'translateY(-1.8vh)',offset:.76},{transform:'none'}],{duration:950,easing:'cubic-bezier(.3,.7,.4,1)'})}else{scrollTo(0,0);tick();if(how=='ask')$('#home [data-ask]').click()}}})}
 addEventListener('wheel',e=>{if(e.ctrlKey||went)return;const n=performance.now(),a=Math.abs(e.deltaY)*(e.deltaMode==1?33:e.deltaMode==2?innerHeight:1),gap=n-lastW;lastW=n;if(gap>160&&goal<=0)fresh=ready();if(e.deltaY<0){if(goal>0)goal=Math.max(0,goal-a/900);return}if(!fresh||!ready())return;
- streak=a<prev-.01?streak+1:a>prev+.01?0:streak;prev=a;ask=a>60&&gap>60?460:260;pull(goal+Math.min(a,110)*(streak>7?.18:1)*(goal>.55?.8:1)/FAR.wheel)},{passive:true}); // a flick that is only coasting barely counts
+ if(gap>300)pad=e.deltaMode==0&&(a<40||e.deltaY%1!=0);else if(e.deltaMode==0&&e.deltaY%1!=0)pad=true;streak=a<prev-.01?streak+1:a>prev+.01?0:streak;prev=a;ask=pad?700:a>60&&gap>60?460:260;pull(goal+Math.min(a,110)*(pad?(streak>14?.55:1):streak>7?.25:1)*(goal>.55?.85:1)/(pad?1400:1600))},{passive:true}); // a flick that is only coasting barely counts
 addEventListener('touchstart',e=>{finger=e.touches.length==1&&ready()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 addEventListener('touchmove',e=>{if(!finger||went)return;const a=e.touches[0],d=finger.y-a.clientY;if(goal<=0&&(d<=0||d<Math.abs(a.clientX-finger.x))){if(d<-8)finger=null;return}if(e.cancelable)e.preventDefault();pull((d-12)/(innerHeight*FAR.touch))},{passive:false});
 for(const n of['touchend','touchcancel'])addEventListener(n,()=>{finger=null;goal=0},{passive:true});
