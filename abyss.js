@@ -34,13 +34,14 @@ const CSS = `
 #abyss .say{position:absolute;left:0;right:0;top:19%;text-align:center;font:clamp(34px,7vw,74px)/1 Goth,Inter,sans-serif;font-feature-settings:"ss01";opacity:0;pointer-events:none}
 #abyss .help{position:absolute;left:50%;bottom:26px;translate:-50% 0;white-space:nowrap;font-size:15px;opacity:.75;transition:opacity .6s}
 #abyss .pad{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));display:none;gap:10px}#abyss .pad.l{left:18px}#abyss .pad.r{right:18px}#abyss.touch .pad{display:flex}#abyss.touch .help{display:none}
-#abyss .pad button{width:68px;height:68px;border-radius:50%;background:#ffffff26;box-shadow:inset 0 0 0 1.5px #ffffff59;display:grid;place-items:center;touch-action:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#abyss.lit .pad button{background:#0000001a;box-shadow:inset 0 0 0 1.5px #00000040}#abyss .pad .down{background:#ff4a14}#abyss .pad.r button{width:84px;height:84px}
+#abyss .pad button{width:68px;height:68px;border-radius:50%;background:#ffffff26;box-shadow:inset 0 0 0 1.5px #ffffff59;display:grid;place-items:center;touch-action:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#abyss.lit .pad button{background:#0000001a;box-shadow:inset 0 0 0 1.5px #00000040}#abyss .pad .down{background:#ff4a14;transform:scale(.9);box-shadow:0 0 0 7px #ff4a1430}#abyss .pad.r button{width:84px;height:84px}
 #abyss .pad svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #abyss.lit{color:#14110f}
 #abyss .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #abyss .end{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;padding:24px;background:#fff;color:#0d0d0c;gap:0}#abyss.won .end{display:grid;animation:abin 1.1s cubic-bezier(.16,1,.3,1)}@keyframes abin{from{opacity:0;filter:blur(18px)}}
 #abyss .end h2{font-weight:500;font-size:clamp(40px,7.2vw,96px);line-height:1.04;letter-spacing:-.045em;margin:0}#abyss .end h2 span{font-family:Goth,Inter;font-weight:400;letter-spacing:0;font-feature-settings:"ss01"}#abyss .end p{margin:20px 0 26px;color:#6b6b66;font-size:17px;line-height:1.5}
 #abyss .end div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#abyss .end button{height:50px;padding:0 24px;border:0;border-radius:99px;font:500 16px Inter,sans-serif;background:#efefec;color:#0d0d0c;cursor:pointer}#abyss .end button:first-child{background:#0d0d0c;color:#fff}
+#abyss,#abyss *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}#abyss svg{pointer-events:none}#abyss .pad{touch-action:none}#abyss .pad button{transition:transform .07s ease-out,background .07s,box-shadow .12s;outline:0}#abyss .pad.l{gap:14px}#abyss .pad.l button{width:74px;height:74px}#abyss .pad.r button{width:92px;height:92px}
 @media(max-width:639px){#abyss .alt{left:14px;top:40%;height:150px;font-size:0}#abyss .alt .on{font-size:12px}#abyss .info{right:auto;left:14px;top:10px;gap:10px;font-size:14px}#abyss .mute{right:10px;top:10px}#abyss .song{right:14px;top:auto;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 98px);font-size:13px}}`;
 
 // ------------------------------------------------------------------ the fall
@@ -71,15 +72,15 @@ const mat = {
 const curve = k => t => { let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const s = j => { const a = k[Math.max(0, j - 1)], b = k[Math.min(k.length - 1, j + 1)]; return (b[1] - a[1]) / (b[0] - a[0]) }, a = k[i], b = k[i + 1], d = b[0] - a[0], u = clamp((t - a[0]) / d, 0, 1), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a[1] + (u3 - 2 * u2 + u) * d * s(i) + (3 * u2 - 2 * u3) * b[1] + (u3 - u2) * d * s(i + 1) };
 const NET = 47, DEPTH = curve([[0, 0], [.5, 2], [1.15, 15], [1.75, 41], [2.0, 45.2], [2.25, 43], [2.75, 35], [3.05, 36], [3.5, 52], [4.1, 92], [4.7, 160]]), LAST = 4.5;
 
-function fall(host, main, scroll) {
-  return new Promise(done => {
-    const c = el('canvas'); host.prepend(c);
+let RIG = null;
+function rig() {
+    const c = el('canvas');
     const g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
-    if (!g) { c.remove(); return done() }
+    if (!g) return false
     const d = Math.min(devicePixelRatio || 1, 1.5); c.width = innerWidth * d; c.height = innerHeight * d; g.viewport(0, 0, c.width, c.height);
     const prog = (v, f) => { const p = g.createProgram(); for (const [k, q] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const s = g.createShader(k); g.shaderSource(s, q); g.compileShader(s); g.attachShader(p, s) } g.bindAttribLocation(p, 0, 'p'); g.linkProgram(p); return p };
     const P = prog(SHADER_V, SHADER_F), Q = prog(WALL_V, WALL_F), U = (p, k) => g.getUniformLocation(p, k);
-    if (!g.getProgramParameter(P, g.LINK_STATUS) || !g.getProgramParameter(Q, g.LINK_STATUS)) { c.remove(); return done() }
+    if (!g.getProgramParameter(P, g.LINK_STATUS) || !g.getProgramParameter(Q, g.LINK_STATUS)) return false
     const um = U(P, 'm'), ua = U(P, 'a'), q = Object.fromEntries(['R', 'C', 'Z', 'T', 'S', 'O', 'A'].map(k => [k, U(Q, k)]));
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -89,12 +90,20 @@ function fall(host, main, scroll) {
     const nc = canvas(1024, 1024), nx = nc.getContext('2d'); nx.strokeStyle = '#ff6a35'; nx.lineWidth = 5; nx.beginPath(); for (let i = 0; i <= 16; i++) { nx.moveTo(i * 64, 0); nx.lineTo(i * 64, 1024); nx.moveTo(0, i * 64); nx.lineTo(1024, i * 64) } nx.stroke();
     nx.clearRect(96, 396, 832, 232); nx.fillStyle = '#fff'; nx.textAlign = 'center'; nx.textBaseline = 'middle'; nx.font = '132px Goth,Inter,sans-serif'; nx.fillText('I warned you', 512, 512, 800); const net = tex(nc);
     const cards = sheets.length ? [...Array(96)].map((_, i) => { const a = i * 2.4 + rnd(), s = sheets[i % sheets.length], h = .62 + rnd() * .5; return { s, a, r: 2.15 + rnd() * .8, z: 7 + i * 1.62, w: h * Math.min(1.5, s.r), h, x: rnd() * 6, y: rnd() * 6, sx: rnd() * 3 - 1.5, sy: rnd() * 3 - 1.5 } }) : [];
+    // draw once so the shaders are compiled before they are needed
+    g.useProgram(Q); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.useProgram(P); g.bindTexture(g.TEXTURE_2D, net); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.clear(g.COLOR_BUFFER_BIT);
+    return { c, g, P, Q, um, ua, q, cards, net }
+}
+const warm = () => { if (!RIG) try { RIG = rig() } catch { RIG = false } };
+function fall(host, main, scroll) {
+  return new Promise(done => {
+    warm(); const R_ = RIG; RIG = null; if (!R_) return done(); const { c, g, P, Q, um, ua, q, cards, net } = R_; host.prepend(c); const d = Math.min(devicePixelRatio || 1, 1.5); c.width = innerWidth * d; c.height = innerHeight * d; g.viewport(0, 0, c.width, c.height);
     const t0 = performance.now(); let oz = 0, spd = 0, ot = 0;
     const step = n => {
       const t = (n - t0) / 1000, z = DEPTH(t), dt = Math.max(.001, t - ot); spd = lerp(spd, Math.abs(z - oz) / dt, .3); oz = z; ot = t;
       // the page tears off, bounces once on nothing, and tumbles into the dark
       const k = sm(t / .95); if (t < 1.1) { const hop = t < .34 ? Math.sin(t / .34 * Math.PI) * -12 : 0; main.style.transformOrigin = `50% ${scroll + innerHeight * .5}px`; main.style.transform = `perspective(900px) translate3d(${k * k * 12}vw,${hop - 38 + 38 * sm(t / .3) + k * k * 60}vh,${-k * k * 5200}px) rotateX(${k * 190}deg) rotateZ(${k * k * 70}deg)`; main.style.opacity = 1 - sm((t - .55) / .5) }
-      const show = sm((t - .12) / .6), shake = Math.exp(-Math.abs(t - 2) * 5) * .05 + Math.min(.03, spd * .0003), cx = Math.sin(t * 2.1) * .16 + (Math.random() - .5) * shake, cy = Math.cos(t * 1.7) * .12 + (Math.random() - .5) * shake, roll = t * .35 + sm((t - 3) / 1.6) * 3.4;
+      const show = sm((t - .12) / .6), shake = Math.exp(-Math.abs(t - 2) * 5) * .05 + Math.min(.03, spd * .0003), cx = Math.sin(t * 2.1) * .16 + Math.sin(t * 31) * shake * .45, cy = Math.cos(t * 1.7) * .12 + Math.cos(t * 27) * shake * .45, roll = t * .35 + sm((t - 3) / 1.6) * 3.4;
       g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
       g.useProgram(Q); g.uniform2f(q.R, c.width, c.height); g.uniform2f(q.C, cx, cy); g.uniform1f(q.Z, z); g.uniform1f(q.T, t); g.uniform1f(q.S, clamp(spd / 70, 0, 1)); g.uniform1f(q.O, -roll); g.uniform1f(q.A, show); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
       g.useProgram(P); const wide = 1.3 - clamp(spd / 70, 0, 1) * .42, cam = mat.mul(mat.persp(wide, c.width / c.height), mat.place(cx * 2, cy * 2, 0, 0, 0, roll, 1, 1));
@@ -102,7 +111,7 @@ function fall(host, main, scroll) {
       let netDone = false; const drawNet = () => { netDone = true; if (t > 3.55) return; const give = t < 2.6 ? Math.max(0, z - 43.4) * 1.15 : 0, snap = sm((t - 3.12) / .35); draw(net, mat.place(0, 0, -(NET - z + give * .6), snap * .7, 0, -roll + snap * .5, 3.5 * (1 + snap), 3.5 * (1 + snap)), (1 - snap) * sm((t - .9) / .5)) };
       for (let i = cards.length; i--;) { const o = cards[i], far = o.z - z; if (!netDone && o.z < NET) drawNet(); if (far < .2 || far > 42) continue; draw(o.s.t, mat.place(Math.cos(o.a) * o.r, Math.sin(o.a) * o.r, -far, Math.sin(o.x + t * o.sx) * .7, Math.sin(o.y + t * o.sy) * .8, Math.sin(o.x * 2 + t) * .4, o.w, o.h), 1) }
       if (!netDone) drawNet();
-      if (t < LAST) requestAnimationFrame(step); else { g.getExtension('WEBGL_lose_context')?.loseContext(); c.remove(); done() }
+      if (t < LAST) requestAnimationFrame(step); else { g.getExtension('WEBGL_lose_context')?.loseContext(); c.remove(); done(); setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 3000) }
     };
     requestAnimationFrame(step);
   })
@@ -224,15 +233,21 @@ function play(host, opts) {
   host.addEventListener('wheel', wheel, { passive: false });
   { const b = $('.rope button'); let y0 = 0, far = 0, id = null; b.addEventListener('pointerdown', e => { id = e.pointerId; y0 = e.clientY; far = 0; held = true; b.setPointerCapture(id); e.preventDefault() }); b.addEventListener('pointermove', e => { if (id != e.pointerId || !held) return; far = Math.max(far, Math.abs(e.clientY - y0)); pull = clamp((e.clientY - y0) / Math.min(innerHeight * .42, 320), 0, 1); pullAt = performance.now(); if (pull >= 1) { held = false; leave() } }); const up = e => { if (id == null) return; id = null; held = false; if (e.type == 'pointerup' && far < 6) leave() }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('keydown', e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); e.stopPropagation(); leave() } }); b.addEventListener('click', e => { if (e.detail == 0) leave() }) }
 
+  let hudGot = -1, hudClock = ''; const numEl = $('.info b'), clockEl = $('.clock');
   // ---- controls
-  const map = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'j', w: 'j', W: 'j', ' ': 'j' };
-  const kd = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key == 'Escape') { e.preventDefault(); state == 'won' ? finish('home') : leave(); return } if (e.key == 'm' || e.key == 'M') { $('.mute').click(); return } if (e.key == 'Tab') { const f = [...host.querySelectorAll(state == 'won' ? '.end button' : '.mute,.rope button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); return } const k = map[e.key]; if (['ArrowDown', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) e.preventDefault(); if (e.key == 'PageUp') haul(.34); if (!k || state == 'won' || e.target.matches?.('button') && e.key == ' ') return; e.preventDefault(); if (k == 'j' && !e.repeat) me.buf = .12; key[k] = 1; moved = true };
-  const ku = e => { const k = map[e.key]; if (k) key[k] = 0 }, blur = () => { key.l = key.r = key.j = 0 };
+  const map = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', Space: 'j' }, keysDown = new Set(), sync = () => { for (const k of 'lrj') key[k] = [...keysDown].some(c => map[c] == k) ? 1 : 0 };
+  const kd = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key == 'Escape') { e.preventDefault(); state == 'won' ? finish('home') : leave(); return } if (e.key == 'm' || e.key == 'M') { $('.mute').click(); return } if (e.key == 'Tab') { const f = [...host.querySelectorAll(state == 'won' ? '.end button' : '.mute,.rope button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); return } const k = map[e.code]; if (['ArrowDown', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) e.preventDefault(); if (e.key == 'PageUp') haul(.34); if (!k || state == 'won' || e.target.matches?.('button') && e.key == ' ') return; e.preventDefault(); if (k == 'j' && !e.repeat) me.buf = .12; keysDown.add(e.code); sync(); moved = true };
+  const ku = e => { if (/^(Meta|Control|Alt|OS)/.test(e.key)) keysDown.clear(); else keysDown.delete(e.code); sync() }, blur = () => { keysDown.clear(); key.l = key.r = key.j = 0; fingers.clear(); pads.forEach(b => b.classList.remove('down')) };
   addEventListener('keydown', kd, true); addEventListener('keyup', ku, true); addEventListener('blur', blur);
-  [...host.querySelectorAll('.pad button')].forEach((b, i) => { const k = 'lrj'[i], on = e => { e.preventDefault(); b.classList.add('down'); b.setPointerCapture?.(e.pointerId); key[k] = 1; if (k == 'j') me.buf = .12; moved = true }, off = () => { b.classList.remove('down'); key[k] = 0 }; b.addEventListener('pointerdown', on); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off); b.addEventListener('contextmenu', e => e.preventDefault()) });
+  const pads = [...host.querySelectorAll('.pad button')], fingers = new Map(), TE = ['touchstart', 'touchmove', 'touchend', 'touchcancel'], read = e => { if (!alive || state == 'won') return; if (e.type == 'touchstart') for (const t of e.changedTouches) if (t.target.closest?.('.pad') || !t.target.closest?.('button,.end') && t.clientY > innerHeight - 200) { fingers.set(t.identifier, null); if (e.cancelable) e.preventDefault() }
+    const live = new Set([...e.touches].map(t => t.identifier)), now = [0, 0, 0]; for (const id of fingers.keys()) if (!live.has(id)) fingers.delete(id); const mid = pads.map(b => { const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width] });
+    for (const t of e.touches) { if (!fingers.has(t.identifier)) continue; const was = fingers.get(t.identifier), side = was == null ? [0, 1, 2] : was < 2 ? [0, 1] : [2]; let best = null, bd = was == null ? 1e9 : 200; for (const k of side) { const d = Math.hypot(t.clientX - mid[k][0], t.clientY - mid[k][1]); if (d < bd && (was != null || d < mid[k][2] * .95)) { bd = d; best = k } } if (best != null) { now[best] = 1; if (best != was) { if (best == 2) me.buf = .12; try { navigator.vibrate?.(6) } catch {} } fingers.set(t.identifier, best) } }
+    key.l = now[0]; key.r = now[1]; key.j = now[2]; if (now.some(Boolean)) moved = true; pads.forEach((b, i) => b.classList.toggle('down', !!now[i])) };
+  TE.forEach(n => addEventListener(n, read, { passive: false, capture: true })); const hid = () => document.hidden && blur(); document.addEventListener('visibilitychange', hid); addEventListener('pagehide', blur);
+  for (const n of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gesturestart']) host.addEventListener(n, e => { if (!e.target.closest?.('.end')) e.preventDefault() }); try { getSelection()?.removeAllRanges() } catch {}
   const stop = e => { if (e.cancelable && !e.target.closest?.('.end')) e.preventDefault() }; host.addEventListener('touchmove', stop, { passive: false });
 
-  const finish = how => { if (!alive) return; alive = false; removeEventListener('resize', size); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('blur', blur);  opts.done(how) };
+  const finish = how => { if (!alive) return; alive = false; removeEventListener('resize', size); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('blur', blur); TE.forEach(n => removeEventListener(n, read, { capture: true })); document.removeEventListener('visibilitychange', hid); removeEventListener('pagehide', blur); blur(); opts.done(how) };
   $('.back').onclick = () => finish('home'); $('.start').onclick = () => finish('ask'); $('.again').onclick = () => { host.classList.remove('won', 'lit'); L.S.forEach(s => s.got = 0); L.E.forEach(e => e.dead = 0); got = time = drops = zone = 0; save = { x: 0, y: 0 }; Object.assign(me, { x: 0, y: -210, vx: 0, vy: 0, on: null }); cam.x = -W / 2; cam.y = -H * .62; state = 'drop'; won = 0; iris = 0; flash.style.opacity = 0; host.focus() };
 
   const jump = v => { me.vy = -v; me.on = null; me.coyote = 0; me.buf = 0; me.sq = -.28 };
@@ -306,7 +321,7 @@ function play(host, opts) {
     x.globalAlpha = lit ? .5 : 1; const n = clock * 12 | 0; for (let i = -1; i < W / 128 + 1; i++) for (let j = -1; j < H / 128 + 1; j++) x.drawImage(noise, i * 128 + n * 37 % 128, j * 128 + n * 61 % 128); x.globalAlpha = 1;
     if (iris < 1) { iris = Math.min(1, iris + dt / .7); const r = sm(iris) * Math.hypot(W, H), px = me.x - cx, py = me.y - cy - 12; x.fillStyle = '#fff'; x.beginPath(); x.rect(0, 0, W, H); x.arc(px, py, Math.max(.1, r), 0, TAU, true); x.fill() }
     // display
-    host.classList.toggle('lit', lit); dot.style.top = (100 - clamp(high * 100, 0, 100)).toFixed(1) + '%'; const zi = zone; labels.forEach((l, i) => l.classList.toggle('on', i == zi)); $('.info b').textContent = got; $('.clock').textContent = `${time / 60 | 0}:${String(time % 60 | 0).padStart(2, '0')}`; $('.song').style.opacity = time > 10 ? 0 : ''; help.style.opacity = time > 9 || moved && time > 6 ? 0 : '';
+    host.classList.toggle('lit', lit); dot.style.top = (100 - clamp(high * 100, 0, 100)).toFixed(1) + '%'; const zi = zone; labels.forEach((l, i) => l.classList.toggle('on', i == zi)); { const c = `${time / 60 | 0}:${String(time % 60 | 0).padStart(2, '0')}`; if (hudGot != got) { hudGot = got; numEl.textContent = got } if (hudClock != c) { hudClock = c; clockEl.textContent = c } } $('.song').style.opacity = time > 10 ? 0 : ''; help.style.opacity = time > 9 || moved && time > 6 ? 0 : '';
     // rope
     if (!held && performance.now() - pullAt > 260 && state != 'winch') pull = Math.max(0, pull - dt * 2.2); const goal = state == 'winch' ? winch < .55 ? 1 : 1 - (winch - .55) * 1.6 : pull; ropeV += ((goal - rope) * 210 - ropeV * 15) * dt; rope += ropeV * dt; sway += ((ropeV * 5 - sway) * 6) * dt;
     const s = innerHeight / H, want = state == 'winch' ? clamp((me.y - cy - 40) * s, -400, innerHeight) : innerHeight * .4 * rope, ty2 = state == 'winch' ? lerp(innerHeight * .4, want, sm(winch / .4)) : want, txx = state == 'winch' ? ((me.x - cx) / W - .5) * innerWidth * sm(winch / .4) : 0; ropeEl.style.transform = `translate(${txx.toFixed(1)}px,${ty2.toFixed(1)}px) rotate(${(Math.sin(clock * 1.4) * 1.6 + clamp(sway, -9, 9)).toFixed(2)}deg)`; if (state != 'winch') { const t = LINES[pull > .78 ? 3 : pull > .45 ? 2 : pull > .12 ? 1 : 0]; if (ropeT.textContent != t) ropeT.textContent = t } ropeT.style.opacity = pull > .05 || time < 12 || state == 'winch' ? 1 : 0;
@@ -332,5 +347,5 @@ window.Abyss = {
     if (quit) return done('rope'); snd.music(); window.Abyss.game = play(host, { done })
   }
 };
-load();
+load().then(() => (window.requestIdleCallback || setTimeout)(warm));
 })();
