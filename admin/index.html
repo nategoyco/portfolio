@@ -71,7 +71,7 @@ section{margin-bottom:48px}
 .empty{color:var(--dim);padding:22px;border-radius:16px;background:var(--chip);text-align:center}
 
 .move[hidden]{display:none}.move{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:16px 18px;border-radius:18px;background:var(--chip);margin-bottom:36px}.move div{display:flex;flex-direction:column;gap:2px}.move span{color:var(--dim)}@media(max-width:640px){.move{flex-direction:column;align-items:stretch}}
-.lbs{list-style:none;margin:18px 0 0;padding:0;max-width:560px}.lbs li{display:flex;align-items:center;gap:14px;height:48px;padding:0 6px 0 16px;border-radius:14px}.lbs li:nth-child(odd){background:var(--chip)}.lbs i{font-style:normal;width:22px;color:var(--dim);font-size:14px}.lbs span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbs b{font-weight:500;font-variant-numeric:tabular-nums}
+.lbs{list-style:none;margin:18px 0 0;padding:0;max-width:560px}.lbs li{display:flex;align-items:center;gap:14px;height:48px;padding:0 6px 0 16px;border-radius:14px}.lbs li:nth-child(odd){background:var(--chip)}.lbs i{font-style:normal;width:22px;color:var(--dim);font-size:14px}.lbs span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbs small{color:var(--dim);font-size:13px;white-space:nowrap}#board{scroll-margin-top:90px}@media(max-width:640px){.lbs small{display:none}}.lbs b{font-weight:500;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));translate:-50% 20px;opacity:0;padding:12px 18px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;transition:.35s var(--ease);pointer-events:none;z-index:9;max-width:92vw;text-align:center}#toast.on{opacity:1;translate:-50% 0}
 @media(max-width:640px){header{flex-wrap:wrap}#status{order:3;width:100%;text-align:left}#addtop{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.add{min-height:170px}.card .bar select{display:none}.card .bar .ic{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -88,6 +88,7 @@ section{margin-bottom:48px}
  <header>
   <div class="me"><img src="/img/face.webp" alt=""><span>Nate <span class="bl">Goyco</span></span></div>
   <span id="status" aria-live="polite">Everything is published</span>
+  <a class="btn" href="#board" id="tolb">Leaderboard</a>
   <button class="btn" id="addtop"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add work</button>
   <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
   <button class="btn solid" id="pub" disabled>Publish</button>
@@ -105,9 +106,9 @@ section{margin-bottom:48px}
    <div class="tabs" id="tabs" role="tablist"></div>
    <div class="grid" id="grid"></div>
   </section>
-  <section>
+  <section id="board">
    <h2>Game <span class="bl">leaderboard</span></h2>
-   <p class="hint">The fastest climbs from the game. Remove any name you don’t want on there. This saves right away.</p>
+   <p class="hint">The fastest climbs from the game, with points and when they played. Remove any name you don’t want on there. This saves right away. <button class="ic" id="lbre" aria-label="Refresh" style="display:inline-grid;vertical-align:middle"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></p>
    <ol class="lbs" id="lbs"></ol>
   </section>
  </main>
@@ -133,7 +134,8 @@ $('#in').onsubmit=async e=>{e.preventDefault();key=$('#pw').value;$('#why').text
 async function start(){const j=await api('load');work=j.work;sessionStorage.setItem('cms',key);document.body.classList.add('on');draw();scores()}
 // the game's leaderboard
 const fmt=ms=>{const t=ms/1000;return `${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`};
-function drawScores(l){const o=$('#lbs');o.innerHTML=l.length?l.map((s,i)=>`<li><i>${i+1}</i><span>${esc(s.name)}</span><b>${fmt(s.ms)}</b><button class="ic del" data-unscore="${s.at}" aria-label="Remove ${esc(s.name)}">${I.del}</button></li>`).join(''):'<li><span>No times yet.</span></li>'}
+function drawScores(l){const o=$('#lbs');o.innerHTML=l.length?l.map((s,i)=>`<li><i>${i+1}</i><span>${esc(s.name)}</span><small>${s.got??0} of ${s.total??0} points · ${new Date(s.at).toLocaleDateString([], {month:'short',day:'numeric'})}</small><b>${fmt(s.ms)}</b><button class="ic del" data-unscore="${s.at}" aria-label="Remove ${esc(s.name)}">${I.del}</button></li>`).join(''):'<li><span>No times yet.</span></li>'}
+document.addEventListener('click',e=>{if(e.target.closest('#lbre'))scores()});
 function scores(){fetch('/api/scores',{cache:'no-store'}).then(r=>r.json()).then(j=>drawScores(j.top||[])).catch(()=>{})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-unscore]');if(!b)return;if(!confirm('Remove this time from the leaderboard?'))return;b.disabled=true;try{const r=await fetch('/api/scores',{method:'DELETE',headers:{'Content-Type':'application/json','x-cms-key':key},body:JSON.stringify({at:+b.dataset.unscore})}),j=await r.json();if(!r.ok)throw new Error(j.error);drawScores(j.top);toast('Removed')}catch(err){toast(err.message||'Could not remove');b.disabled=false}});
 if(key)start().catch(()=>{sessionStorage.removeItem('cms');key=''});
