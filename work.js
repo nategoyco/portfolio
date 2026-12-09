@@ -12,21 +12,24 @@ window.WORK={
      "title": "Hard Fought Hallelujah",
      "caption": "Live at the Opry, Brandon Lake and Jelly Roll",
      "ratio": 1.77778,
-     "src": "1769549732628-B7ZQ64YOW7GC2UAJLJMV/HFH+OPRY+w+TEXT.jpg"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "mav",
      "title": "Mary, Did You Know?",
      "caption": "Cover art, Maverick City Music",
      "ratio": 1,
-     "src": "1769552963441-Z9XMRH84D0AT41WKZLQP/ab67616d000082c197a106ff04be746fe46e28e7.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "raine",
      "title": "Journey",
      "caption": "Acoustic Sessions, Naomi Raine",
      "ratio": 1,
-     "src": "1769552804437-HRXZ9CSMQAD3NLTNJSTO/ab67616d000082c13edfb8199314b98f7f6f8b22.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "bl_bf",
@@ -40,7 +43,8 @@ window.WORK={
      "title": "Praise the Lord Forever",
      "caption": "Cover art, Pat Barrett",
      "ratio": 1,
-     "src": "1769549046719-V1TKGWH1AC0T4O56Z9IK/PTLF_CVR.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "igaf",
@@ -89,63 +93,72 @@ window.WORK={
      "title": "However You Want To",
      "caption": "Cover art, Family Music",
      "ratio": 1,
-     "src": "1769552926501-JB5WGHAD1T4KI3ZQLW2I/ab67616d000082c19d51610cd722912c94eb86ce.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "greater",
      "title": "Even Greater",
      "caption": "Cover art and posters",
      "ratio": 1,
-     "src": "1769549906105-W53GEIP896W14DRK2ND6/EL_EVENGREATER_3.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "elmar",
      "title": "El Mar Abriras",
      "caption": "Cover art, Oasis Ministry",
      "ratio": 1,
-     "src": "1769552905771-SQOTJZ6OW85EY8AIXXVI/ab67616d000082c12532c4cf8089183627f0c239.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "1971",
      "title": "Live From 1971",
      "caption": "Cover art",
      "ratio": 1,
-     "src": "1769552822590-83GW498BEVKVHXMTO3RD/ab67616d000082c1d51960b490244098868fe13d.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "fathers",
      "title": "Father’s Day",
      "caption": "Cover art",
      "ratio": 1,
-     "src": "1769549069660-LOIHGVPL1984HX01KXFO/original-d3328978998fd163173eeadcc10335aa.webp"
+     "src": "here",
+     "lw": 1905
     },
     {
      "key": "journal",
      "title": "Journal Entries",
      "caption": "Cover art",
      "ratio": 1,
-     "src": "1769552752883-ANT9AO6F0PYXFSXOQ8OS/ab67616d000082c1f55eb57804a53fdba85cf9bf.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "glory",
      "title": "Glory",
      "caption": "Cover art",
      "ratio": 1,
-     "src": "1769553048373-B59UIZ7N1X3IBXMSA20S/ab67616d000082c1f323a1c234e83a96f74b551c.jpeg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "expect",
      "title": "Expect Impossible",
      "caption": "Travis Greene and Forward City",
      "ratio": 1,
-     "src": "1769549219536-N6ZPBKJCAP3015P0BHQT/UVt3Zy1Cd1FjSxS4KLqFBjg.jpg"
+     "src": "here",
+     "lw": 2000
     },
     {
      "key": "swn",
      "title": "SWN Livestream",
      "caption": "Phil Wickham and Brandon Lake at BMO Stadium",
      "ratio": 1,
-     "src": "1769549623462-9HJJDCT8E6X8RG88T3ER/SQUARE.jpg"
+     "src": "here",
+     "lw": 1080
     }
    ]
   },
@@ -160,63 +173,72 @@ window.WORK={
      "title": "Return to Sender",
      "caption": "Sermon series, Avenue Tampa",
      "ratio": 1.77778,
-     "src": "1794000547775-CYUQ1KUHLH9EPS0IX1YD/Return+To+Sender+-+16x9.jpg"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "welcome",
      "title": "Welcome to The Word",
      "caption": "Service slides, The Word Church",
      "ratio": 1.77778,
-     "src": "1794000810908-SQD3GWLCO2XLPFYMI3QA/Welcome.png"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "summer",
      "title": "Summer Nights",
      "caption": "Event graphic",
      "ratio": 1.77778,
-     "src": "1794000629350-38SFCMZWMKI53OBA95MM/SUMMER+NIGHTS_16X9.JPG"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "next",
      "title": "See You Next Sunday",
      "caption": "Service slides, The Word Church",
      "ratio": 1.77778,
-     "src": "1794000825466-B1GRD7XLFCCFHWSD1KD5/See+You+Next+Sunday.jpg"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "hs",
      "title": "High School Thursdays",
      "caption": "Event graphic",
      "ratio": 1.77778,
-     "src": "1794000580996-C63OVLBVVC71D1TB3CNA/HS+THURSDAYS_16X9.JPG"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "noche",
      "title": "Noche de Adoración",
      "caption": "Event graphic, Liquid Church",
      "ratio": 1.77778,
-     "src": "1794000676042-CWFLIX1X8DM2QBZF7FO6/NOCHEDEADORACION-16X9.JPG"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "grad",
      "title": "Graduation Sunday",
      "caption": "Event graphic, The Word Church",
      "ratio": 1.77778,
-     "src": "1794000864684-IJRWCSQ93232OGYE2H7D/GRADUATION+SUNDAY_16X9.PNG"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "hosting",
      "title": "Hosting Workshop",
      "caption": "Event graphic",
      "ratio": 1.77778,
-     "src": "1794000652200-6MH1XJRUKRDO062DFNDK/HOSTING+WORKSHOP_16X9.JPG"
+     "src": "here",
+     "lw": 1920
     },
     {
      "key": "retreat",
      "title": "Volunteer Retreat",
      "caption": "Event graphic",
      "ratio": 1.77778,
-     "src": "1794000642114-AIEL9Z57TH19F0VE5L6T/VOLUNTEER+RETREAT_16X9.JPG"
+     "src": "here",
+     "lw": 1920
     }
    ]
   },
@@ -337,49 +359,56 @@ window.WORK={
      "title": "Easter ’25",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581185302-4OHXOAXCNIFRPUC3B0BD/Morris+Easter+2025-2.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "worthy",
      "title": "Easter ’25, Worthy",
      "caption": "Opener and LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581172438-GGAU5NMBYQQO7AWNUO8K/Morris+Easter+2025-149.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "jesus1",
      "title": "Easter ’25, Jesus",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581167555-UMPERHKLPGM5AIVRWO5U/Easter+2025+Morris-JESUS+%281%29.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "yahweh",
      "title": "Worship Night",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581163347-I6I0ZI4VSTVBSFXOV9RQ/Worship%2520Night%2520Morris%2520-%2520August_-8.jpg"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "jesus2",
      "title": "Revelations",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581145966-S6S2FI82E1UTIMNUTUBY/Revelations+8-17-2025-11.jpg"
+     "src": "here",
+     "lw": 2048
     },
     {
      "key": "sought",
      "title": "Jonah",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581152157-FV9PWJNNQSEYBQ8UANWH/Jonah+-+ChrisC-25.jpg"
+     "src": "here",
+     "lw": 2048
     },
     {
      "key": "victory",
      "title": "Joshua",
      "caption": "LED visuals, Liquid Church",
      "ratio": 1.50094,
-     "src": "1769581149758-E0XE7281VQMW62S4A4JU/Liquid+Joshua+Jan11-8.jpg"
+     "src": "here",
+     "lw": 2160
     }
    ]
   },
@@ -394,21 +423,24 @@ window.WORK={
      "title": "You’re Good Here",
      "caption": "Launch billboards, CO Church",
      "ratio": 1.5,
-     "src": "1794000488093-FN27RC56N7CGYG9Q8B64/BILLBOARD+MOCKUP.PNG"
+     "src": "here",
+     "lw": 1536
     },
     {
      "key": "mailer",
      "title": "You’re Good Here",
      "caption": "Launch mailer, CO Church",
      "ratio": 1.546,
-     "src": "1794000770950-QAHJIL8CSZXTKRL9PQAT/CO+CHURCH_MAILER_FRONT.png"
+     "src": "here",
+     "lw": 2400
     },
     {
      "key": "increase",
      "title": "Increase",
      "caption": "Offering booklet, The Life Christian Church",
      "ratio": 1.77778,
-     "src": "1794001640031-M1BCVK02ERS7VX67JQGL/increse+mockup.jpg"
+     "src": "here",
+     "lw": 2400
     }
    ]
   }
