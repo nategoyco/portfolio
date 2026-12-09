@@ -146,6 +146,9 @@ l-a s{--d:.1s}l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:b
 
 <style>
 #about .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+/* hand drawn lines over the photo */
+.pic{position:relative;border-radius:18px;overflow:hidden}.pic img{display:block}#ink{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#ink path{stroke:#fff;stroke-width:var(--w);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}#ink .e{stroke:#ff4a14}
+.here #ink path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset var(--t) var(--d) cubic-bezier(.5,.1,.3,1),opacity .01s var(--d)}@media(prefers-reduced-motion:reduce){.here #ink path{transition:none}}
 #about img{width:100%;aspect-ratio:4/5;max-height:72svh;object-fit:cover;border-radius:18px}
 #about p{max-width:54ch;margin-top:14px;text-wrap:pretty}#about details{border-top:1px solid var(--line)}#about details:last-of-type{border-bottom:1px solid var(--line)}#about details:first-of-type{margin-top:24px}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1;transition:transform .7s cubic-bezier(.5,0,.15,1)}details.on summary::after{transform:rotate(135deg)}
@@ -158,7 +161,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 .field{height:48px;width:100%;border:0;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}::placeholder{color:var(--dim);opacity:1}
 </style>
 <section class="stop txt" id="about" data-label="About"><div class="page"><div class="two">
-<img src="img/portrait.webp" alt="Nate smiling, in a cream trucker cap and a black tee">
+<div class="pic"><img src="img/portrait.webp" alt="Nate smiling, in a cream trucker cap and a black tee"><svg id="ink" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg></div>
 <div><h2>Hi, I’m <span class="bl">Nate</span></h2>
 <p>I’m a designer and creative director in New Jersey. I work with churches and artists on the things they need week to week, and the bigger moments in between.</p>
 <p>I’ve gotten to work with teams for Brandon Lake, Phil Wickham, Pat Barrett and Maverick City Music.</p>
@@ -438,6 +441,16 @@ const step=()=>{lx+=(X-lx)*.2;ly+=(Y-ly)*.2;const home=root.classList.contains('
  words.forEach((w,i)=>{const r=w.getBoundingClientRect(),dx=Math.max(r.left-X,0,X-r.right),dy=Math.max(r.top-Y,0,Y-r.bottom),want=Math.hypot(dx,dy)<90?r.height*1.25:0;rad[i]+=(want-rad[i])*.12;if(Math.abs(want-rad[i])>.4)busy=true;w.style.setProperty('--mx',(lx-r.left).toFixed(0)+'px');w.style.setProperty('--my',(ly-r.top).toFixed(0)+'px');w.style.setProperty('--rr',rad[i].toFixed(1)+'px')})}
  run=busy?requestAnimationFrame(step):0};
 addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;X=e.clientX;Y=e.clientY;run||=requestAnimationFrame(step)},{passive:true});}
+
+// hand drawn lines over the photo. Each: points on a 1000 by 1000 grid, width, colour (e is ember), seconds to draw, when to start
+{const ink=$('#ink'),about=$('#about'),zig=(x,y,w,h,n,k)=>[...Array(n)].map((_,i)=>[x+w*i/(n-1)+(i%2?k:0),y+(i%2?-h:0)+14*Math.sin(i*2.1)]),
+side=[[64,1010],[98,900],[112,800],[132,700],[196,622],[290,580],[362,548],[368,512],[326,446],[314,350],[318,250],[278,176],[290,108],[376,68],[436,56],[500,20],[588,42],[654,92],[676,176],[694,290],[694,352],[662,412],[642,486],[700,524],[796,588],[866,686],[900,820],[898,1010]],
+LINES=[[side,6,'',2.6,.35],[side.slice(5,23).map(([x,y],i)=>[x+(x<500?-15:15)+5*Math.sin(i*1.9),y-9+6*Math.cos(i*1.3)]),3.5,'',1.7,1.3],
+[[[244,92],[192,62]],8,'e',.2,2.2],[[[232,150],[164,146]],8,'e',.2,2.3],[[[246,210],[188,236]],8,'e',.2,2.4],[[[722,90],[772,56]],8,'e',.2,2.5],[[[738,152],[806,142]],8,'e',.2,2.6],[[[734,214],[794,238]],8,'e',.2,2.7],
+[zig(560,930,290,150,17,14),6,'e',1.3,2.5]];
+const path=(l,k,sharp)=>{const q=l.map(([x,y],i)=>[x+Math.sin(i*12.9+k*78.2)*2.6,y+Math.sin(i*39.3+k*41.7)*2.6]);let d='M'+q[0];for(let i=0;i<q.length-1;i++){const a=q[i-1]||q[i],b=q[i],c=q[i+1],e=q[i+2]||c,t=sharp?.02:.17;d+=`C${[b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(e[0]-b[0])*t,c[1]-(e[1]-b[1])*t,c[0],c[1]].map(v=>v.toFixed(1))}`}return d};
+const set=LINES.map(([l],i)=>[0,1,2,3].map(k=>path(l,k,i==8)));ink.innerHTML=LINES.map(([,w,c,t,d],i)=>`<path class="${c}" pathLength="1" style="--w:${w};--t:${t}s;--d:${d}s" d="${set[i][0]}"/>`).join('');
+const el=$$('path',ink);let k=0;if(!still.matches)setInterval(()=>{if(driving||document.hidden||!about.classList.contains('here'))return;k=(k+1)%4;el.forEach((e,i)=>e.setAttribute('d',set[i][k]))},150)}
 
 // questions: one open at a time. The answer stays in the page until it has finished closing
 const faq=$$('#about details'),fold=(d,v)=>{if(v){d.open=true;d.offsetHeight}d.classList.toggle('on',v);$('summary',d).setAttribute('aria-expanded',v);if(!v&&still.matches)d.open=false};
