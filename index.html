@@ -262,10 +262,10 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
   const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i){const y=side<0?room(s):0;if(Math.abs(r.k-y)>1)s.el.scrollTop=R[i].k=y}s.side=side; // off screen, wait at the edge you would come in from
   if(d>(still.matches?.98:1.15)){if(!coarse||!i||still.matches)st.visibility='hidden';return}st.visibility='';st.translate=off?`0 ${(-off).toFixed(3)}px`:'';
-  if(still.matches||coarse){st.transform=st.filter='';st.opacity=1;if(!i&&coarse&&!still.matches){const a=Math.min(Math.abs(goal),1),f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
+  if(still.matches){st.transform=st.filter='';st.opacity=1;if(false){const a=Math.min(Math.abs(goal),1),f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
   else{const p=goal,a=Math.abs(p),b=MOTION.blur*(coarse?0:innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
    st.transformOrigin=`50% ${(R[i].k+(p>0?0:r.h)).toFixed(1)}px`;
-   st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
+   st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt*(coarse?.6:1)).toFixed(3)}deg)`;
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
   st.pointerEvents=d>.5?'none':'';});
@@ -546,7 +546,7 @@ sh.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});sh.addEve
 addEventListener('keydown',e=>{if(e.key=='Escape'&&r.classList.contains('open')){e.stopPropagation();set(false);b.focus()}},true);
 matchMedia('(max-width:639px)').addEventListener('change',e=>{if(!e.matches)set(false)})}}</script>
 <style>/* phones: the page scrolls the way the phone does, no takeover. Sections grow to fit, nothing scrolls inside another scroll */
-@media (pointer:coarse){html{scroll-snap-type:none}.stop:not(#home){height:auto!important;min-height:100svh;overflow-y:visible!important}.stop .page{will-change:auto}#home .tone{height:100%!important}}
+@media (pointer:coarse){html{scroll-snap-type:y mandatory}.stop{scroll-snap-align:start}@media (prefers-reduced-motion:reduce){html{scroll-snap-type:y proximity}}.stop:not(#home){height:auto!important;min-height:100svh;overflow-y:visible!important}.stop .page{will-change:auto}#home .tone{height:100%!important}}
 /* nothing may stick out sideways, or phones zoom out and the page wobbles */
 html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}</style>
 </body></html>
