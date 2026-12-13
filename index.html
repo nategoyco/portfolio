@@ -262,7 +262,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
   const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i){const y=side<0?room(s):0;if(Math.abs(r.k-y)>1)s.el.scrollTop=R[i].k=y}s.side=side; // off screen, wait at the edge you would come in from
   if(d>(still.matches?.98:1.15)){if(!coarse||!i||still.matches)st.visibility='hidden';return}st.visibility='';st.translate=off?`0 ${(-off).toFixed(3)}px`:'';
-  if(still.matches){st.transform=st.filter='';st.opacity=1}
+  if(still.matches||coarse){st.transform=st.filter='';st.opacity=1;if(!i&&coarse&&!still.matches){const a=Math.min(Math.abs(goal),1),f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
   else{const p=goal,a=Math.abs(p),b=MOTION.blur*(coarse?0:innerWidth<640?.6:1)*(i==1&&p>0?.35:1)*Math.min(a,1)**2.4;
    st.transformOrigin=`50% ${(R[i].k+(p>0?0:r.h)).toFixed(1)}px`;
    st.transform=a<.0005?'none':`perspective(${MOTION.perspective}px) rotateX(${(-p*MOTION.tilt).toFixed(3)}deg)`;
@@ -291,7 +291,7 @@ addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||Ma
  lock=true;edge=0;at=n;acc=0;go(now+dir,dir<0)},{passive:false})}
 // touch: inside a long section the phone scrolls as usual. From its edge, the page follows the finger and settles on the next section
 {let t=null;const at=e=>e.changedTouches[0],lost=()=>root.classList.contains('asking')||(visualViewport?.scale??1)>1.05;
-addEventListener('touchstart',e=>{if(e.touches.length>1||lost()){if(t?.on)drop(0);t=null;return}const p=at(e);t={x:p.clientX,y:p.clientY,mode:0,log:[]}},{passive:true});
+addEventListener('touchstart',e=>{if(coarse||e.touches.length>1||lost()){if(t?.on)drop(0);t=null;return}const p=at(e);t={x:p.clientX,y:p.clientY,mode:0,log:[]}},{passive:true});
 addEventListener('touchmove',e=>{if(!t)return;const p=at(e),dx=p.clientX-t.x,dy=p.clientY-t.y;
  if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);
   if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0||now+dir>=stops.length){t.mode=2;return}
@@ -305,7 +305,7 @@ function drop(n){const g=t;g.on=false;put(g.to);const a=g.log[0],b=g.log.at(-1);
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(t?.on)drop(e.timeStamp);t=null},{passive:true})}
 addEventListener('scroll',tick,{passive:true});
 // anything else that moves the page (tabbing, find, turning the phone) gets lined up again
-{let w;const line=fast=>{if(driving||(visualViewport?.scale??1)>1.05)return;const y=scrollY+stops[now].el.getBoundingClientRect().top;if(Math.abs(y-scrollY)>1.5)fast?scrollTo(0,y):glide(root,'scrollTop',y)};
+{let w;const line=fast=>{if(coarse||driving||(visualViewport?.scale??1)>1.05)return;const y=scrollY+stops[now].el.getBoundingClientRect().top;if(Math.abs(y-scrollY)>1.5)fast?scrollTo(0,y):glide(root,'scrollTop',y)};
 addEventListener('scroll',()=>{clearTimeout(w);w=setTimeout(line,180)},{passive:true});addEventListener('resize',()=>{line(true);tick()})}
 still.addEventListener('change',tick);
 
@@ -479,7 +479,7 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
 // past the end. Keep scrolling on the last section and the page stretches away from the dark underneath. Let go and it snaps back. Go far enough and it doesn't
 {const FAR={wheel:3000,touch:.6,lift:.56},SAY=[[.07,'That’s the end of the site.'],[.22,'There’s nothing down here.'],[.38,'I wouldn’t scroll that far.'],[.55,'I’m warning you.'],[.72,'Seriously, let go.'],[.88,'Okay, don’t say I didn’t warn you.']];
 const deep=$('#deep'),cv=$('canvas',deep),x=cv.getContext('2d'),line=$('p',deep),last=stops.length-1,foot=stops[last],main=foot.el;let goal=0,run=0,lastT=0,word=-1,ask=0,went=false,hot=0,streak=0,prev=0,lastW=0,fresh=false,finger=null,t=0;const q={p:0,p_v:0};let ease=0,pad=false;
-const ready=()=>!went&&now==last&&!driving&&!root.classList.contains('asking')&&foot.el.scrollTop>=room(foot)-2,pre=()=>pre.p||=new Promise((y,n)=>{const e=document.createElement('script');e.src='abyss.js';e.onload=y;e.onerror=()=>{pre.p=null;e.remove();n()};document.head.append(e)});
+const ready=()=>!went&&now==last&&!driving&&!root.classList.contains('asking')&&foot.el.scrollTop>=room(foot)-2&&(!coarse||scrollY>=root.scrollHeight-innerHeight-2),pre=()=>pre.p||=new Promise((y,n)=>{const e=document.createElement('script');e.src='abyss.js';e.onload=y;e.onerror=()=>{pre.p=null;e.remove();n()};document.head.append(e)});
 new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&setTimeout(()=>now==last&&pre().catch(()=>{}),600))).observe(foot.el);
 const bits=[...Array(90)].map((_,i)=>({a:i*2.4,r:.25+(i*37%100)/100,s:.4+(i*53%100)/100}));
 function draw(n){run=0;const dt=Math.min(.034,(n-lastT)/1000||.016);lastT=n;t+=dt;
@@ -517,7 +517,7 @@ tick();document.fonts?.ready.then(tick);
 @media (pointer:coarse){@keyframes focus{from{opacity:0;transform:translateY(.35em) scale(.97)}}@keyframes deal{from{transform:translateY(120%) rotate(0);opacity:0}}@keyframes rise{from{translate:0 90px;scale:.95;opacity:0}}#home{z-index:1}}</style>
 <style>/* phones: Home's colour reaches under the bottom bar only at the very top, and pulls back fast as you scroll, so it never covers My work */
 @media (pointer:coarse){#home .tone{height:calc(100% + var(--ext,30svh))}}</style>
-<script>{const h=document.getElementById('home');if(h&&matchMedia('(pointer:coarse)').matches){let on=0;const f=()=>{on=0;const v=Math.max(0,1-scrollY*4/innerHeight);h.style.setProperty('--ext',(v*30).toFixed(2)+'svh')};addEventListener('scroll',()=>{if(!on){on=1;requestAnimationFrame(f)}},{passive:true});f()}}</script>
+<script>{const h=document.getElementById('home');if(false){let on=0;const f=()=>{on=0;const v=Math.max(0,1-scrollY*4/innerHeight);h.style.setProperty('--ext',(v*30).toFixed(2)+'svh')};addEventListener('scroll',()=>{if(!on){on=1;requestAnimationFrame(f)}},{passive:true});f()}}</script>
 <style>/* phones: a menu button instead of the row of links */
 .mm,#sheet{display:none}
 @media(max-width:639px){
@@ -525,7 +525,7 @@ tick();document.fonts?.ready.then(tick);
 .mm{display:grid;place-content:center;gap:5px;width:44px;height:44px;margin-left:8px;border-radius:50%;background:var(--chip);-webkit-tap-highlight-color:transparent}
 .mm{transition:scale .2s var(--ease)}.mm:active{scale:.94}.mm i{display:block;width:16px;height:1.6px;border-radius:2px;background:var(--ink);transition:transform .6s var(--ease)}
 .open .mm i:first-child{transform:translateY(3.3px) rotate(45deg)}.open .mm i:last-child{transform:translateY(-3.3px) rotate(-45deg)}
-#sheet{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;padding:90px 28px calc(40px + env(safe-area-inset-bottom));background:var(--bg);touch-action:none;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
+#sheet{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;padding:90px 28px calc(40px + env(safe-area-inset-bottom));background:var(--bg);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
 .open #sheet{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
 #sheet ul{list-style:none;margin:0;padding:0}
 #sheet li{opacity:0}
@@ -545,4 +545,8 @@ sh.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>set(fals
 sh.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});sh.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&r.classList.contains('open')){e.stopPropagation();set(false);b.focus()}},true);
 matchMedia('(max-width:639px)').addEventListener('change',e=>{if(!e.matches)set(false)})}}</script>
+<style>/* phones: the page scrolls the way the phone does, no takeover. Sections grow to fit, nothing scrolls inside another scroll */
+@media (pointer:coarse){html{scroll-snap-type:none}.stop:not(#home){height:auto!important;min-height:100svh;overflow-y:visible!important}.stop .page{will-change:auto}#home .tone{height:100%!important}}
+/* nothing may stick out sideways, or phones zoom out and the page wobbles */
+html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}</style>
 </body></html>
