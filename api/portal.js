@@ -34,7 +34,7 @@ class Oops extends Error { constructor(code, msg) { super(msg); this.code = code
 async function read(path, fallback) {
   const r = await get(path, { access: 'private', useCache: false }).catch(e => { if (/not.?found/i.test(e.message)) return null; throw e });
   if (!r || r.statusCode !== 200) return { data: fallback, etag: null };
-  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+  return { data: JSON.parse(await new Response(r.stream).text()), etag: String(r.blob.etag || '').replace(/^W\//, '') }; // fresh reads come back with a weak tag; writes want the plain one
 }
 async function change(path, fallback, fn) {
   for (let i = 0; i < 5; i++) {
