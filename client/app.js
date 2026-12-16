@@ -65,10 +65,9 @@ async function api(a, body = {}) {
 
 // each client's colour runs through the whole portal
 function setBrand(c) {
-  const col = c?.color || '#5b4ce6', n = parseInt(col.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255], lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  const root = document.documentElement.style; root.setProperty('--brand', col); root.setProperty('--on-brand', lum > .62 ? '#17142a' : '#fff');
-  root.setProperty('--tint', `color-mix(in srgb, ${col} 6%, #f7f7f9)`);
-  $('meta[name=theme-color]').content = '#f6f5f8';
+  const col = c?.color || '#0d0d0c', n = parseInt(col.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255], lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  // the client's colour only shows on their logo tile and on project covers; the rest of the portal matches nategoyco.com
+  const root = document.documentElement.style; root.setProperty('--client', col); root.setProperty('--on-client', lum > .62 ? '#0d0d0c' : '#fff');
 }
 const logoHtml = (c) => c?.logo ? `<img src="${fileUrl(c.logo)}" alt="">` : h(initials(c?.name));
 
@@ -89,7 +88,7 @@ const inboxCount = () => { const t = inboxSeen(); return events().filter(e => e.
 async function showGate() {
   clearInterval(polling); $('#app').hidden = true; const g = $('#gate'); g.hidden = false;
   let client = null; if (slug) client = (await api('brand', { slug }).catch(() => ({}))).client; setBrand(client);
-  const mark = client ? `<div class="mark">${client.logo ? `<img src="${fileUrl(client.logo)}" alt="${h(client.name)}">` : `<b style="font-size:28px;color:var(--brand)">${h(initials(client.name))}</b>`}</div>` : `<div class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></div>`;
+  const mark = client ? `<div class="mark">${client.logo ? `<img src="${fileUrl(client.logo)}" alt="${h(client.name)}">` : `<b style="font-size:28px;color:var(--client)">${h(initials(client.name))}</b>`}</div>` : `<div class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></div>`;
   const inv = params.get('invite');
   if (inv) {
     const info = await api('invite', { token: inv }).catch(e => ({ error: e.message }));
@@ -569,9 +568,9 @@ function openClients() {
   $$('.crow', s.el).forEach(b => b.onclick = () => { s.close(); editClient(me.clients.find(c => c.id === b.dataset.id)) });
   $('.sh-foot .btn', s.el).onclick = () => { s.close(); editClient() };
 }
-const SW = ['#5b4ce6', '#1e6fff', '#0e9f8f', '#1f9d55', '#f0a400', '#ff4a14', '#d43f8d', '#17142a'];
+const SW = ['#0d0d0c', '#ff4a14', '#1e6fff', '#1f9d55', '#e8a317', '#d43f8d', '#6b4ce6', '#8a6a4a'];
 function editClient(c) {
-  c = c ? structuredClone(c) : { name: '', color: '#5b4ce6', people: [{ name: '', email: '' }] };
+  c = c ? structuredClone(c) : { name: '', color: '#0d0d0c', people: [{ name: '', email: '' }] };
   const s = sheet({ title: c.id ? 'Client settings' : 'New client', full: true, body: `<form class="ec" autocomplete="off">
   <label class="l" style="margin-top:4px">Logo</label><div class="logo-pick"><span class="lg">${logoHtml(c)}</span><button type="button" class="btn sm up">${c.logo ? 'Change' : 'Upload'} logo</button>${c.logo ? '<button type="button" class="btn sm ghost rm">Remove</button>' : ''}</div>
   <label class="l" for="cn">Name</label><input class="f" id="cn" name="name" value="${h(c.name)}" placeholder="Brave Church" required>
