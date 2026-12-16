@@ -176,7 +176,7 @@ function shell() {
   <main></main></div>
   <nav class="dock" aria-label="Sections"><button data-v="home">${ic('home')}Home</button><button data-v="projects">${ic('grid')}Projects</button><button class="plusb" data-new aria-label="New request"><span>${ic('plus')}</span></button><button data-v="files">${ic('folder')}Files</button><button data-v="inbox">${ic('inbox')}Inbox</button></nav></div>`;
   $$('[data-v]').forEach(b => b.onclick = () => goView(b.dataset.v));
-  $$('[data-new]').forEach(b => b.onclick = () => cid ? newRequest() : editClient());
+  $$('[data-new]').forEach(b => b.onclick = e => cid ? newRequest(e.currentTarget) : editClient());
   $$('[data-me]').forEach(b => b.onclick = e => menu(e.currentTarget, [
     `<div class="info"><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><br><small>${h(admin ? 'Signed in as the studio' : me.email)}</small></div><hr>`,
     ['gear', 'Settings', () => goView('settings')],
@@ -291,7 +291,7 @@ const swap = card => { const i = B.cards.findIndex(c => c.id === card.id); if (i
 function wireCommon(root) {
   $$('[data-open]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openCard(b.dataset.open) });
   $$('[data-v2]', root).forEach(b => b.onclick = () => goView(b.dataset.v2));
-  $$('[data-new2]', root).forEach(b => b.onclick = () => newRequest());
+  $$('[data-new2]', root).forEach(b => b.onclick = e => newRequest(e.currentTarget));
   $$('[data-approve]', root).forEach(b => b.onclick = () => { const k = B.cards.find(x => x.id === b.dataset.approve); if (k) { move(k, 'done'); buzz([10, 40, 10]) } });
   $$('[data-changes]', root).forEach(b => b.onclick = () => { openCard(b.dataset.changes, { changes: true }) });
 }
@@ -387,15 +387,23 @@ async function overview(m) {
 
 // ---------- sheets
 let sheetStack = [];
-function sheet({ title, body, foot, full, onClose, cls = '' }) {
+function sheet({ title, body, foot, full, onClose, cls = '', from }) {
+  const grow = from && innerWidth >= 900 && motion() && from.getBoundingClientRect().width > 0; if (from && innerWidth >= 900) cls += ' center';
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const el = document.createElement('section'); el.className = 'sheet ' + (full ? 'full ' : '') + cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title || 'Details');
   el.innerHTML = `<div class="grab"></div><div class="sh-head"><h2>${h(title || '')}</h2><button class="ic close" aria-label="Close">${ic('x')}</button></div><div class="sh-body">${body || ''}</div>${foot ? `<div class="sh-foot">${foot}</div>` : ''}`;
   document.body.append(scrim, el); const prev = document.activeElement;
   el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 1400);
-  requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
+  // on a computer, a centred window that grows out of the button you pressed and shrinks back into it
+  const morph = back => { const a = from.getBoundingClientRect(), b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top, r2 = Math.min(a.height / 2, 99);
+    const start = { transform: `translate(${dx}px,${dy}px)`, clipPath: `inset(0px ${b.width - a.width}px ${b.height - a.height}px 0px round ${r2}px)`, backgroundColor: getComputedStyle(from).backgroundColor },
+      end = { transform: 'translate(0,0)', clipPath: `inset(0px 0px 0px 0px round 28px)`, backgroundColor: getComputedStyle(el).backgroundColor };
+    return el.animate(back ? [end, start] : [start, end], { duration: back ? 420 : 640, easing: back ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.16,1,.3,1)', fill: 'both' }) };
+  if (grow) { el.classList.add('on', 'growing'); el.style.translate = '-50% -50%'; morph(false).finished.then(() => el.classList.remove('growing')); requestAnimationFrame(() => scrim.classList.add('on')) }
+  else requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
   const S0 = { el };
-  const close = () => { if (!el.classList.contains('on')) return; scrim.classList.remove('on'); el.classList.remove('on'); el.style.transform = ''; sheetStack = sheetStack.filter(x => x !== S0); setTimeout(() => { scrim.remove(); el.remove() }, 450); onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
+  const close = () => { if (!el.classList.contains('on') || el.dataset.closing) return; el.dataset.closing = 1; scrim.classList.remove('on'); sheetStack = sheetStack.filter(x => x !== S0);
+    if (grow && from.isConnected && from.getBoundingClientRect().width) { el.getAnimations().forEach(a => a.cancel()); el.classList.add('growing'); morph(true).finished.then(() => { scrim.remove(); el.remove() }) } else { el.classList.remove('on'); el.style.transform = ''; setTimeout(() => { scrim.remove(); el.remove() }, 450) } onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
   S0.close = close; S0.hardClose = close;
   scrim.onclick = () => S0.close(); $('.close', el).onclick = () => S0.close(); document.documentElement.style.overflow = 'hidden';
   // pull down to close on phones
@@ -453,10 +461,10 @@ function dropFiles(el, fn) {
 }
 
 // ---------- new request
-function newRequest() {
+function newRequest(from) {
   if (!cid) return; const st = { type: null, items: [], priority: 'normal', due: '' };
   const friday = (() => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d })(), plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d };
-  const s = sheet({ title: 'New request', full: true, body: `<form class="nr" autocomplete="off">
+  const s = sheet({ from: from || $('.newbig'), title: 'New request', full: true, body: `<form class="nr" autocomplete="off">
   <label class="l" style="margin-top:4px">What kind of project?</label><div class="types">${Object.entries(TYPES).map(([k, l]) => `<button type="button" data-type="${k}">${ic(k)}${l}</button>`).join('')}</div>
   <label class="l" for="nt">Give it a name</label><input class="f" id="nt" name="title" placeholder="Easter sermon series" maxlength="140" required enterkeyhint="next">
   <div class="deliv" hidden><label class="l">What do you need? <small>(tap all that apply)</small></label><div class="presets"></div></div>
