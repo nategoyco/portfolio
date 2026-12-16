@@ -670,3 +670,5 @@ html[data-theme=dark] .panel .seg button.on{background:#262624}
 .file .pv .ext{display:flex;flex-direction:column;align-items:center;gap:6px}.file .pv .ext svg.i{width:26px;height:26px}
 .file .kindb{position:absolute;right:8px;top:8px;height:22px;padding:0 8px;border-radius:99px;background:#0d0d0cb3;color:#fff;font-size:11px;font-weight:500;display:inline-flex;align-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .file:has(.x) .kindb{right:40px}
+.viewer .alt video{width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100svh - 96px - var(--sat) - var(--sab));object-fit:contain;display:block}
+@media(min-width:900px){.viewer .alt video{max-width:calc(100vw - 160px)}}

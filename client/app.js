@@ -606,7 +606,9 @@ function view1(list, p) {
     const loading = () => showAlt(`<div class="vload"><i></i><span>Opening ${h(ext(f.name))}…</span></div>`);
     if (k === 'image' || k === 'svg') return showImg(fileUrl(f.p));
     if (k === 'heic') { showImg(fileUrl(f.p)); img.onerror = () => { img.onerror = null; f.pv ? showImg(fileUrl(f.pv)) : card('open it in Photos to see it') }; return }
-    if (k === 'video') return showAlt(`<video src="${fileUrl(f.p)}" controls playsinline preload="metadata" ${f.pv ? `poster="${fileUrl(f.pv)}"` : ''}></video>`);
+    if (k === 'video') { showAlt(`<video src="${fileUrl(f.p)}" controls playsinline autoplay preload="auto" ${f.pv ? `poster="${fileUrl(f.pv)}"` : ''}></video>`); const vid = $('video', alt);
+      // starts playing as soon as it opens; if the browser won't allow sound yet, it plays muted and you can unmute
+      vid.play()?.catch(() => { vid.muted = true; vid.play()?.catch(() => {}) }); return }
     if (k === 'audio') return showAlt(`<div class="vcard"><span class="vic">${ic('audio')}</span><b>${h(f.name)}</b><audio src="${fileUrl(f.p)}" controls preload="metadata"></audio></div>`);
     if (k === 'text') { loading(); try { const t = await fetch(fileUrl(f.p)).then(r => r.text()); if (my !== token) return; showAlt(`<pre class="vtext">${h(t.slice(0, 200000))}${t.length > 200000 ? '\n…' : ''}</pre>`) } catch { card() } return }
     if (k === 'pdf' || k === 'ai') {
