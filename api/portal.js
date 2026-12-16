@@ -49,7 +49,7 @@ const clientsOf = () => read(CLIENTS, { clients: [] }).then(r => r.data);
 
 // what each kind of person may see of a client
 const brand = c => c && ({ id: c.id, slug: c.slug, name: c.name, color: c.color, logo: c.logo || null });
-const people = c => (c.users || []).map(u => ({ email: u.email, name: u.name, ready: !!u.hash }));
+const people = c => (c.users || []).map(u => ({ email: u.email, name: u.name, ready: !!u.hash, onboarded: !!u.onboarded, invited: u.invited || null }));
 const fileOk = (p, s) => typeof p === 'string' && p.startsWith(ROOT + 'c/') && !p.includes('..') && (s.r === 'a' || p.startsWith(`${ROOT}c/${s.c}/`));
 const files = (list, s) => (Array.isArray(list) ? list : []).slice(0, 30).filter(f => f && fileOk(f.p, s)).map(f => ({ p: f.p, name: clean(f.name, 160) || 'file', type: clean(f.type, 100), size: +f.size || 0 }));
 
@@ -57,7 +57,7 @@ async function who(req) {
   const s = unsign(cookie(req, 'np')); if (!s) return null;
   if (s.r === 'a') return s;
   const { clients } = await clientsOf(), c = clients.find(c => c.id === s.c), u = c?.users?.find(u => u.email === s.e);
-  return u && u.hash && u.hash.slice(0, 10) === s.h ? { ...s, name: u.name, client: c } : null; // a new password signs old sessions out
+  return u && u.hash && u.hash.slice(0, 10) === s.h ? { ...s, name: u.name, client: c, onboarded: !!u.onboarded } : null; // a new password signs old sessions out
 }
 const need = (s, admin) => { if (!s) throw new Oops(401, 'Please sign in again.'); if (admin && s.r !== 'a') throw new Oops(403, 'Only Nate can do that.') };
 const whichClient = (s, c) => s.r === 'a' ? clean(c, 40) : s.c;
@@ -88,8 +88,9 @@ const A = {
   async me(b, s) {
     need(s);
     if (s.r === 'a') { const { clients } = await clientsOf(); return { role: 'admin', name: 'Nate', clients: clients.map(c => ({ ...brand(c), people: people(c) })) } }
-    return { role: 'client', name: s.name, email: s.e, client: brand(s.client) };
+    return { role: 'client', name: s.name, email: s.e, client: brand(s.client), onboarded: s.onboarded };
   },
+  async onboarded(b, s) { need(s); if (s.r !== 'c') return { ok: true }; await change(CLIENTS, { clients: [] }, d => { const u = d.clients.find(c => c.id === s.c)?.users?.find(u => u.email === s.e); if (!u || u.onboarded) return false; u.onboarded = Date.now() }); return { ok: true } },
   async board({ client }, s) {
     need(s); const cid = whichClient(s, client); const { clients } = await clientsOf(), c = clients.find(c => c.id === cid);
     if (!c) throw new Oops(404, 'No such client.');
@@ -180,6 +181,7 @@ const A = {
   async inviteLink({ client, email: e }, s, req) {
     need(s, true); const { clients } = await clientsOf(), c = clients.find(c => c.id === client), u = c?.users?.find(u => u.email === email(e)); if (!u) throw new Oops(404, 'Add them to the client first.');
     const tok = sign({ t: 'inv', c: c.id, e: u.email, h: (u.hash || '').slice(0, 10), x: Date.now() + INVITE });
+    await change(CLIENTS, { clients: [] }, d => { const x = d.clients.find(k => k.id === c.id)?.users?.find(k => k.email === u.email); if (x) x.invited = Date.now() }).catch(() => {});
     const host = req.headers['x-forwarded-host'] || req.headers.host; return { link: `https://${host}/client/${c.slug}?invite=${tok}` };
   },
   async newBrandPath({ client }, s) { need(s, true); return { prefix: `${ROOT}c/${clean(client, 40)}/brand/` } },

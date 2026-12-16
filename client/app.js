@@ -14,7 +14,7 @@ const I = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/>', cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.8"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>', user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   round: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', cols: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4" height="7" rx="1.5"/>',
   // project types
@@ -92,12 +92,7 @@ async function showGate() {
   const inv = params.get('invite');
   if (inv) {
     const info = await api('invite', { token: inv }).catch(e => ({ error: e.message }));
-    if (!info.error) {
-      g.innerHTML = `<div class="gbox">${mark}<p class="eyebrow">${h(info.client.name)} portal</p><h1>Welcome${info.name ? ', ' + h(first(info.name)) : ''}</h1><p class="sub">Set a password and you’re in. Every project, file and conversation with Nate lives here.</p>
-      <form><input class="f" type="email" value="${h(info.email)}" autocomplete="username" readonly aria-label="Email"><input class="f" type="password" name="pw" placeholder="New password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password"><button class="btn brand">Open my portal</button><p class="err" aria-live="polite"></p></form></div>`;
-      $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('button', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value }); params.delete('invite'); history.replaceState(null, '', location.pathname); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false } };
-      setTimeout(() => $('[name=pw]', g)?.focus(), 300); return;
-    }
+    if (!info.error) return welcome(g, info, inv);
     params.delete('invite'); history.replaceState(null, '', location.pathname); setTimeout(() => { const e = $('.err', g); if (e) e.textContent = info.error }, 0);
   }
   g.innerHTML = `<div class="gbox">${mark}${client ? `<p class="eyebrow">Client portal</p>` : ''}<h1>${client ? h(client.name) : 'Client portal'}</h1><p class="sub">${client ? 'Your projects, files and conversations with Nate Goyco.' : 'Sign in to see your projects with Nate.'}</p>
@@ -114,6 +109,7 @@ async function boot() {
   else { cid = me.client.id; if (slug !== me.client.slug) history.replaceState(null, '', '/client/' + me.client.slug + location.hash) }
   if (me.role !== 'admin' && view === 'overview') view = 'home';
   shell(); if (cid) await load(true); else render(true);
+  if (me.role === 'client' && !me.onboarded) tour();
   clearInterval(polling); polling = setInterval(() => { if (!document.hidden && cid && !$('.sheet')) load() }, 20000);
 }
 addEventListener('visibilitychange', () => { if (!document.hidden && cid && me) load() });
@@ -178,7 +174,7 @@ function home(m) {
   const turn = (() => { const d = cards.filter(k => k.status === 'done'); if (!d.length) return null; return Math.max(1, Math.round(d.reduce((s, k) => s + (k.updated - k.created), 0) / d.length / 864e5)) })();
   const msgs = cards.flatMap(k => k.comments.filter(x => !x.sys && x.text).map(x => ({ ...x, k }))).sort((a, b) => b.at - a.at).slice(0, 4);
   const hour = new Date().getHours(), hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  m.innerHTML = `<p class="eyebrow">${h(c.name)} portal</p>
+  m.innerHTML = `${admin ? `<button class="btn sm invtop" data-people>${ic('users')}People and invites</button>` : ''}<p class="eyebrow">${h(c.name)} portal</p>
   <h1 class="big">${admin ? `${h(c.name)}, <span class="bl">at a glance</span>` : `${hi}, ${h(first(me.name) || 'friend')}. <br>Here’s <span class="bl">what’s new</span>`}</h1>
   <p class="lead">${admin ? (review.length ? `${review.length} waiting on ${h(c.name)}. ` : '') + (reqs.length ? `${reqs.length} new request${reqs.length > 1 ? 's' : ''} to start.` : 'You’re caught up on new requests.') : doing.length ? `Nate is working on ${doing.length} project${doing.length > 1 ? 's' : ''} for you right now.` : 'Need something designed? Send a request and Nate will take it from there.'}</p>
   ${review.length ? `<h2 class="sec">${admin ? 'Waiting on the client' : 'Needs your feedback'} <small>${review.length}</small></h2><div class="asks">${review.map(askHtml).join('')}</div>` : ''}
@@ -191,6 +187,7 @@ function home(m) {
   ${!admin ? `<h2 class="sec">Your brand kit <button class="more" data-v2="brand">Open</button></h2>${kitTeaser()}` : ''}`;
   wireCommon(m);
   $$('[data-go]', m).forEach(b => b.onclick = () => { F.s = b.dataset.go; goView('projects') });
+  $('[data-people]', m) && ($('[data-people]', m).onclick = peopleSheet);
 }
 function askHtml(k) {
   const img = coverOf(k), ver = k.ver || 0;
@@ -581,8 +578,8 @@ function editClient(c) {
   <label class="l">People who can sign in</label><div class="people"></div><button type="button" class="btn sm ghost addp" style="margin-top:6px">${ic('plus')}Add a person</button>
   <p class="muted" style="margin-top:14px">Save, then send each person their invite link. They set their own password with it.</p></form>`, foot: `<button class="btn brand" style="width:100%">Save</button>` });
   const f = $('form', s.el), pp = $('.people', s.el);
-  const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? `<button type="button" class="ic inv" aria-label="Send invite link to ${h(p.name || p.email)}" title="Send invite link">${ic('link')}</button>` : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
-    $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => invite(c, c.people[i]) }) };
+  const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? (p.ready ? `<button type="button" class="btn sm ghost inv" title="Send a new sign in link">${ic('check')}Joined</button>` : `<button type="button" class="btn sm inv" aria-label="Invite ${h(p.name || p.email)}">Invite</button>`) : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
+    $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => inviteSheet(c, c.people[i]) }) };
   c.people0 = (c.people || []).map(p => ({ ...p })); drawPeople();
   $('.addp', s.el).onclick = () => { c.people.push({ name: '', email: '' }); drawPeople(); $$('.person input', pp).at(-2).focus() };
   $$('.swatches button', s.el).forEach(b => b.onclick = () => { c.color = b.dataset.c; $$('.swatches button', s.el).forEach(x => x.classList.toggle('on', x === b)); $('.swatches input', s.el).value = c.color });
@@ -594,7 +591,7 @@ function editClient(c) {
     try { const r = await send(file, 'brand', null, c.id); c.logo = r.p; $('.logo-pick .lg', s.el).innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; b.textContent = 'Change logo' } catch { toast('Couldn’t upload the logo'); b.textContent = 'Upload logo' } b.disabled = false;
   };
   $('.rm', s.el) && ($('.rm', s.el).onclick = () => { c.logo = null; $('.logo-pick .lg', s.el).textContent = initials(f.name.value) });
-  $('.sh-foot .btn', s.el).onclick = async () => { if (await saveClient(c, f)) { s.close(); go(c.id) } };
+  $('.sh-foot .btn', s.el).onclick = async () => { const isNew = !c.people0?.length; if (await saveClient(c, f)) { s.close(); await go(c.id); const fresh = c.people.find(p => p.email && !p.ready); if (isNew && fresh) setTimeout(() => inviteSheet(c, c.people.find(p => p.email === fresh.email) || fresh), 500) } };
 }
 async function saveClient(c, f, quiet) {
   if (!f.name.value.trim()) { f.name.focus(); toast('Give the client a name'); return false }
@@ -605,13 +602,6 @@ async function saveClient(c, f, quiet) {
     if (!quiet) toast('Saved'); if (c.id === cid) { B.client = r.client; setBrand(r.client); render() } return true;
   } catch (e) { toast(e.message); return false }
 }
-async function invite(c, p) {
-  try { const { link } = await api('inviteLink', { client: c.id, email: p.email });
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: `${c.name} portal`, text: `Hi ${first(p.name)}, here’s your link to the ${c.name} portal. Set a password and you’re in.`, url: link }).catch(() => {});
-    else { await navigator.clipboard.writeText(link); toast('Invite link copied') }
-  } catch (e) { toast(e.message) }
-}
-
 boot();
 
 // ---------- labels that roll letter by letter on hover, the same as the buttons on nategoyco.com
@@ -629,3 +619,110 @@ function roll(el) {
 const rollAll = root => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; (root.matches?.(ROLL) ? [root] : []).concat($$(ROLL, root)).forEach(roll) };
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && rollAll(n)))).observe(document.body, { childList: true, subtree: true });
 rollAll(document.body);
+
+// ---------- the invite link: a short welcome, then a password
+function welcome(g, info, inv) {
+  const c = info.client, name = first(info.name);
+  const logo = c.logo ? `<img src="${fileUrl(c.logo)}" alt="${h(c.name)}">` : `<b style="color:var(--client)">${h(initials(c.name))}</b>`;
+  g.classList.add('stage'); if (!$('.glow', document.body)) document.body.insertAdjacentHTML('afterbegin', '<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>');
+  const step = n => {
+    g.innerHTML = n === 0 ? `<div class="gbox wel">
+      <div class="pair"><span class="mark">${logo}</span><span class="x">${ic('plus')}</span><span class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></span></div>
+      <p class="eyebrow">${h(c.name)} × Nate Goyco</p>
+      <h1>${name ? `Hey ${h(name)},<br>` : ''}welcome to your <span class="bl">portal</span></h1>
+      <p class="sub">One place for every project, file and conversation with Nate. No more digging through texts and email threads.</p>
+      <ul class="perks"><li>${ic('pluscirc')}<span><b>Send requests</b> in a minute, from your phone</span></li><li>${ic('eye')}<span><b>See what’s being worked on</b> right now</span></li><li>${ic('check')}<span><b>Approve designs</b> or ask for changes in one tap</span></li></ul>
+      <button class="btn brand go">Get started</button><p class="help">Takes about 30 seconds.</p></div>`
+      : `<div class="gbox wel"><div class="pair"><span class="mark">${logo}</span></div><p class="eyebrow">Step 1 of 2</p><h1>Pick a <span class="bl">password</span></h1><p class="sub">You’ll sign in with your email and this password.</p>
+      <form><input class="f" type="email" value="${h(info.email)}" autocomplete="username" readonly aria-label="Email"><input class="f" type="password" name="pw" placeholder="Password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password">
+      <label class="show"><input type="checkbox"> Show password</label><button class="btn brand">Continue</button><p class="err" aria-live="polite"></p></form>
+      <button class="btn ghost sm back">${ic('left')}Back</button></div>`;
+    words($('h1', g)); g.querySelector('.gbox').classList.add(n ? 'two' : 'one');
+    if (n === 0) { $('.go', g).onclick = () => { g.querySelector('.gbox').classList.add('leave'); setTimeout(() => step(1), 420) }; return }
+    $('.back', g).onclick = () => step(0);
+    $('.show input', g).onchange = e => $('[name=pw]', g).type = e.target.checked ? 'text' : 'password';
+    $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('form .btn', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value }); params.delete('invite'); history.replaceState(null, '', location.pathname); g.querySelector('.gbox').classList.add('leave'); await new Promise(y => setTimeout(y, 450)); g.classList.remove('stage'); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false; buzz(30) } };
+    setTimeout(() => $('[name=pw]', g)?.focus(), 400);
+  };
+  step(0);
+}
+
+// ---------- first time in: a quick tour, then home
+function tour() {
+  const c = B.client || me.client, ios = /iP(hone|ad|od)/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const slides = [
+    { t: 'Send a <span class="bl">request</span>', p: 'Tap the + button any time. Pick what you need, add a date and drop in examples. Nate gets it right away.', v: `<div class="mock"><div class="mrow">${['social', 'slides', 'print', 'video'].map((t, i) => `<span class="mtype ${i === 1 ? 'on' : ''}">${ic(t)}${TYPES[t]}</span>`).join('')}</div><div class="mbar">Easter sermon series</div><div class="mrow">${['Main slide 16:9', 'Lower third', 'Story 9:16'].map((x, i) => `<span class="mchip ${i < 2 ? 'on' : ''}">${i < 2 ? ic('check') : ic('plus')}${x}</span>`).join('')}</div><span class="mbtn">Send to Nate</span></div>` },
+    { t: 'Watch it come <span class="bl">to life</span>', p: 'Every project shows where it’s at. When Nate shares a new version, it lands here with the files.', v: `<div class="mock"><div class="mtile"><span class="mcov"><span>Easter</span></span><b>Easter sermon series</b><small>Slides · Due Friday</small><span class="pill" data-s="doing"><i></i>In progress</span></div><div class="mmsg">${avatar('Nate')}<span>First pass is up. Went bold on the type.</span></div></div>` },
+    { t: 'Approve or ask for <span class="bl">changes</span>', p: 'When something needs your eyes, it shows up first on your home screen. One tap to approve, or tell Nate what to tweak.', v: `<div class="mock"><div class="mask"><span class="mth"></span><span><b>${ic('check')}Version 2 is ready</b><small>Easter sermon series</small><span class="mrow"><span class="mbtn sm">Approve</span><span class="mbtn sm ghost">Request changes</span></span></span></div></div>` },
+  ];
+  if (!standalone && (ios || android)) slides.push({ t: 'Keep it <span class="bl">one tap</span> away', p: ios ? 'Tap the Share button in Safari, then Add to Home Screen. Your portal opens like an app.' : 'Tap the ⋮ menu in Chrome, then Add to Home screen. Your portal opens like an app.', v: `<div class="mock home"><div class="hs">${['', '', '', '', '', ''].map(() => '<i></i>').join('')}<span class="app">${c?.logo ? `<img src="${fileUrl(c.logo)}" alt="">` : `<b>${h(initials(c?.name))}</b>`}</span></div><div class="steps"><span>${ios ? ic('dl').replace('M12 4v11M7 10l5 5 5-5M5 20h14', 'M12 15V4M7 9l5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5') : ic('more')} ${ios ? 'Share' : 'Menu'}</span>${ic('right')}<span>${ic('plus')} Add to Home Screen</span></div></div>` });
+  slides.push({ t: `You’re all <span class="bl">set</span>`, p: `This is your ${h(c?.name || '')} portal. Anything you send, Nate sees. Anything he shares, you’ll find here.`, v: `<div class="mock done"><span class="big">${c?.logo ? `<img src="${fileUrl(c.logo)}" alt="">` : `<b>${h(initials(c?.name))}</b>`}</span></div>`, last: true });
+  const o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Welcome tour');
+  o.innerHTML = `<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="tbar">${slides.map(() => '<i><b></b></i>').join('')}</div><button class="skip">Skip</button><div class="track">${slides.map((x, i) => `<section class="ts" aria-hidden="${i ? 'true' : 'false'}"><div class="vis">${x.v}</div><div class="txt"><h2>${x.t}</h2><p>${x.p}</p></div></section>`).join('')}</div>
+  <div class="tfoot"><button class="btn ghost prev">${ic('left')}</button><button class="btn brand next">Next</button></div>`;
+  document.body.append(o); document.documentElement.style.overflow = 'hidden';
+  let i = 0; const tr = $('.track', o), go = n => {
+    i = Math.max(0, Math.min(slides.length - 1, n)); tr.style.transform = `translateX(${-i * 100}%)`;
+    $$('.ts', o).forEach((x, k) => { x.setAttribute('aria-hidden', k !== i); x.classList.toggle('on', k === i) });
+    $$('.tbar i', o).forEach((x, k) => x.classList.toggle('done', k <= i));
+    $('.prev', o).hidden = !i; $('.skip', o).style.visibility = slides[i].last ? 'hidden' : 'visible';
+    words($$('.ts h2', o)[i]);
+    const nb = $('.next', o); nb.innerHTML = slides[i].last ? `${ic('plus')}Send my first request` : 'Next'; buzz(5);
+    $('.tfoot .look')?.remove(); if (slides[i].last) $('.tfoot', o).insertAdjacentHTML('afterbegin', '<button class="btn look">Look around</button>'), $('.tfoot .look', o).onclick = () => finish(false);
+  };
+  const finish = req => { api('onboarded').catch(() => {}); me.onboarded = true; o.classList.add('out'); document.documentElement.style.overflow = ''; $$('body > .glow, body > .grain').forEach(x => x.remove()); setTimeout(() => o.remove(), 900); render(true); if (req) setTimeout(newRequest, 450) };
+  $('.next', o).onclick = () => slides[i].last ? finish(true) : go(i + 1); $('.prev', o).onclick = () => go(i - 1); $('.skip', o).onclick = () => go(slides.length - 1);
+  let x0 = null; tr.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  tr.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)) });
+  o.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) });
+  requestAnimationFrame(() => { o.classList.add('in'); go(0); $('.next', o).focus() });
+}
+
+// ---------- Nate: send someone their way in
+function inviteSheet(c, p) {
+  const name = first(p.name) || 'there', reset = p.ready;
+  const s = sheet({ title: reset ? 'Send a new sign in link' : 'Invite to the portal', body: `<div class="inv-card">
+    <div class="pair sm"><span class="mark">${logoHtml(c)}</span></div>
+    <b>${h(p.name || p.email)}</b><small>${h(p.email)} · ${reset ? 'Already joined. This link lets them set a new password.' : p.invited ? 'Invited ' + ago(p.invited) + ', not joined yet' : 'Not invited yet'}</small></div>
+    <label class="l" for="im">Message</label><textarea class="f" id="im" rows="5"></textarea>
+    <div class="sendrow"><a class="btn brand" data-sms>${ic('chat')}Text it</a><a class="btn" data-mail>${ic('inbox')}Email it</a><button class="btn" data-share hidden>${ic('right')}Share</button></div>
+    <div class="linkrow"><input class="f" readonly value="Making a link…" aria-label="Invite link"><button class="btn sm" data-copy disabled>Copy link</button></div>
+    <p class="muted">The link works once and lasts 14 days. They land on a welcome page with your logo, pick a password and get a quick tour.</p>` });
+  const ta = $('#im', s.el); let link = '';
+  const msg = () => ta.value;
+  ta.value = reset ? `Hi ${name}, here’s a fresh link to get back into the ${c.name} portal. Pick a new password and you’re in:\n\n{link}` : `Hi ${name}! I set up a portal for ${c.name}. It’s where you can send me requests, see what I’m working on and approve designs, all in one place. Tap here to get in:\n\n{link}`;
+  const wire = () => {
+    $('[data-sms]', s.el).href = `sms:${/iP(hone|ad)/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(msg())}`;
+    $('[data-mail]', s.el).href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(`Your ${c.name} portal`)}&body=${encodeURIComponent(msg())}`;
+  };
+  ta.oninput = wire;
+  api('inviteLink', { client: c.id, email: p.email }).then(r => {
+    link = r.link; ta.value = ta.value.replace('{link}', link); $('.linkrow input', s.el).value = link; $('[data-copy]', s.el).disabled = false; wire();
+    if (navigator.share) { const sh = $('[data-share]', s.el); sh.hidden = false; sh.onclick = () => navigator.share({ text: msg() }).catch(() => {}) }
+    const pp = c.people.find(x => x.email === p.email); if (pp) pp.invited = Date.now();
+  }).catch(e => { toast(e.message); s.close() });
+  $('[data-copy]', s.el).onclick = async () => { try { await navigator.clipboard.writeText(link) } catch { $('.linkrow input', s.el).select() } toast('Link copied'); buzz(6) };
+  $$('[data-sms],[data-mail]', s.el).forEach(a => a.addEventListener('click', () => toast('Opening…')));
+}
+// a quick way in from a client's home: everyone who can sign in, and who hasn't yet
+function peopleSheet() {
+  const c = me.clients.find(x => x.id === cid); if (!c) return;
+  const s = sheet({ title: 'People', body: `<p class="muted" style="margin:0 0 14px">Everyone here can sign in to the ${h(c.name)} portal.</p><div class="plist">${c.people.map(p => `<div class="prow">${avatar(p.name || p.email)}<span><b>${h(p.name || p.email)}</b><small>${h(p.email)}</small></span>${p.ready ? `<span class="pill" data-s="done"><i></i>Joined</span>` : `<button class="btn sm brand" data-e="${h(p.email)}">Invite</button>`}</div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div>
+  <form class="addp2"><label class="l">Add someone</label><div class="row2x"><input class="f" name="n" placeholder="Name" autocomplete="off"><input class="f" name="e" type="email" placeholder="Email" inputmode="email" autocomplete="off"></div><button class="btn solid" style="width:100%;margin-top:8px">${ic('plus')}Add and invite</button></form>` });
+  $$('[data-e]', s.el).forEach(b => b.onclick = () => inviteSheet(c, c.people.find(p => p.email === b.dataset.e)));
+  $('.addp2', s.el).onsubmit = async e => {
+    e.preventDefault(); const n = e.target.n.value.trim(), em = e.target.e.value.trim().toLowerCase(); if (!/.+@.+\..+/.test(em)) { toast('Add their email'); return }
+    try { const r = await api('saveClient', { client: { id: c.id, people: [...c.people.map(p => ({ name: p.name, email: p.email })), { name: n, email: em }] } }); Object.assign(c, r.client); const i = me.clients.findIndex(x => x.id === c.id); me.clients[i] = r.client; s.close(); inviteSheet(r.client, r.client.people.find(p => p.email === em)) } catch (err) { toast(err.message) }
+  };
+}
+
+// split a heading into words that blur into focus one after another (Respira words stay whole)
+function words(el) {
+  if (!el || el.dataset.split) return; el.dataset.split = 1; let i = 0;
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) f.append(w); else { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = w; f.append(s) } }); c.replaceWith(f) }
+    else if (c.classList?.contains('bl')) { c.classList.add('w'); c.style.setProperty('--i', i++ + 1) }
+    else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+  });
+  walk(el);
+}
