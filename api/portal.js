@@ -41,7 +41,7 @@ async function change(path, fallback, fn) {
     const { data, etag } = await read(path, structuredClone(fallback));
     const out = await fn(data); if (out === false) return data;
     try { await put(path, JSON.stringify(data), { access: 'private', contentType: 'application/json', allowOverwrite: true, addRandomSuffix: false, cacheControlMaxAge: 60, ...(etag ? { ifMatch: etag } : {}) }); return data }
-    catch (e) { if (!/precondition|etag|412|already exists/i.test(e.message + e.name)) throw e; await wait(80 + Math.random() * 200) }
+    catch (e) { console.error('portal write retry', path, etag, e.name, e.message); if (!/precondition|etag|412|already exists/i.test(e.message + e.name)) throw e; await wait(80 + Math.random() * 200) }
   }
   throw new Oops(409, 'Someone else just saved. Try again.');
 }
