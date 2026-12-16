@@ -10,7 +10,8 @@ const { handleUpload } = require('@vercel/blob/client');
 
 const ROOT = 'portal/', CLIENTS = ROOT + 'clients.json', board = c => `${ROOT}c/${c}/board.json`;
 const DAY = 864e5, SESSION = 60 * DAY, INVITE = 14 * DAY, MAX_FILE = 500 * 1024 * 1024;
-const STATUS = ['req', 'doing', 'review', 'done'];
+const STATUS = ['req', 'doing', 'review', 'done'], TYPES = ['social', 'slides', 'print', 'video', 'brand', 'web', 'merch', 'other'], PRI = ['low', 'normal', 'high'];
+const items = (list) => (Array.isArray(list) ? list : []).slice(0, 40).map(i => ({ id: clean(i.id, 12) || id(6), text: clean(i.text, 200), done: !!i.done })).filter(i => i.text);
 const secret = () => process.env.PORTAL_SECRET || crypto.createHash('sha256').update('portal:' + (process.env.BLOB_READ_WRITE_TOKEN || process.env.CMS_PASSWORD || '')).digest('base64url');
 const adminPw = () => process.env.PORTAL_ADMIN_PASSWORD || process.env.CMS_PASSWORD || '';
 
@@ -93,11 +94,11 @@ const A = {
     need(s); const cid = whichClient(s, client); const { clients } = await clientsOf(), c = clients.find(c => c.id === cid);
     if (!c) throw new Oops(404, 'No such client.');
     const { data } = await read(board(cid), { cards: [] });
-    return { client: brand(c), people: s.r === 'a' ? people(c) : undefined, cards: data.cards, at: Date.now() };
+    return { client: brand(c), people: s.r === 'a' ? people(c) : undefined, cards: data.cards, kit: data.kit || {}, at: Date.now() };
   },
-  async create({ client, title, body, due, files: f }, s) {
+  async create(b0, s) { let { client, title, body, due, files: f } = b0;
     need(s); const cid = whichClient(s, client); title = clean(title, 140); if (!title) throw new Oops(400, 'Give it a title.');
-    const now = Date.now(), card = { id: id(8), title, body: clean(body, 8000), due: clean(due, 10) || null, status: 'req', created: now, updated: now, by: s.r === 'a' ? 'Nate' : s.name || s.e, files: files(f, s).map(x => ({ ...x, by: s.r === 'a' ? 'Nate' : s.name, at: now, work: s.r === 'a' })), comments: [] };
+    const now = Date.now(), card = { id: id(8), title, body: clean(body, 8000), due: clean(due, 10) || null, status: 'req', type: TYPES.includes(b0.type) ? b0.type : 'other', priority: PRI.includes(b0.priority) ? b0.priority : 'normal', items: items(b0.items), round: 0, ver: 0, created: now, updated: now, by: s.r === 'a' ? 'Nate' : s.name || s.e, files: files(f, s).map(x => ({ ...x, by: s.r === 'a' ? 'Nate' : s.name, at: now, work: s.r === 'a' })), comments: [] };
     await change(board(cid), { cards: [] }, d => { d.cards.unshift(card) }); return { card };
   },
   async update({ client, id: cardId, patch = {} }, s) {
@@ -108,14 +109,19 @@ const A = {
       if ('title' in patch && (admin || mine)) c.title = clean(patch.title, 140) || c.title;
       if ('body' in patch && (admin || mine)) c.body = clean(patch.body, 8000);
       if ('due' in patch && (admin || mine)) c.due = clean(patch.due, 10) || null;
+      if ('type' in patch && (admin || mine) && TYPES.includes(patch.type)) c.type = patch.type;
+      if ('priority' in patch && (admin || mine) && PRI.includes(patch.priority)) c.priority = patch.priority;
+      if ('items' in patch) { const next = items(patch.items); if (admin || mine) c.items = next; else { const done = new Map(next.map(i => [i.id, i.done])); (c.items || []).forEach(i => { if (done.has(i.id)) i.done = done.get(i.id) }) } } // clients can tick things off any time
       if ('status' in patch && STATUS.includes(patch.status) && patch.status !== c.status) {
         // clients can approve work that's ready for review, or send it back
         const ok = admin || (c.status === 'review' && (patch.status === 'done' || patch.status === 'doing'));
         if (!ok) throw new Oops(403, 'Only Nate can move this.');
+        if (c.status === 'review' && patch.status === 'doing') c.round = (c.round || 0) + 1; // another round of changes
         c.comments.push({ id: id(8), sys: true, by: admin ? 'Nate' : s.name, text: { req: 'moved this back to Requests', doing: admin ? 'started working on this' : 'asked for changes', review: 'marked this ready for review', done: admin ? 'marked this complete' : 'approved this' }[patch.status], at: Date.now() });
         c.status = patch.status;
       }
       if ('order' in patch && admin) c.order = +patch.order || 0;
+      if ('cover' in patch && admin) c.cover = c.files.some(f => f.p === patch.cover) ? patch.cover : null;
       c.updated = Date.now(); out = c;
     }); return { card: out };
   },
@@ -124,15 +130,38 @@ const A = {
     const by = s.r === 'a' ? 'Nate' : s.name || s.e, now = Date.now();
     await change(board(cid), { cards: [] }, d => {
       const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.');
-      const added = fl.map(x => ({ ...x, by, at: now, work: s.r === 'a' && work !== false }));
+      const isWork = s.r === 'a' && work !== false; if (isWork && fl.length) c.ver = (c.ver || 0) + 1;
+      const added = fl.map(x => ({ ...x, by, at: now, work: isWork, v: isWork ? c.ver : undefined }));
       c.files.push(...added); c.comments.push({ id: id(8), by, admin: s.r === 'a', text, files: added.map(x => x.p), at: now }); c.updated = now; out = c;
     }); return { card: out };
+  },
+  async react({ client, id: cardId, comment, emoji }, s) {
+    need(s); const cid = whichClient(s, client); if (!['🔥', '❤️', '👍', '🙏', '😂', '👀'].includes(emoji)) throw new Oops(400, 'Unknown reaction.'); let out;
+    const me = s.r === 'a' ? 'Nate' : s.name || s.e;
+    await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId), m = c?.comments.find(m => m.id === comment); if (!m) throw new Oops(404, 'That message is gone.'); m.re = m.re || {}; const list = m.re[emoji] || []; m.re[emoji] = list.includes(me) ? list.filter(x => x !== me) : [...list, me]; if (!m.re[emoji].length) delete m.re[emoji]; out = c }); return { card: out };
   },
   async removeFile({ client, id: cardId, p }, s) {
     need(s); const cid = whichClient(s, client); let out;
     await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.'); const f = c.files.find(f => f.p === p); if (!f) return false; if (s.r !== 'a' && (f.work || f.by !== s.name)) throw new Oops(403, 'Only Nate can remove that.'); c.files = c.files.filter(x => x !== f); c.updated = Date.now(); out = c }); return { card: out };
   },
   async remove({ client, id: cardId }, s) { need(s, true); await change(board(clean(client, 40)), { cards: [] }, d => { d.cards = d.cards.filter(c => c.id !== cardId) }); return { ok: true } },
+
+  async kit({ client, kit }, s) {
+    need(s, true); const cid = clean(client, 40); let out;
+    await change(board(cid), { cards: [] }, d => {
+      const k = d.kit || {};
+      if (Array.isArray(kit.colors)) k.colors = kit.colors.slice(0, 16).map(c => ({ name: clean(c.name, 40), hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#000000' }));
+      if (Array.isArray(kit.fonts)) k.fonts = kit.fonts.slice(0, 8).map(f => ({ name: clean(f.name, 60), use: clean(f.use, 60) })).filter(f => f.name);
+      if ('notes' in kit) k.notes = clean(kit.notes, 4000);
+      if (Array.isArray(kit.files)) k.files = files(kit.files, s).map(f => ({ ...f, at: f.at || Date.now() }));
+      d.kit = k; out = k;
+    }); return { kit: out };
+  },
+  async overview(b, s) {
+    need(s, true); const { clients } = await clientsOf();
+    const boards = await Promise.all(clients.map(c => read(board(c.id), { cards: [] }).then(r => r.data).catch(() => ({ cards: [] }))));
+    return { clients: clients.map((c, i) => ({ ...brand(c), cards: boards[i].cards.map(k => ({ id: k.id, title: k.title, status: k.status, due: k.due, type: k.type, priority: k.priority, updated: k.updated, created: k.created, last: k.comments.at(-1) || null, files: k.files.length })) })) };
+  },
 
   // Nate's client list
   async saveClient({ client: c }, s) {

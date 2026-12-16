@@ -1,0 +1,614 @@
+// Client portal. One page: sign in, then a home, projects, files, inbox and brand kit for each client.
+// Talks to /api/portal. Files go straight from the browser to private storage (see /client/blob.js).
+
+// ---------- helpers
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = {
+  home: '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', pluscirc: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/>', folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H10l2 2h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  inbox: '<path d="M4 13.5 6.5 5.5h11l2.5 8M4 13.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18v-4.5M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/>', palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.8-2.4H18a2.5 2.5 0 0 0 2.5-2.5c0-5.5-3.8-10-8.5-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="8" r="1.2"/>',
+  layout: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9.5 4v16M9.5 10h11"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="m6 9 6 6 6-6"/>', right: '<path d="m9 6 6 6-6 6"/>', left: '<path d="m15 6-6 6 6 6"/>',
+  clip: '<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.3-2.3l7.9-8"/>', send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/>', cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>', user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  round: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', cols: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4" height="7" rx="1.5"/>',
+  // project types
+  social: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.5 7.5h.01"/>', slides: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/>',
+  print: '<path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>', video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+  brand: '<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/>', web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+  merch: '<path d="M8.5 4 4 6.5l1.5 4L7 10v10h10V10l1.5.5 1.5-4L15.5 4a3.5 3.5 0 0 1-7 0z"/>', other: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || I.other}</svg>`;
+const ORDER = ['req', 'doing', 'review', 'done'];
+const S = { req: 'Requested', doing: 'In progress', review: 'Needs feedback', done: 'Complete' };
+const SA = { req: 'New request', doing: 'In progress', review: 'With client', done: 'Complete' }; // how Nate sees them
+const label = s => (me?.role === 'admin' ? SA : S)[s];
+const TYPES = { social: 'Social', slides: 'Slides', print: 'Print', video: 'Video', brand: 'Branding', web: 'Web', merch: 'Merch', other: 'Other' };
+const PRESETS = {
+  social: ['Instagram post 4:5', 'Instagram story 9:16', 'Square 1:1', 'Carousel', 'Facebook cover', 'YouTube thumbnail'],
+  slides: ['Main slide 16:9', 'Sermon title slide', 'Lower third', 'Countdown', 'Announcement slides', 'Lyric slides'],
+  print: ['Flyer', 'Poster 18x24', 'Banner', 'Postcard', 'Booklet', 'Connect card'],
+  video: ['Bumper', 'Countdown video', 'Reel 9:16', 'Motion title', 'Lyric video'],
+  brand: ['Logo', 'Logo variations', 'Brand guide', 'Colour palette', 'Type system'],
+  web: ['Website banner', 'Email header', 'Event page', 'App graphics'],
+  merch: ['Tee', 'Hoodie', 'Hat', 'Sticker', 'Tote'],
+  other: [],
+};
+const fileUrl = (p, o = {}) => '/api/portal?f=' + encodeURIComponent(p) + (o.n ? '&n=' + encodeURIComponent(o.n) : '') + (o.dl ? '&dl=1' : '');
+const isImg = f => /^image\/(png|jpe?g|gif|webp|avif)/.test(f.type || '') || /\.(png|jpe?g|gif|webp|avif)$/i.test(f.name || '');
+const ext = n => (String(n).split('.').pop() || 'file').slice(0, 4).toUpperCase();
+const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const ago = t => { const s = (Date.now() - t) / 1e3; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+const day0 = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x };
+const dueIn = d => d ? Math.round((new Date(d + 'T12:00') - day0(Date.now())) / 864e5) : null;
+const dueText = d => { if (!d) return ''; const n = dueIn(d); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 && n < 7 ? new Date(d + 'T12:00').toLocaleDateString(undefined, { weekday: 'long' }) : new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const first = n => String(n || '').trim().split(/\s+/)[0];
+const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} };
+const motion = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+let toastT; const toast = m => { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600) };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('np:' + k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem('np:' + k, JSON.stringify(v)) } catch {} } };
+const avatar = (name, cls = 'av') => name === 'Nate' ? `<span class="${cls}"><img src="/img/face.webp" alt="Nate"></span>` : `<span class="${cls}" title="${h(name)}">${h(initials(name))}</span>`;
+
+async function api(a, body = {}) {
+  const r = await fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal': '1' }, credentials: 'same-origin', body: JSON.stringify({ a, ...body }) });
+  const j = await r.json().catch(() => ({ error: 'Couldn’t reach the portal. Check your connection.' }));
+  if (r.status === 401 && !['login', 'setPassword', 'invite', 'me'].includes(a)) { showGate(); throw new Error(j.error) }
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j;
+}
+
+// each client's colour runs through the whole portal
+function setBrand(c) {
+  const col = c?.color || '#5b4ce6', n = parseInt(col.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255], lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const root = document.documentElement.style; root.setProperty('--brand', col); root.setProperty('--on-brand', lum > .62 ? '#17142a' : '#fff');
+  root.setProperty('--tint', `color-mix(in srgb, ${col} 6%, #f7f7f9)`);
+  $('meta[name=theme-color]').content = '#f6f5f8';
+}
+const logoHtml = (c) => c?.logo ? `<img src="${fileUrl(c.logo)}" alt="">` : h(initials(c?.name));
+
+// ---------- state
+const slug = decodeURIComponent(location.pathname.split('/client/')[1] || '').replace(/\/.*/, '');
+const params = new URLSearchParams(location.search);
+let me = null, cid = null, B = { cards: [], client: null, kit: {} }, OV = null, openId = null, polling;
+let view = (location.hash.slice(1) || 'home'), F = { q: '', s: 'all', t: 'all', layout: store.get('layout', 'tiles'), files: 'all' };
+const seen = () => store.get('seen:' + cid, {});
+const markSeen = k => { const s = seen(); s[k.id] = Date.now(); store.set('seen:' + cid, s) };
+const myName = () => me.role === 'admin' ? 'Nate' : me.name || me.email;
+const activity = k => [...k.comments].reverse().find(c => c.by !== myName());
+const unread = k => { const s = seen()[k.id], last = activity(k); if (!last && k.by === myName()) return false; const t = last ? last.at : k.created; return s ? t > s : (last ? true : k.by !== myName()) && Date.now() - t < 14 * 864e5 };
+const inboxSeen = () => { let v = store.get('inbox:' + cid, 0); if (!v) { v = Date.now() - 3 * 864e5; store.set('inbox:' + cid, v) } return v };
+const inboxCount = () => { const t = inboxSeen(); return events().filter(e => e.at > t && e.by !== myName()).length };
+
+// ---------- sign in
+async function showGate() {
+  clearInterval(polling); $('#app').hidden = true; const g = $('#gate'); g.hidden = false;
+  let client = null; if (slug) client = (await api('brand', { slug }).catch(() => ({}))).client; setBrand(client);
+  const mark = client ? `<div class="mark">${client.logo ? `<img src="${fileUrl(client.logo)}" alt="${h(client.name)}">` : `<b style="font-size:28px;color:var(--brand)">${h(initials(client.name))}</b>`}</div>` : `<div class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></div>`;
+  const inv = params.get('invite');
+  if (inv) {
+    const info = await api('invite', { token: inv }).catch(e => ({ error: e.message }));
+    if (!info.error) {
+      g.innerHTML = `<div class="gbox">${mark}<p class="eyebrow">${h(info.client.name)} portal</p><h1>Welcome${info.name ? ', ' + h(first(info.name)) : ''}</h1><p class="sub">Set a password and you’re in. Every project, file and conversation with Nate lives here.</p>
+      <form><input class="f" type="email" value="${h(info.email)}" autocomplete="username" readonly aria-label="Email"><input class="f" type="password" name="pw" placeholder="New password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password"><button class="btn brand">Open my portal</button><p class="err" aria-live="polite"></p></form></div>`;
+      $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('button', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value }); params.delete('invite'); history.replaceState(null, '', location.pathname); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false } };
+      setTimeout(() => $('[name=pw]', g)?.focus(), 300); return;
+    }
+    params.delete('invite'); history.replaceState(null, '', location.pathname); setTimeout(() => { const e = $('.err', g); if (e) e.textContent = info.error }, 0);
+  }
+  g.innerHTML = `<div class="gbox">${mark}${client ? `<p class="eyebrow">Client portal</p>` : ''}<h1>${client ? h(client.name) : 'Client portal'}</h1><p class="sub">${client ? 'Your projects, files and conversations with Nate Goyco.' : 'Sign in to see your projects with Nate.'}</p>
+  <form><input class="f" type="email" name="email" placeholder="Email" autocomplete="username" inputmode="email" aria-label="Email"><input class="f" type="password" name="pw" placeholder="Password" autocomplete="current-password" required aria-label="Password"><button class="btn brand">Sign in</button><p class="err" aria-live="polite"></p></form>
+  <p class="help">Forgot your password? <a href="mailto:hello@nategoyco.com?subject=Portal%20password">Ask Nate</a> for a new link.</p></div>`;
+  $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('button', g); b.disabled = true; $('.err', g).textContent = ''; try { const r = await api('login', { email: e.target.email.value, password: e.target.pw.value }); if (r.slug && r.slug !== slug) history.replaceState(null, '', '/client/' + r.slug); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false; buzz(30) } };
+}
+
+// ---------- start
+async function boot() {
+  try { me = await api('me') } catch { return showGate() }
+  $('#gate').hidden = true; $('#app').hidden = false;
+  if (me.role === 'admin') { const pick = me.clients.find(c => c.slug === slug) || me.clients.find(c => c.id === store.get('last')) || me.clients[0]; cid = pick?.id || null; if (!cid) view = 'overview' }
+  else { cid = me.client.id; if (slug !== me.client.slug) history.replaceState(null, '', '/client/' + me.client.slug + location.hash) }
+  if (me.role !== 'admin' && view === 'overview') view = 'home';
+  shell(); if (cid) await load(true); else render();
+  clearInterval(polling); polling = setInterval(() => { if (!document.hidden && cid && !$('.sheet')) load() }, 20000);
+}
+addEventListener('visibilitychange', () => { if (!document.hidden && cid && me) load() });
+addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'home'; if (v !== view) { view = v; render(); scrollTo(0, 0) } });
+function goView(v) { if (v === view) { scrollTo({ top: 0, behavior: motion() ? 'smooth' : 'auto' }); return } location.hash = v === 'home' ? '' : v; if (v === 'home') { view = 'home'; history.replaceState(null, '', location.pathname); render(); scrollTo(0, 0) } buzz(5) }
+
+async function load(first) {
+  try {
+    const r = await api('board', { client: cid }); if (r.client.id !== cid) return;
+    B = r; store.set('last', cid);
+    if (first && me.role === 'admin' && slug !== r.client.slug) history.replaceState(null, '', '/client/' + r.client.slug + location.hash);
+    setBrand(r.client); document.title = `${r.client.name} · Client portal`;
+    if (first || !$('main').contains(document.activeElement)) render(); else badges();
+    if (openId) refreshDetail();
+  } catch (e) { if (first) toast(e.message) }
+}
+
+// ---------- the frame: sidebar, phone header, dock
+function shell() {
+  const admin = me.role === 'admin';
+  $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="sidein">
+    <button class="brandrow ${admin ? 'switch' : ''}" data-switch><span class="logo"></span><span><b></b><small></small></span>${admin ? ic('chev', 'chev') : ''}</button>
+    ${[['home', 'home', 'Home'], ['projects', 'grid', 'Projects']].map(([v, i, l]) => `<button class="navi" data-v="${v}">${ic(i)}${l}</button>`).join('')}
+    <button class="navi newb" data-new>${ic('pluscirc')}New request</button>
+    ${[['files', 'folder', 'Files'], ['inbox', 'inbox', 'Inbox'], ['brand', 'palette', 'Brand kit']].map(([v, i, l]) => `<button class="navi" data-v="${v}">${ic(i)}${l}</button>`).join('')}
+    ${admin ? `<hr><button class="navi" data-v="overview">${ic('layout')}All clients</button><button class="navi" data-clients>${ic('users')}Manage clients</button>` : ''}
+    <div class="grow"></div><button class="meb" data-me>${avatar(myName())}<span><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><small>${admin ? 'Studio' : h(me.email)}</small></span></button>
+  </div></aside>
+  <div class="mainwrap"><header class="mtop"><button class="brandrow ${admin ? 'switch' : ''}" data-switch><span class="logo"></span><span><b></b><small></small></span>${admin ? ic('chev', 'chev') : ''}</button>
+    <button class="ic" data-v="brand" aria-label="Brand kit">${ic('palette')}</button>${admin ? `<button class="ic" data-v="overview" aria-label="All clients">${ic('layout')}</button>` : ''}<button class="ic" data-me aria-label="Account">${avatar(myName())}</button></header>
+  <main></main></div>
+  <nav class="dock" aria-label="Sections"><button data-v="home">${ic('home')}Home</button><button data-v="projects">${ic('grid')}Projects</button><button class="plusb" data-new aria-label="New request"><span>${ic('plus')}</span></button><button data-v="files">${ic('folder')}Files</button><button data-v="inbox">${ic('inbox')}Inbox</button></nav></div>`;
+  $$('[data-v]').forEach(b => b.onclick = () => goView(b.dataset.v));
+  $$('[data-new]').forEach(b => b.onclick = () => cid ? newRequest() : editClient());
+  $$('[data-me]').forEach(b => b.onclick = e => menu(e.currentTarget, [
+    `<div class="info"><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><br><small>${h(admin ? 'Signed in as the studio' : me.email)}</small></div><hr>`,
+    admin ? ['users', 'Manage clients', () => openClients()] : null,
+    ['out', 'Sign out', async () => { await api('logout').catch(() => {}); me = null; showGate() }],
+  ]));
+  $$('[data-switch]').forEach(b => b.onclick = e => admin && switcher(e.currentTarget));
+  $$('[data-clients]').forEach(b => b.onclick = () => openClients());
+}
+function badges() {
+  const n = cid ? inboxCount() : 0;
+  $$('[data-v=inbox]').forEach(b => { b.querySelector('em')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em>${n > 9 ? '9+' : n}</em>`) });
+  $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const c = B.client; $$('.brandrow').forEach(r => { $('.logo', r).innerHTML = c ? logoHtml(c) : ic('layout'); $('b', r).textContent = c ? c.name : 'All clients'; $('small', r).textContent = me.role === 'admin' ? 'Switch client' : 'with Nate Goyco' });
+}
+function render() {
+  const m = $('main'); if (!m) return; m.style.animation = 'none'; m.offsetHeight; m.style.animation = '';
+  if (!cid && view !== 'overview') view = 'overview';
+  ({ home, projects, files: filesView, inbox, brand: brandView, overview }[view] || home)(m);
+  badges();
+}
+
+// ---------- home
+function home(m) {
+  const c = B.client, admin = me.role === 'admin', cards = B.cards, count = s => cards.filter(k => k.status === s).length;
+  const review = cards.filter(k => k.status === 'review').sort((a, b) => b.updated - a.updated), doing = cards.filter(k => k.status === 'doing'), reqs = cards.filter(k => k.status === 'req');
+  const done30 = cards.filter(k => k.status === 'done' && Date.now() - k.updated < 30 * 864e5).length;
+  const turn = (() => { const d = cards.filter(k => k.status === 'done'); if (!d.length) return null; return Math.max(1, Math.round(d.reduce((s, k) => s + (k.updated - k.created), 0) / d.length / 864e5)) })();
+  const msgs = cards.flatMap(k => k.comments.filter(x => !x.sys && x.text).map(x => ({ ...x, k }))).sort((a, b) => b.at - a.at).slice(0, 4);
+  const hour = new Date().getHours(), hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  m.innerHTML = `<p class="eyebrow">${h(c.name)} portal</p>
+  <h1 class="big">${admin ? `${h(c.name)}, <span class="bl">at a glance</span>` : `${hi}, ${h(first(me.name) || 'friend')}. <br>Here’s <span class="bl">what’s new</span>`}</h1>
+  <p class="lead">${admin ? (review.length ? `${review.length} waiting on ${h(c.name)}. ` : '') + (reqs.length ? `${reqs.length} new request${reqs.length > 1 ? 's' : ''} to start.` : 'You’re caught up on new requests.') : doing.length ? `Nate is working on ${doing.length} project${doing.length > 1 ? 's' : ''} for you right now.` : 'Need something designed? Send a request and Nate will take it from there.'}</p>
+  ${review.length ? `<h2 class="sec">${admin ? 'Waiting on the client' : 'Needs your feedback'} <small>${review.length}</small></h2><div class="asks">${review.map(askHtml).join('')}</div>` : ''}
+  <div class="stats">${[
+    ['doing', doing.length, 'In progress'], ['review', review.length, admin ? 'With client' : 'Needs feedback'], ['req', reqs.length, admin ? 'New requests' : 'Requested'],
+    ['done', done30, 'Delivered this month'], turn ? ['', turn + (turn === 1 ? ' day' : ' days'), 'Avg turnaround'] : null].filter(Boolean).map(([s, n, l]) => `<button class="stat" data-s="${s}" ${s ? `data-go="${s}"` : ''}><b>${n}</b><span>${s ? '<i></i>' : ''}${l}</span></button>`).join('')}</div>
+  <h2 class="sec">${admin ? 'In progress' : 'Your <span class="bl">projects</span>'} <button class="more" data-v2="projects">See all</button></h2>
+  ${(() => { const list = [...doing, ...reqs, ...review].sort((a, b) => b.updated - a.updated).slice(0, 8); return list.length ? `<div class="tiles row">${list.map(tileHtml).join('')}</div>` : `<div class="empty">No projects yet.${!admin ? `<br><button class="btn brand" data-new2>${ic('plus')}Start your first request</button>` : ''}</div>` })()}
+  ${msgs.length ? `<h2 class="sec">Latest messages <button class="more" data-v2="inbox">Inbox</button></h2><div class="feed">${msgs.map(x => `<button class="ev" data-open="${x.k.id}">${avatar(x.by)}<span class="tx"><p><b>${h(x.by === myName() ? 'You' : x.by)}</b> on ${h(x.k.title)}</p><q>${h(x.text)}</q><small>${ago(x.at)}</small></span></button>`).join('')}</div>` : ''}
+  ${!admin ? `<h2 class="sec">Your brand kit <button class="more" data-v2="brand">Open</button></h2>${kitTeaser()}` : ''}`;
+  wireCommon(m);
+  $$('[data-go]', m).forEach(b => b.onclick = () => { F.s = b.dataset.go; goView('projects') });
+}
+function askHtml(k) {
+  const img = coverOf(k), ver = k.ver || 0;
+  return `<div class="ask"><button class="th" data-open="${k.id}" style="${img ? `background-image:url('${fileUrl(img.p)}')` : ''}" aria-label="Open ${h(k.title)}">${img ? '' : ic(k.type || 'other')}</button><div class="tx"><b>${ic('check')}${ver ? `Version ${ver} is ready` : 'Ready for your review'}</b><small>${h(k.title)} · ${TYPES[k.type] || 'Project'}</small>
+  <div class="acts">${me.role === 'admin' ? `<button class="btn sm" data-open="${k.id}">Open</button>` : `<button class="btn brand sm" data-approve="${k.id}">Approve</button><button class="btn sm" data-changes="${k.id}">Request changes</button>`}</div></div></div>`;
+}
+function kitTeaser() {
+  const k = B.kit || {}; const cols = (k.colors || []).slice(0, 6);
+  return `<button class="panel" data-v2="brand" style="display:flex;align-items:center;gap:16px;width:100%;text-align:left"><span class="kitlogo" style="width:88px;aspect-ratio:1;flex:none">${B.client.logo ? `<img src="${fileUrl(B.client.logo)}" alt="">` : `<b style="font-size:28px">${h(initials(B.client.name))}</b>`}</span><span style="flex:1"><b style="display:block">Logos, colours and fonts</b><small style="color:var(--dim)">${(k.files || []).length} file${(k.files || []).length === 1 ? '' : 's'} · ${cols.length ? '' : 'Nate will add your colours'}</small><span style="display:flex;gap:4px;margin-top:8px">${cols.map(c => `<i style="width:22px;height:22px;border-radius:50%;background:${c.hex};box-shadow:inset 0 0 0 1px #0000001a"></i>`).join('')}</span></span>${ic('right')}</button>`;
+}
+
+// ---------- project tiles
+const coverOf = k => k.files.find(f => f.p === k.cover) || [...k.files].reverse().find(f => f.work && isImg(f)) || (k.files.find(f => isImg(f)) || null);
+function tileHtml(k) {
+  const img = coverOf(k), its = k.items || [], dn = its.filter(i => i.done).length, d = k.status !== 'done' && k.due ? dueText(k.due) : '', late = k.status !== 'done' && k.due && dueIn(k.due) < 2;
+  const people = [...new Set(['Nate', k.by, ...k.comments.filter(c => !c.sys).map(c => c.by)])].slice(0, 3);
+  return `<button class="tile" data-open="${k.id}" data-id="${k.id}" draggable="${me.role === 'admin'}">
+  <div class="cover ${img ? '' : 'gen'}" ${img ? `style="background-image:url('${fileUrl(img.p)}')"` : ''}>${img ? '' : `${ic(k.type || 'other')}<span>${h(k.title)}</span>`}</div>
+  ${unread(k) ? '<span class="dot">New</span>' : ''}
+  <div class="body"><h3>${h(k.title)}</h3><span class="sub">${TYPES[k.type] || 'Project'}${d ? ` · <span style="${late ? 'color:#c2310c;font-weight:600' : ''}">Due ${d.toLowerCase() === 'today' || d.toLowerCase() === 'tomorrow' ? d.toLowerCase() : d}</span>` : ''}${k.priority === 'high' ? ' · <b style="color:#c2310c">Rush</b>' : ''}</span>
+  ${its.length ? `<div class="prog"><span class="track" style="--w:${Math.round(dn / its.length * 100)}%"><i></i></span>${dn}/${its.length}</div>` : ''}
+  <div class="foot"><span class="pill" data-s="${k.status}"><i></i>${label(k.status)}</span><span class="avs">${people.map(p => avatar(p)).join('')}</span></div></div></button>`;
+}
+
+// ---------- projects
+function projects(m) {
+  const admin = me.role === 'admin', cards = B.cards;
+  const types = [...new Set(cards.map(k => k.type || 'other'))];
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${h(B.client.name)}</p><h1 class="big">${admin ? 'All' : 'Your'} <span class="bl">projects</span></h1></div><button class="btn brand" data-new2>${ic('plus')}New request</button></div>
+  <div class="tools"><label class="search">${ic('search')}<input type="search" placeholder="Search projects" value="${h(F.q)}" aria-label="Search projects"></label>
+  <div class="viewtog" role="group" aria-label="Layout"><button data-l="tiles" aria-label="Grid">${ic('grid')}</button><button data-l="board" aria-label="Board">${ic('cols')}</button></div>
+  <div class="chips st">${[['all', 'All', cards.filter(k => k.status !== 'done').length], ...['review', 'doing', 'req', 'done'].map(s => [s, label(s), cards.filter(k => k.status === s).length])].map(([s, l, n]) => `<button class="chip ${F.s === s ? 'on' : ''}" data-s="${s}" data-f="${s}">${s !== 'all' ? '<i></i>' : ''}${l} <em>${n}</em></button>`).join('')}
+  ${types.length > 1 ? `<span style="width:1px;background:var(--line);margin:4px 2px;flex:none"></span>` + types.map(t => `<button class="chip ty ${F.t === t ? 'on' : ''}" data-t="${t}">${ic(t)}${TYPES[t]}</button>`).join('') : ''}</div></div><div class="pbody"></div>`;
+  const draw = () => {
+    const q = F.q.toLowerCase(), list = cards.filter(k => (F.s === 'all' ? k.status !== 'done' : k.status === F.s) && (F.t === 'all' || (k.type || 'other') === F.t) && (!q || (k.title + ' ' + k.body + ' ' + (k.items || []).map(i => i.text).join(' ')).toLowerCase().includes(q)))
+      .sort((a, b) => ORDER.indexOf(a.status) === ORDER.indexOf(b.status) ? b.updated - a.updated : (a.status === 'review' ? -1 : b.status === 'review' ? 1 : b.updated - a.updated));
+    const pb = $('.pbody', m), board = F.layout === 'board' && innerWidth >= 900;
+    if (board) {
+      const all = cards.filter(k => (F.t === 'all' || (k.type || 'other') === F.t) && (!q || (k.title + ' ' + k.body).toLowerCase().includes(q)));
+      pb.innerHTML = `<div class="kan">${ORDER.map(s => { const l = all.filter(k => k.status === s).sort((a, b) => b.updated - a.updated).slice(0, s === 'done' ? 12 : 99); return `<section class="col" data-s="${s}"><h4><i></i>${label(s)} <em>${all.filter(k => k.status === s).length}</em></h4>${l.map(k => { const img = coverOf(k); return `<button class="kcard" data-open="${k.id}" data-id="${k.id}" draggable="${admin}">${img ? `<span class="th" style="background-image:url('${fileUrl(img.p)}')"></span>` : ''}<b>${h(k.title)}</b><small>${TYPES[k.type] || 'Project'}${k.due && s !== 'done' ? ' · ' + dueText(k.due) : ''}${k.comments.filter(c => !c.sys).length ? ' · ' + k.comments.filter(c => !c.sys).length + ' messages' : ''}</small></button>` }).join('') || '<div class="empty" style="padding:20px">Nothing here</div>'}</section>` }).join('')}</div>`;
+      if (admin) { $$('[draggable=true]', pb).forEach(dragOn); $$('.col', pb).forEach(dropOn) }
+    } else pb.innerHTML = list.length ? `<div class="tiles">${list.map(tileHtml).join('')}</div>` : `<div class="empty">${q || F.t !== 'all' ? 'Nothing matches that.' : F.s === 'review' ? (admin ? 'Nothing out for review.' : 'Nothing waiting on you. Nice.') : F.s === 'done' ? 'Finished projects show up here.' : 'No projects here yet.'}${!q && F.s === 'all' ? `<br><button class="btn brand" data-new2>${ic('plus')}New request</button>` : ''}</div>`;
+    wireCommon(pb); $$('.viewtog button', m).forEach(b => b.classList.toggle('on', b.dataset.l === F.layout)); $('.chips.st', m).style.display = board ? 'none' : '';
+  };
+  const inp = $('.search input', m); let t; inp.oninput = () => { clearTimeout(t); t = setTimeout(() => { F.q = inp.value.trim(); draw() }, 120) };
+  $$('[data-f]', m).forEach(b => b.onclick = () => { F.s = b.dataset.f; $$('[data-f]', m).forEach(x => x.classList.toggle('on', x === b)); draw() });
+  $$('.chip.ty', m).forEach(b => b.onclick = () => { F.t = F.t === b.dataset.t ? 'all' : b.dataset.t; $$('.chip.ty', m).forEach(x => x.classList.toggle('on', x.dataset.t === F.t)); draw() });
+  $$('.viewtog button', m).forEach(b => b.onclick = () => { F.layout = b.dataset.l; store.set('layout', F.layout); draw() });
+  wireCommon(m); draw();
+}
+
+// drag between columns on the board (Nate, on a computer)
+let dragging = null;
+function dragOn(el) { el.addEventListener('dragstart', e => { dragging = el.dataset.id; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragging) }); el.addEventListener('dragend', () => { el.classList.remove('drag'); $$('.col').forEach(c => c.classList.remove('drop')); dragging = null }) }
+function dropOn(col) {
+  col.addEventListener('dragover', e => { if (!dragging) return; e.preventDefault(); col.classList.add('drop') });
+  col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop') });
+  col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drop'); const k = B.cards.find(x => x.id === (e.dataTransfer.getData('text/plain') || dragging)); if (k && k.status !== col.dataset.s) move(k, col.dataset.s) });
+}
+async function move(k, s) {
+  const was = k.status; k.status = s; k.updated = Date.now(); render(); if (openId === k.id) refreshDetail(); buzz(8);
+  try { const r = await api('update', { client: cid, id: k.id, patch: { status: s } }); swap(r.card); toast(me.role === 'admin' ? `Moved to ${label(s)}` : s === 'done' ? 'Approved. Thank you!' : 'Sent back to Nate') } catch (e) { k.status = was; render(); toast(e.message) }
+}
+const swap = card => { const i = B.cards.findIndex(c => c.id === card.id); if (i >= 0) B.cards[i] = card; else B.cards.unshift(card); render(); if (openId === card.id) refreshDetail() };
+
+// shared buttons inside any view
+function wireCommon(root) {
+  $$('[data-open]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openCard(b.dataset.open) });
+  $$('[data-v2]', root).forEach(b => b.onclick = () => goView(b.dataset.v2));
+  $$('[data-new2]', root).forEach(b => b.onclick = () => newRequest());
+  $$('[data-approve]', root).forEach(b => b.onclick = () => { const k = B.cards.find(x => x.id === b.dataset.approve); if (k) { move(k, 'done'); buzz([10, 40, 10]) } });
+  $$('[data-changes]', root).forEach(b => b.onclick = () => { openCard(b.dataset.changes, { changes: true }) });
+}
+
+// ---------- files
+function filesView(m) {
+  const admin = me.role === 'admin', all = B.cards.flatMap(k => k.files.map(f => ({ ...f, k })));
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${h(B.client.name)}</p><h1 class="big">Every <span class="bl">file</span></h1></div></div>
+  <div class="tools"><label class="search">${ic('search')}<input type="search" placeholder="Search files" aria-label="Search files"></label><div class="chips">${[['all', 'All'], ['work', 'From Nate'], ['refs', admin ? 'From client' : 'Your uploads'], ['img', 'Images']].map(([v, l]) => `<button class="chip ${F.files === v ? 'on' : ''}" data-ff="${v}">${l}</button>`).join('')}</div></div><div class="fb"></div>`;
+  const draw = () => {
+    const q = ($('.search input', m).value || '').toLowerCase();
+    const list = all.filter(f => (F.files === 'all' || (F.files === 'work' ? f.work : F.files === 'refs' ? !f.work : isImg(f))) && (!q || (f.name + ' ' + f.k.title).toLowerCase().includes(q)));
+    const groups = new Map(); list.sort((a, b) => b.at - a.at).forEach(f => { if (!groups.has(f.k.id)) groups.set(f.k.id, []); groups.get(f.k.id).push(f) });
+    $('.fb', m).innerHTML = groups.size ? [...groups.values()].map(g => `<section class="fgroup"><h3><button data-open="${g[0].k.id}">${h(g[0].k.title)}</button><small>${g.length} file${g.length > 1 ? 's' : ''}</small></h3><div class="files bigfiles">${g.map(f => fileHtml(f, { badge: f.work && f.v ? 'V' + f.v : '' })).join('')}</div></section>`).join('') : `<div class="empty">${all.length ? 'Nothing matches that.' : 'Files from your projects collect here.'}</div>`;
+    wireCommon($('.fb', m)); $$('.fgroup', m).forEach(g => wireFiles(g, null, list));
+  };
+  $('.search input', m).oninput = draw; $$('[data-ff]', m).forEach(b => b.onclick = () => { F.files = b.dataset.ff; $$('[data-ff]', m).forEach(x => x.classList.toggle('on', x === b)); draw() });
+  draw();
+}
+
+// ---------- inbox
+function events() {
+  return B.cards.flatMap(k => [{ k, by: k.by, at: k.created, kind: 'new' }, ...k.comments.map(c => ({ k, by: c.by, at: c.at, kind: c.sys ? 'sys' : 'msg', c }))]).sort((a, b) => b.at - a.at).slice(0, 120);
+}
+function inbox(m) {
+  const evs = events(), last = inboxSeen(); let day = '';
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${h(B.client.name)}</p><h1 class="big"><span class="bl">Inbox</span></h1><p class="lead">Every message, upload and status change, newest first.</p></div></div>
+  <div class="feed">${evs.map(e => {
+    const d = new Date(e.at), dk = d.toDateString(), lbl = dk === new Date().toDateString() ? 'Today' : dk === new Date(Date.now() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    const head = dk !== day ? (day = dk, `<div class="day">${lbl}</div>`) : '';
+    const who = e.by === myName() ? 'You' : h(e.by), fs = e.c?.files?.map(p => e.k.files.find(f => f.p === p)).filter(f => f && isImg(f)) || [];
+    const text = e.kind === 'new' ? `<p><b>${who}</b> requested <b>${h(e.k.title)}</b></p>` : e.kind === 'sys' ? `<p><b>${who}</b> ${h(e.c.text)} · <b>${h(e.k.title)}</b></p>` : `<p><b>${who}</b> ${e.c.files?.length && !e.c.text ? 'shared files on' : 'on'} <b>${h(e.k.title)}</b></p>${e.c.text ? `<q>${h(e.c.text)}</q>` : ''}`;
+    const st = e.kind === 'sys' ? e.c.text.match(/review|approved|complete|started|changes|back/) : null;
+    return head + `<button class="ev ${e.at > last && e.by !== myName() ? 'new' : ''}" data-open="${e.k.id}">${e.kind === 'sys' ? `<span class="av sys" data-s="${e.k.status}">${ic(/approved|complete/.test(e.c.text) ? 'check' : /review/.test(e.c.text) ? 'star' : 'round')}</span>` : avatar(e.by)}<span class="tx">${text}${fs.length ? `<span class="th">${fs.slice(0, 4).map(f => `<span style="background-image:url('${fileUrl(f.p)}')"></span>`).join('')}</span>` : ''}<small>${ago(e.at)}</small></span></button>`;
+  }).join('') || '<div class="empty">Nothing yet. Messages and updates land here.</div>'}</div>`;
+  wireCommon(m); store.set('inbox:' + cid, Date.now()); setTimeout(badges, 50);
+}
+
+// ---------- brand kit
+function brandView(m) {
+  const k = B.kit || {}, admin = me.role === 'admin', c = B.client;
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${h(c.name)}</p><h1 class="big">Brand <span class="bl">kit</span></h1><p class="lead">${admin ? 'What you keep on file for this client. They can see and download all of it.' : 'Your logos, colours and fonts in one place. Tap a colour to copy it.'}</p></div>${admin ? `<button class="btn" data-editkit style="display:inline-flex">${ic('edit')}Edit kit</button>` : ''}</div>
+  <div class="kit">
+    <section class="panel"><h3>Logo</h3><div class="kitlogo">${c.logo ? `<img src="${fileUrl(c.logo)}" alt="${h(c.name)} logo">` : `<b>${h(initials(c.name))}</b>`}</div>${c.logo ? `<a class="btn sm" style="margin-top:12px" href="${fileUrl(c.logo, { n: c.name + ' logo', dl: 1 })}">${ic('dl')}Download</a>` : ''}</section>
+    <section class="panel"><h3>Colours</h3>${(k.colors || []).length ? `<div class="swatch">${k.colors.map(x => `<button class="sw" data-hex="${x.hex}" style="--h:${x.hex}"><i></i><span><b>${h(x.name || 'Colour')}</b>${x.hex.toUpperCase()}</span></button>`).join('')}</div>` : `<p class="muted">${admin ? 'Add the brand colours with Edit kit.' : 'Nate will add your colours here.'}</p>`}</section>
+    <section class="panel"><h3>Fonts</h3>${(k.fonts || []).length ? k.fonts.map(f => `<div class="fontrow"><b>${h(f.name)}</b><span>${h(f.use || '')}</span></div>`).join('') : `<p class="muted">${admin ? 'List the fonts with Edit kit.' : 'Nate will list your fonts here.'}</p>`}</section>
+    <section class="panel"><h3>Notes</h3>${k.notes ? `<p class="notes">${h(k.notes)}</p>` : `<p class="muted">${admin ? 'Voice, do’s and don’ts, anything worth remembering.' : 'Nothing yet.'}</p>`}</section>
+    <section class="panel wide"><h3>Brand files <small style="color:var(--faint);font-weight:500">${(k.files || []).length}</small></h3>${(k.files || []).length ? `<div class="files bigfiles">${k.files.map(f => fileHtml(f, { noX: !admin })).join('')}</div>` : `<p class="muted">${admin ? 'Upload logo packs, fonts and guides with Edit kit.' : 'Logo packs and guides from Nate will show up here.'}</p>`}</section>
+  </div>`;
+  $$('[data-hex]', m).forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.hex.toUpperCase()); toast(`Copied ${b.dataset.hex.toUpperCase()}`); buzz(6) } catch {} });
+  $('[data-editkit]', m) && ($('[data-editkit]', m).onclick = editKit);
+  wireFiles(m, null, (k.files || []).map(f => ({ ...f })), { kit: true });
+}
+function editKit() {
+  const k = structuredClone(B.kit || {}); k.colors ||= []; k.fonts ||= []; k.files ||= [];
+  if (!k.colors.length) k.colors.push({ name: 'Primary', hex: B.client.color || '#000000' });
+  const s = sheet({ title: 'Edit brand kit', full: true, body: `<div class="kitedit"><label class="l">Colours</label><div class="cl"></div><button class="btn sm ghost addc">${ic('plus')}Add a colour</button>
+  <label class="l">Fonts</label><div class="fl"></div><button class="btn sm ghost addf">${ic('plus')}Add a font</button>
+  <label class="l" for="kn">Notes</label><textarea class="f" id="kn" placeholder="Voice, do’s and don’ts, where things live">${h(k.notes || '')}</textarea>
+  <label class="l">Brand files</label><div class="drop kd" tabindex="0" role="button">${ic('clip')}<span>Add logo packs, fonts or guides</span></div><div class="files kq" style="margin-top:8px" hidden></div><div class="files kf" style="margin-top:8px"></div></div>`, foot: `<button class="btn brand" style="width:100%">Save kit</button>` });
+  const cl = $('.cl', s.el), fl = $('.fl', s.el), q = queue($('.kq', s.el), 'kit');
+  const drawC = () => { cl.innerHTML = k.colors.map((c, i) => `<div class="row2" data-i="${i}"><input class="f" value="${h(c.name)}" placeholder="Name" data-k="name"><input type="color" value="${c.hex}" data-k="hex"><input class="f" value="${c.hex.toUpperCase()}" data-k="hex2" maxlength="7"><button class="ic del" aria-label="Remove">${ic('trash')}</button></div>`).join(''); $$('.row2', cl).forEach(r => { const i = +r.dataset.i; $('[data-k=name]', r).oninput = e => k.colors[i].name = e.target.value; $('[data-k=hex]', r).oninput = e => { k.colors[i].hex = e.target.value; $('[data-k=hex2]', r).value = e.target.value.toUpperCase() }; $('[data-k=hex2]', r).oninput = e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { k.colors[i].hex = e.target.value; $('[data-k=hex]', r).value = e.target.value } }; $('.del', r).onclick = () => { k.colors.splice(i, 1); drawC() } }) };
+  const drawF = () => { fl.innerHTML = k.fonts.map((f, i) => `<div class="row3" data-i="${i}"><input class="f" value="${h(f.name)}" placeholder="Font name" data-k="name"><input class="f" value="${h(f.use || '')}" placeholder="Used for" data-k="use"><button class="ic del" aria-label="Remove">${ic('trash')}</button></div>`).join(''); $$('.row3', fl).forEach(r => { const i = +r.dataset.i; $$('input', r).forEach(x => x.oninput = () => k.fonts[i][x.dataset.k] = x.value); $('.del', r).onclick = () => { k.fonts.splice(i, 1); drawF() } }) };
+  const drawK = () => { $('.kf', s.el).innerHTML = k.files.map(f => fileHtml(f)).join(''); $$('.kf .x', s.el).forEach(x => x.onclick = e => { e.stopPropagation(); const p = x.closest('.file').dataset.p; k.files = k.files.filter(f => f.p !== p); drawK() }) };
+  drawC(); drawF(); drawK();
+  $('.addc', s.el).onclick = () => { k.colors.push({ name: '', hex: '#888888' }); drawC() }; $('.addf', s.el).onclick = () => { k.fonts.push({ name: '', use: '' }); drawF(); $$('.row3 input', fl).at(-2).focus() };
+  const kd = $('.kd', s.el); kd.onclick = async () => q.add(await picker()); dropFiles(kd, fs => q.add(fs));
+  $('.sh-foot .btn', s.el).onclick = async () => {
+    const b = $('.sh-foot .btn', s.el); b.disabled = true; b.textContent = q.busy() ? 'Uploading…' : 'Saving…';
+    try { const added = await q.all(); const r = await api('kit', { client: cid, kit: { colors: k.colors, fonts: k.fonts, notes: $('#kn', s.el).value, files: [...k.files, ...added] } }); B.kit = r.kit; s.close(); render(); toast('Brand kit saved') } catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Save kit' }
+  };
+}
+
+// ---------- Nate: every client at once
+async function overview(m) {
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">Nate Goyco studio</p><h1 class="big">All <span class="bl">clients</span></h1><p class="lead">Everything in motion, across every portal.</p></div><button class="btn brand" data-addc style="display:inline-flex">${ic('plus')}Add a client</button></div><div class="ovb"><div class="ov">${'<div class="skel"></div>'.repeat(3)}</div></div>`;
+  $('[data-addc]', m).onclick = () => editClient();
+  try { OV = await api('overview') } catch (e) { toast(e.message); return }
+  if (view !== 'overview') return;
+  const all = OV.clients.flatMap(c => c.cards.map(k => ({ ...k, c }))), live = all.filter(k => k.status !== 'done');
+  const soon = live.filter(k => k.due && dueIn(k.due) <= 7).sort((a, b) => a.due.localeCompare(b.due));
+  const fresh = live.filter(k => k.status === 'req').sort((a, b) => b.created - a.created);
+  const row = (k, own) => `<button class="ovr" data-s="${k.status}" data-c="${k.c.id}" data-k="${k.id}"><i></i><b>${h(k.title)}</b>${own ? '' : `<span>${h(k.c.name)}</span>`}${k.due ? `<span class="${dueIn(k.due) < 2 ? 'soon' : ''}">${dueText(k.due)}</span>` : ''}</button>`;
+  $('.ovb', m).innerHTML = `<div class="stats" style="margin-top:0">${[['doing', live.filter(k => k.status === 'doing').length, 'In progress'], ['review', live.filter(k => k.status === 'review').length, 'With clients'], ['req', fresh.length, 'New requests'], ['', OV.clients.length, 'Clients']].map(([s, n, l]) => `<div class="stat" data-s="${s}"><b>${n}</b><span>${s ? '<i></i>' : ''}${l}</span></div>`).join('')}</div>
+  ${soon.length ? `<h2 class="sec">Due this week <small>${soon.length}</small></h2><div class="panel" style="padding:8px">${soon.map(row).join('')}</div>` : ''}
+  ${fresh.length ? `<h2 class="sec">New requests <small>${fresh.length}</small></h2><div class="panel" style="padding:8px">${fresh.slice(0, 8).map(row).join('')}</div>` : ''}
+  <h2 class="sec">Clients</h2><div class="ov">${OV.clients.map(c => { const n = s => c.cards.filter(k => k.status === s).length, tot = c.cards.length || 1, act = c.cards.filter(k => k.status !== 'done').sort((a, b) => b.updated - a.updated).slice(0, 4);
+    return `<article class="ovc" style="--b:${c.color}"><header><span class="lg">${logoHtml(c)}</span><span><b>${h(c.name)}</b><small>${c.cards.filter(k => k.status !== 'done').length} active · ${n('done')} done</small></span><button class="btn sm" data-c="${c.id}">Open</button></header>
+    <div class="bar4">${ORDER.map(s => n(s) ? `<i data-s="${s}" style="flex:${n(s) / tot}"></i>` : '').join('')}</div>
+    <div>${act.map(k => row({ ...k, c }, true)).join('') || '<p class="muted" style="padding:8px">Nothing active.</p>'}</div></article>` }).join('') || '<div class="empty">Add your first client to get started.</div>'}</div>`;
+  $$('[data-c]', m).forEach(b => b.onclick = async () => { await go(b.dataset.c, b.dataset.k ? 'projects' : 'home'); if (b.dataset.k) openCard(b.dataset.k) });
+}
+
+// ---------- sheets
+let sheetStack = [];
+function sheet({ title, body, foot, full, onClose, cls = '' }) {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const el = document.createElement('section'); el.className = 'sheet ' + (full ? 'full ' : '') + cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title || 'Details');
+  el.innerHTML = `<div class="grab"></div><div class="sh-head"><h2>${h(title || '')}</h2><button class="ic close" aria-label="Close">${ic('x')}</button></div><div class="sh-body">${body || ''}</div>${foot ? `<div class="sh-foot">${foot}</div>` : ''}`;
+  document.body.append(scrim, el); const prev = document.activeElement;
+  requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
+  const S0 = { el };
+  const close = () => { if (!el.classList.contains('on')) return; scrim.classList.remove('on'); el.classList.remove('on'); el.style.transform = ''; sheetStack = sheetStack.filter(x => x !== S0); setTimeout(() => { scrim.remove(); el.remove() }, 450); onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
+  S0.close = close; S0.hardClose = close;
+  scrim.onclick = () => S0.close(); $('.close', el).onclick = () => S0.close(); document.documentElement.style.overflow = 'hidden';
+  // pull down to close on phones
+  let y0 = null, dy = 0; const start = e => { y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none' };
+  $('.grab', el).addEventListener('touchstart', start, { passive: true }); $('.sh-head', el).addEventListener('touchstart', e => { if (!e.target.closest('button')) start(e) }, { passive: true });
+  el.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)` }, { passive: true });
+  el.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; el.style.transition = ''; if (dy > 110) S0.close(); else el.style.transform = '' });
+  sheetStack.push(S0); return S0;
+}
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('.viewer')) $('.viewer').remove(); else if ($('.menu')) $('.menu').remove(); else sheetStack.at(-1)?.close() });
+
+function menu(anchor, items, cls = '') {
+  $('.menu')?.remove(); const m = document.createElement('div'); m.className = 'menu ' + cls; m.setAttribute('role', 'menu');
+  items.filter(Boolean).forEach(it => { if (typeof it === 'string') { m.insertAdjacentHTML('beforeend', it); return } const [icon, lbl, fn, c2] = it; const b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.className = c2 || ''; b.innerHTML = (icon && icon.startsWith('<') ? icon : icon ? ic(icon) : '') + `<span>${lbl}</span>`; b.onclick = () => { m.remove(); fn() }; m.append(b) });
+  document.body.append(m); const r = anchor.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
+  const top = r.bottom + 6 + hh > innerHeight - 10 ? Math.max(10, r.top - hh - 6) : r.bottom + 6; m.style.top = top + 'px'; m.style.left = Math.max(10, Math.min(r.left, innerWidth - w - 10)) + 'px';
+  setTimeout(() => addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener('pointerdown', off) } }), 0);
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
+function switcher(anchor) {
+  menu(anchor, [['layout', 'All clients', () => goView('overview')], '<hr>', ...me.clients.map(c => [`<span class="lg">${logoHtml(c)}</span>`, h(c.name), () => go(c.id), c.id === cid ? 'on' : '']), '<hr>', ['plus', 'Add a client', () => editClient()], ['users', 'Manage clients', () => openClients()]]);
+}
+async function go(id, v = 'home') {
+  cid = id; openId = null; F = { ...F, q: '', s: 'all', t: 'all' }; view = v; const c = me.clients.find(c => c.id === id);
+  if (c) { history.replaceState(null, '', '/client/' + c.slug + (v === 'home' ? '' : '#' + v)); setBrand(c); B = { cards: [], client: c, kit: {} } }
+  $('main').innerHTML = `<div class="tiles">${'<div class="skel"></div>'.repeat(4)}</div>`; badges(); await load(true);
+}
+
+// ---------- uploads go straight from the browser to private storage
+let blobLib; const lib = () => blobLib ||= import('/client/blob.js');
+async function send(file, folder, onProgress, client = cid) {
+  const { upload } = await lib(); const safe = file.name.replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').slice(-80) || 'file';
+  const r = await upload(`portal/c/${client}/${folder}/${safe}`, file, { access: 'private', handleUploadUrl: '/api/portal?upload=1', contentType: file.type || undefined, multipart: file.size > 20e6, onUploadProgress: p => onProgress?.(p.percentage) });
+  return { p: r.pathname, name: file.name, type: file.type, size: file.size };
+}
+function picker(multiple = true, accept = '') { return new Promise(y => { const i = document.createElement('input'); i.type = 'file'; i.multiple = multiple; if (accept) i.accept = accept; i.onchange = () => y([...i.files]); i.click() }) }
+function queue(box) {
+  const items = [];
+  const add = files => files.forEach(file => {
+    const it = { file, el: document.createElement('div') }; it.el.className = 'file up';
+    const url = isImg({ type: file.type, name: file.name }) ? URL.createObjectURL(file) : null;
+    it.el.innerHTML = `<div class="pv" ${url ? `style="background-image:url('${url}')"` : ''}>${url ? '' : ext(file.name)}</div><div class="bar"><i></i></div><div class="nm">${h(file.name)}</div><button class="x" aria-label="Remove">${ic('x')}</button>`;
+    $('.x', it.el).onclick = () => { items.splice(items.indexOf(it), 1); it.el.remove(); box.hidden = !items.length; box.dispatchEvent(new Event('change')) };
+    box.append(it.el); box.hidden = false; items.push(it);
+    it.done = send(file, 'f', p => it.el.style.setProperty('--p', p + '%')).then(r => { $('.bar', it.el)?.remove(); return r }).catch(e => { it.el.style.opacity = .4; toast('Couldn’t upload ' + file.name); throw e });
+    box.dispatchEvent(new Event('change'));
+  });
+  return { add, items, all: async () => (await Promise.allSettled(items.map(i => i.done))).filter(r => r.status === 'fulfilled').map(r => r.value), clear: () => { items.length = 0; box.innerHTML = ''; box.hidden = true }, busy: () => items.length };
+}
+function dropFiles(el, fn) {
+  el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); el.classList.add('over') } });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); el.classList.remove('over'); fn([...e.dataTransfer.files]) });
+}
+
+// ---------- new request
+function newRequest() {
+  if (!cid) return; const st = { type: null, items: [], priority: 'normal', due: '' };
+  const friday = (() => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d })(), plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d };
+  const s = sheet({ title: 'New request', full: true, body: `<form class="nr" autocomplete="off">
+  <label class="l" style="margin-top:4px">What kind of project?</label><div class="types">${Object.entries(TYPES).map(([k, l]) => `<button type="button" data-type="${k}">${ic(k)}${l}</button>`).join('')}</div>
+  <label class="l" for="nt">Give it a name</label><input class="f" id="nt" name="title" placeholder="Easter sermon series" maxlength="140" required enterkeyhint="next">
+  <div class="deliv" hidden><label class="l">What do you need? <small>(tap all that apply)</small></label><div class="presets"></div></div>
+  <div class="customs"><div class="checks" hidden style="margin-top:8px"></div><div class="addcheck" style="padding:8px 0 0"><input placeholder="Add something else you need" aria-label="Add a deliverable" enterkeyhint="done"><button type="button" class="btn sm">Add</button></div></div>
+  <label class="l" for="nb">Details</label><textarea class="f" id="nb" name="body" placeholder="Wording, dates, sizes, the vibe you’re after" rows="4"></textarea>
+  <label class="l">When do you need it?</label><div class="quick">${[['Friday', iso(friday)], ['Next week', iso(plus(7))], ['In 2 weeks', iso(plus(14))], ['No rush', '']].map(([l, v]) => `<button type="button" class="chip" data-due="${v}">${l}</button>`).join('')}<input type="date" class="f" name="due" style="width:auto;height:36px;padding:0 10px;border-radius:11px;font-size:14px" aria-label="Pick a date"></div>
+  <label class="l">Priority</label><div class="seg pri">${[['low', 'Low'], ['normal', 'Normal'], ['high', 'Rush']].map(([v, l]) => `<button type="button" data-p="${v}" class="${v === 'normal' ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <label class="l">References <small>(optional)</small></label><div class="drop" tabindex="0" role="button">${ic('clip')}<span><b>Add photos or files</b><br>Examples, old designs, anything that helps</span></div><div class="files rq" style="margin-top:8px" hidden></div></form>`,
+    foot: `<button class="btn brand" style="width:100%;height:52px">Send to Nate</button>` });
+  const f = $('form', s.el), q = queue($('.rq', s.el)), btn = $('.sh-foot .btn', s.el), checks = $('.customs .checks', s.el);
+  const drawItems = () => { checks.hidden = !st.items.length; checks.innerHTML = st.items.map((t, i) => `<label class="check"><input type="checkbox" checked disabled><span>${h(t)}</span><button type="button" class="ic rm" data-i="${i}" aria-label="Remove">${ic('x')}</button></label>`).join(''); $$('.rm', checks).forEach(b => b.onclick = e => { e.preventDefault(); const t = st.items[+b.dataset.i]; st.items.splice(+b.dataset.i, 1); drawItems(); $$('.presets button', s.el).forEach(x => x.dataset.t === t && x.classList.remove('on')) }) };
+  $$('[data-type]', s.el).forEach(b => b.onclick = () => {
+    st.type = b.dataset.type; $$('[data-type]', s.el).forEach(x => x.classList.toggle('on', x === b)); buzz(5);
+    const ps = PRESETS[st.type] || []; $('.deliv', s.el).hidden = !ps.length;
+    $('.presets', s.el).innerHTML = ps.map(p => `<button type="button" data-t="${h(p)}" class="${st.items.includes(p) ? 'on' : ''}">${ic('plus')}${h(p)}</button>`).join('');
+    $$('.presets button', s.el).forEach(x => x.onclick = () => { const t = x.dataset.t, i = st.items.indexOf(t); if (i >= 0) st.items.splice(i, 1); else st.items.push(t); x.classList.toggle('on', i < 0); x.innerHTML = ic(i < 0 ? 'check' : 'plus') + h(t); drawItems(); buzz(4) });
+    if (innerWidth >= 900) f.title.focus();
+  });
+  const addIn = $('.addcheck input', s.el), addIt = () => { const v = addIn.value.trim(); if (!v) return; st.items.push(v); addIn.value = ''; drawItems() };
+  $('.addcheck .btn', s.el).onclick = addIt; addIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addIt() } };
+  $$('[data-due]', s.el).forEach(b => b.onclick = () => { st.due = b.dataset.due; f.due.value = st.due; $$('[data-due]', s.el).forEach(x => x.classList.toggle('on', x === b)) });
+  f.due.onchange = () => { st.due = f.due.value; $$('[data-due]', s.el).forEach(x => x.classList.remove('on')) };
+  $$('[data-p]', s.el).forEach(b => b.onclick = () => { st.priority = b.dataset.p; $$('[data-p]', s.el).forEach(x => x.classList.toggle('on', x === b)) });
+  const drop = $('.drop', s.el); drop.onclick = async () => q.add(await picker()); drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click() } }; dropFiles(drop, fs => q.add(fs));
+  const submit = async () => {
+    const title = f.title.value.trim(); if (!title) { f.title.focus(); toast('Give it a name first'); return }
+    btn.disabled = true; btn.textContent = q.busy() ? 'Uploading files…' : 'Sending…';
+    try { const files = await q.all(); const r = await api('create', { client: cid, title, body: f.body.value, due: st.due, type: st.type || 'other', priority: st.priority, items: st.items.map(t => ({ text: t })), files }); markSeen(r.card); swap(r.card); s.close(); toast(me.role === 'admin' ? 'Request added' : 'Sent! Nate will take it from here.'); buzz(14); if (view !== 'projects' && view !== 'home') goView('projects') }
+    catch (e) { toast(e.message); btn.disabled = false; btn.textContent = 'Send to Nate' }
+  };
+  btn.onclick = submit; f.onsubmit = e => { e.preventDefault(); submit() };
+}
+
+// ---------- one project
+let detail = null;
+function openCard(id, opt = {}) {
+  const k = B.cards.find(c => c.id === id); if (!k) return; if (detail) detail.hardClose(); openId = id; markSeen(k);
+  const admin = me.role === 'admin';
+  const s = sheet({ title: (TYPES[k.type] || 'Project') + (k.type && k.type !== 'other' ? ' project' : ''), full: true, body: '<div class="dt"></div>', foot: `<div class="attach-row files" hidden></div>${admin ? '<label class="work-toggle"><input type="checkbox" checked> Files I attach here are finished work</label>' : ''}<form class="composer"><button type="button" class="ic att" aria-label="Attach files">${ic('clip')}</button><textarea rows="1" placeholder="${admin ? 'Reply, or attach work' : 'Message Nate'}" aria-label="Message" enterkeyhint="send"></textarea><button class="ic send" aria-label="Send" disabled>${ic('send')}</button></form>`, onClose: () => { openId = null; detail = null; render() } });
+  detail = s; const box = $('.attach-row', s.el), q = queue(box), ta = $('textarea', s.el), sendB = $('.send', s.el);
+  const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; sendB.disabled = !ta.value.trim() && !q.busy() };
+  ta.oninput = fit; box.addEventListener('change', fit); $('.att', s.el).onclick = async () => q.add(await picker()); dropFiles(s.el, fs => q.add(fs));
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && innerWidth >= 900) { e.preventDefault(); $('form', s.el).requestSubmit() } };
+  $('form', s.el).onsubmit = async e => {
+    e.preventDefault(); const text = ta.value.trim(); if (!text && !q.busy()) return; sendB.disabled = true;
+    try { const files = await q.all(); const work = $('.work-toggle input', s.el)?.checked; const r = await api('comment', { client: cid, id, text, files, work }); ta.value = ''; q.clear(); fit(); markSeen(r.card); swap(r.card); buzz(8); const b = $('.sh-body', s.el); b.scrollTo({ top: b.scrollHeight, behavior: motion() ? 'smooth' : 'auto' }) }
+    catch (err) { toast(err.message); sendB.disabled = false }
+  };
+  // the phone's back gesture closes the sheet
+  history.pushState({ sheet: 1 }, ''); const close0 = s.close;
+  const pop = () => close0(); addEventListener('popstate', pop, { once: true });
+  s.close = () => { removeEventListener('popstate', pop); if (history.state?.sheet) history.back(); close0() };
+  s.hardClose = () => { removeEventListener('popstate', pop); if (history.state?.sheet) history.replaceState(null, ''); close0() };
+  refreshDetail(true);
+  if (opt.changes) setTimeout(() => { ta.placeholder = 'What should Nate change?'; ta.focus(); requestChanges(k) }, 450);
+}
+async function requestChanges(k) { if (k.status === 'review') await move(k, 'doing') }
+function refreshDetail(firstTime) {
+  if (!detail) return; const k = B.cards.find(c => c.id === openId); if (!k) { detail.close(); return }
+  const el = $('.dt', detail.el), admin = me.role === 'admin', editable = admin || k.status === 'req', body = $('.sh-body', detail.el), atEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+  if (!firstTime && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { drawThread(k); return } // don't wipe what they're typing
+  const work = k.files.filter(f => f.work), refs = k.files.filter(f => !f.work), cover = coverOf(k), its = k.items || [];
+  const vers = [...new Set(work.map(f => f.v || 1))].sort((a, b) => b - a);
+  const verHtml = v => { const fs = work.filter(f => (f.v || 1) === v), at = Math.max(...fs.map(f => f.at || 0)); return `<div class="ver"><header>Version ${v} ${v === vers[0] ? '<span class="latest">Latest</span>' : ''}<small>${at ? new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''} · ${fs.length} file${fs.length > 1 ? 's' : ''}</small></header><div class="files">${fs.map(f => fileHtml(f, { star: admin && isImg(f) })).join('')}</div></div>` };
+  el.innerHTML = `${cover && k.status !== 'req' ? `<div class="dcover" style="background-image:url('${fileUrl(cover.p)}')" data-view="${h(cover.p)}" role="img" aria-label="${h(cover.name)}"></div>` : ''}
+  <div class="status ${admin ? 'can' : ''}" role="radiogroup" aria-label="Status">${ORDER.map(s => `<button data-s="${s}" class="${s === k.status ? 'on' : ''}" role="radio" aria-checked="${s === k.status}" ${admin ? '' : 'disabled'}><i></i>${label(s)}</button>`).join('')}</div>
+  ${editable ? `<textarea class="d-title" rows="1" maxlength="140" aria-label="Title">${h(k.title)}</textarea>` : `<h2 class="d-title">${h(k.title)}</h2>`}
+  ${k.status === 'review' && !admin ? `<div class="review"><b>${ic('star')}${k.ver ? `Version ${k.ver} is ready for you` : 'Ready for your review'}</b><p>Take a look at the files below. Approve it, or tell Nate what to change.</p><div><button class="btn brand ok">${ic('check')}Approve</button><button class="btn ch">Request changes</button></div></div>` : ''}
+  <dl class="props">
+    <dt>${ic('tag')}Type</dt><dd>${editable ? `<select data-p="type" aria-label="Type">${Object.entries(TYPES).map(([v, l]) => `<option value="${v}" ${v === (k.type || 'other') ? 'selected' : ''}>${l}</option>`).join('')}</select>` : TYPES[k.type] || 'Other'}</dd>
+    <dt>${ic('flag')}Priority</dt><dd>${editable ? `<select data-p="priority" aria-label="Priority">${[['low', 'Low'], ['normal', 'Normal'], ['high', 'Rush']].map(([v, l]) => `<option value="${v}" ${v === (k.priority || 'normal') ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ({ low: 'Low', normal: 'Normal', high: 'Rush' })[k.priority || 'normal']}</dd>
+    <dt>${ic('cal')}Needed by</dt><dd>${editable ? `<input type="date" data-p="due" value="${k.due || ''}" aria-label="Needed by">` : k.due ? dueText(k.due) : 'No date'}</dd>
+    <dt>${ic('user')}Requested by</dt><dd>${avatar(k.by, 'av" style="width:24px;height:24px;font-size:10px')}${h(k.by)} · ${new Date(k.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</dd>
+    ${k.round ? `<dt>${ic('round')}Revisions</dt><dd>Round ${k.round + 1}</dd>` : ''}
+  </dl>
+  <h4 class="h">Details</h4>${editable ? `<textarea class="d-body" placeholder="Add details" aria-label="Details">${h(k.body)}</textarea>` : `<div class="d-body">${h(k.body)}</div>`}
+  <h4 class="h">Deliverables ${its.length ? `<em>${its.filter(i => i.done).length} of ${its.length} done</em>` : ''}</h4>
+  <div class="checks">${its.map(i => `<label class="check"><input type="checkbox" data-item="${i.id}" ${i.done ? 'checked' : ''}><span>${h(i.text)}</span>${editable ? `<button type="button" class="ic rm" data-rm="${i.id}" aria-label="Remove">${ic('x')}</button>` : ''}</label>`).join('')}${editable ? `<div class="addcheck"><input placeholder="Add a deliverable" aria-label="Add a deliverable" enterkeyhint="done"><button type="button" class="btn sm">Add</button></div>` : its.length ? '' : '<p class="muted" style="padding:10px 12px">No checklist for this one.</p>'}</div>
+  ${work.length ? `<h4 class="h">From Nate <em>${work.length} file${work.length > 1 ? 's' : ''}</em></h4>${verHtml(vers[0])}${vers.length > 1 ? `<details class="olds"><summary>Earlier versions (${vers.length - 1})</summary>${vers.slice(1).map(verHtml).join('')}</details>` : ''}` : ''}
+  ${refs.length ? `<h4 class="h">References <em>${refs.length}</em></h4><div class="files">${refs.map(f => fileHtml(f)).join('')}</div>` : ''}
+  <h4 class="h">Conversation</h4><div class="thread"></div>
+  ${admin ? `<div style="margin-top:30px"><button class="btn sm ghost del" style="color:#c2310c">${ic('trash')}Delete project</button></div>` : ''}`;
+  drawThread(k); wireFiles(el, k);
+  const save = async patch => { try { const r = await api('update', { client: cid, id: k.id, patch }); const i = B.cards.findIndex(c => c.id === r.card.id); B.cards[i] = r.card; render() } catch (e) { toast(e.message) } };
+  $$('.status button', el).forEach(b => b.onclick = () => admin && b.dataset.s !== k.status && move(k, b.dataset.s));
+  $('.status .on', el)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const grow = x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 'px' };
+  const t = $('textarea.d-title', el), d = $('textarea.d-body', el);
+  [t, d].forEach(x => x && (requestAnimationFrame(() => grow(x)), x.addEventListener('input', () => grow(x))));
+  t?.addEventListener('change', () => { const v = t.value.trim(); if (v && v !== k.title) { k.title = v; save({ title: v }) } });
+  t?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur() } });
+  d?.addEventListener('change', () => { if (d.value !== k.body) { k.body = d.value; save({ body: d.value }) } });
+  $$('[data-p]', el).forEach(x => x.onchange = () => { k[x.dataset.p] = x.value; save({ [x.dataset.p]: x.value }) });
+  $$('[data-item]', el).forEach(x => x.onchange = () => { const it = k.items.find(i => i.id === x.dataset.item); it.done = x.checked; buzz(5); save({ items: k.items }) });
+  $$('[data-rm]', el).forEach(x => x.onclick = e => { e.preventDefault(); k.items = k.items.filter(i => i.id !== x.dataset.rm); refreshDetail(true); save({ items: k.items }) });
+  const ai = $('.addcheck input', el); if (ai) { const add = () => { const v = ai.value.trim(); if (!v) return; k.items = [...(k.items || []), { id: Math.random().toString(36).slice(2, 8), text: v, done: false }]; save({ items: k.items }); refreshDetail(true); $('.addcheck input', el)?.focus() }; $('.addcheck .btn', el).onclick = add; ai.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add() } } }
+  $('[data-view]', el) && ($('[data-view]', el).onclick = () => view1(k.files.filter(isImg), cover.p));
+  $('.ok', el) && ($('.ok', el).onclick = () => { move(k, 'done'); buzz([10, 40, 10]) });
+  $('.ch', el) && ($('.ch', el).onclick = () => { requestChanges(k); const ta = $('.composer textarea', detail.el); ta.placeholder = 'What should Nate change?'; ta.focus() });
+  $('.del', el) && ($('.del', el).onclick = async () => { if (!confirm('Delete this project, its files list and conversation? This can’t be undone.')) return; try { await api('remove', { client: cid, id: k.id }); B.cards = B.cards.filter(c => c.id !== k.id); detail.close(); render(); toast('Deleted') } catch (e) { toast(e.message) } });
+  if (firstTime) body.scrollTop = 0; else if (atEnd) body.scrollTop = body.scrollHeight;
+}
+const EMO = ['🔥', '❤️', '👍', '🙏', '😂', '👀'];
+function drawThread(k) {
+  const t = $('.thread', detail?.el); if (!t) return; const mine = myName();
+  t.innerHTML = k.comments.length ? k.comments.map(c => c.sys ? `<div class="sys"><b>${h(c.by === mine ? 'You' : c.by)}</b> ${h(c.text)} · ${ago(c.at)}</div>`
+    : `<div class="msg ${c.by === mine ? 'me' : ''}">${avatar(c.by)}<div class="who2"><div class="bub"><small>${c.by === mine ? 'You' : h(c.by)} · ${ago(c.at)}</small>${c.text ? `<p>${linkify(h(c.text))}</p>` : ''}${c.files?.length ? `<div class="files">${c.files.map(p => k.files.find(f => f.p === p)).filter(Boolean).map(f => fileHtml(f, { small: true })).join('')}</div>` : ''}</div>
+      <div class="res">${Object.entries(c.re || {}).map(([e, who]) => `<button data-re="${e}" data-cm="${c.id}" class="${who.includes(mine) ? 'mine' : ''}" title="${h(who.join(', '))}">${e} ${who.length}</button>`).join('')}<button class="addr" data-addr="${c.id}" aria-label="React">${ic('smile')}</button></div></div></div>`).join('')
+    : `<p class="sys">No messages yet. Questions and updates go here.</p>`;
+  wireFiles(t, k);
+  const react = async (cm, e) => { try { const r = await api('react', { client: cid, id: k.id, comment: cm, emoji: e }); const i = B.cards.findIndex(c => c.id === k.id); B.cards[i] = r.card; drawThread(r.card); buzz(5) } catch (err) { toast(err.message) } };
+  $$('[data-re]', t).forEach(b => b.onclick = () => react(b.dataset.cm, b.dataset.re));
+  $$('[data-addr]', t).forEach(b => b.onclick = e => menu(e.currentTarget, EMO.map(x => ['', x, () => react(b.dataset.addr, x)]), 'emoji'));
+}
+const linkify = s => s.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+function fileHtml(f, o = {}) {
+  const canX = !o.small && !o.noX && (me.role === 'admin' || (!f.work && f.by === me.name));
+  return `<div class="file" data-p="${h(f.p)}"><button class="open" type="button"><div class="pv" ${isImg(f) ? `style="background-image:url('${fileUrl(f.p)}')"` : ''}>${isImg(f) ? '' : ext(f.name)}</div><div class="nm">${h(f.name)}${o.small ? '' : `<small>${size(f.size)}${f.at ? ' · ' + ago(f.at) : ''}</small>`}</div></button>${o.badge ? `<span class="badge">${o.badge}</span>` : ''}${o.star ? `<button class="x" style="right:38px" data-star aria-label="Use as cover" title="Use as cover">${ic('star')}</button>` : ''}${canX ? `<button class="x" data-x aria-label="Remove ${h(f.name)}">${ic('x')}</button>` : ''}</div>`;
+}
+function wireFiles(root, k, list, o = {}) {
+  $$('.file[data-p]', root).forEach(el => {
+    const p = el.dataset.p, kk = k || B.cards.find(c => c.files.some(f => f.p === p)), f = (kk?.files || list || []).find(x => x.p === p) || (list || []).find(x => x.p === p); if (!f) return;
+    $('.open', el).onclick = () => isImg(f) ? view1((list || kk?.files || [f]).filter(isImg), p) : open(fileUrl(p, { n: f.name }), '_blank');
+    const x = $('[data-x]', el); if (x && kk && !o.kit) x.onclick = async e => { e.stopPropagation(); if (!confirm(`Remove ${f.name}?`)) return; try { swap((await api('removeFile', { client: cid, id: kk.id, p })).card) } catch (err) { toast(err.message) } };
+    const st = $('[data-star]', el); if (st && kk) st.onclick = async e => { e.stopPropagation(); try { swap((await api('update', { client: cid, id: kk.id, patch: { cover: p } })).card); toast('Cover updated') } catch (err) { toast(err.message) } };
+  });
+}
+// full screen images, with swipe and arrows
+function view1(list, p) {
+  let i = Math.max(0, list.findIndex(f => f.p === p)); if (!list.length) return;
+  const v = document.createElement('div'); v.className = 'viewer'; v.setAttribute('role', 'dialog');
+  const draw = () => { const f = list[i]; v.setAttribute('aria-label', f.name); v.innerHTML = `<div class="bar"><span>${h(f.name)}<small>${list.length > 1 ? `${i + 1} of ${list.length}` : ''}</small></span><a class="ic" href="${fileUrl(f.p, { n: f.name, dl: 1 })}" aria-label="Download">${ic('dl')}</a><button class="ic cl" aria-label="Close">${ic('x')}</button></div><img src="${fileUrl(f.p)}" alt="${h(f.name)}">${list.length > 1 ? `<button class="nav2 p" aria-label="Previous">${ic('left')}</button><button class="nav2 n" aria-label="Next">${ic('right')}</button>` : ''}`;
+    $('.cl', v).onclick = () => v.remove(); $('.p', v) && ($('.p', v).onclick = e => { e.stopPropagation(); i = (i - 1 + list.length) % list.length; draw() }); $('.n', v) && ($('.n', v).onclick = e => { e.stopPropagation(); i = (i + 1) % list.length; draw() }) };
+  v.onclick = e => { if (e.target === v) v.remove() }; draw(); document.body.append(v);
+  let x0 = null; v.addEventListener('touchstart', e => { if (e.touches.length === 1) x0 = e.touches[0].clientX }, { passive: true });
+  v.addEventListener('touchend', e => { if (x0 == null || list.length < 2) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; draw(); buzz(4) } });
+  const key = e => { if (!v.isConnected) return removeEventListener('keydown', key); if (e.key === 'ArrowRight') { i = (i + 1) % list.length; draw() } if (e.key === 'ArrowLeft') { i = (i - 1 + list.length) % list.length; draw() } }; addEventListener('keydown', key);
+}
+
+// ---------- Nate: clients
+function openClients() {
+  const s = sheet({ title: 'Clients', body: `<div class="clients">${me.clients.map(c => `<button class="crow" data-id="${c.id}"><span class="lg" style="color:${c.color}">${logoHtml(c)}</span><span style="flex:1"><b>${h(c.name)}</b><small>nategoyco.com/client/${h(c.slug)} · ${c.people.length} ${c.people.length === 1 ? 'person' : 'people'}</small></span>${ic('right')}</button>`).join('') || '<p class="sys">No clients yet.</p>'}</div>`, foot: `<button class="btn brand" style="width:100%">${ic('plus')}Add a client</button>` });
+  $$('.crow', s.el).forEach(b => b.onclick = () => { s.close(); editClient(me.clients.find(c => c.id === b.dataset.id)) });
+  $('.sh-foot .btn', s.el).onclick = () => { s.close(); editClient() };
+}
+const SW = ['#5b4ce6', '#1e6fff', '#0e9f8f', '#1f9d55', '#f0a400', '#ff4a14', '#d43f8d', '#17142a'];
+function editClient(c) {
+  c = c ? structuredClone(c) : { name: '', color: '#5b4ce6', people: [{ name: '', email: '' }] };
+  const s = sheet({ title: c.id ? 'Client settings' : 'New client', full: true, body: `<form class="ec" autocomplete="off">
+  <label class="l" style="margin-top:4px">Logo</label><div class="logo-pick"><span class="lg">${logoHtml(c)}</span><button type="button" class="btn sm up">${c.logo ? 'Change' : 'Upload'} logo</button>${c.logo ? '<button type="button" class="btn sm ghost rm">Remove</button>' : ''}</div>
+  <label class="l" for="cn">Name</label><input class="f" id="cn" name="name" value="${h(c.name)}" placeholder="Brave Church" required>
+  <label class="l" for="cs">Portal link</label><div style="display:flex;align-items:center;gap:6px"><span style="color:var(--dim);white-space:nowrap;font-size:14px">nategoyco.com/client/</span><input class="f" id="cs" name="slug" value="${h(c.slug || '')}" placeholder="brave" autocapitalize="off"></div>
+  <label class="l">Brand colour <small>(the whole portal takes this on)</small></label><div class="swatches">${SW.map(x => `<button type="button" data-c="${x}" style="background:${x}" aria-label="${x}" class="${x === c.color ? 'on' : ''}"></button>`).join('')}<input type="color" value="${c.color}" aria-label="Custom colour"></div>
+  <label class="l">People who can sign in</label><div class="people"></div><button type="button" class="btn sm ghost addp" style="margin-top:6px">${ic('plus')}Add a person</button>
+  <p class="muted" style="margin-top:14px">Save, then send each person their invite link. They set their own password with it.</p></form>`, foot: `<button class="btn brand" style="width:100%">Save</button>` });
+  const f = $('form', s.el), pp = $('.people', s.el);
+  const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? `<button type="button" class="ic inv" aria-label="Send invite link to ${h(p.name || p.email)}" title="Send invite link">${ic('link')}</button>` : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
+    $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => invite(c, c.people[i]) }) };
+  c.people0 = (c.people || []).map(p => ({ ...p })); drawPeople();
+  $('.addp', s.el).onclick = () => { c.people.push({ name: '', email: '' }); drawPeople(); $$('.person input', pp).at(-2).focus() };
+  $$('.swatches button', s.el).forEach(b => b.onclick = () => { c.color = b.dataset.c; $$('.swatches button', s.el).forEach(x => x.classList.toggle('on', x === b)); $('.swatches input', s.el).value = c.color });
+  $('.swatches input', s.el).oninput = e => { c.color = e.target.value; $$('.swatches button', s.el).forEach(x => x.classList.remove('on')) };
+  $('.up', s.el).onclick = async () => {
+    const [file] = await picker(false, 'image/*'); if (!file) return;
+    if (!c.id && !(await saveClient(c, f, true))) return;
+    const b = $('.up', s.el); b.disabled = true; b.textContent = 'Uploading…';
+    try { const r = await send(file, 'brand', null, c.id); c.logo = r.p; $('.logo-pick .lg', s.el).innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; b.textContent = 'Change logo' } catch { toast('Couldn’t upload the logo'); b.textContent = 'Upload logo' } b.disabled = false;
+  };
+  $('.rm', s.el) && ($('.rm', s.el).onclick = () => { c.logo = null; $('.logo-pick .lg', s.el).textContent = initials(f.name.value) });
+  $('.sh-foot .btn', s.el).onclick = async () => { if (await saveClient(c, f)) { s.close(); go(c.id) } };
+}
+async function saveClient(c, f, quiet) {
+  if (!f.name.value.trim()) { f.name.focus(); toast('Give the client a name'); return false }
+  try {
+    const r = await api('saveClient', { client: { id: c.id, name: f.name.value, slug: f.slug.value, color: c.color, logo: c.logo ?? null, people: c.people.filter(p => p.email.trim()) } });
+    Object.assign(c, r.client); c.people0 = r.client.people.map(p => ({ ...p }));
+    const i = me.clients.findIndex(x => x.id === r.client.id); if (i >= 0) me.clients[i] = r.client; else me.clients.push(r.client);
+    if (!quiet) toast('Saved'); if (c.id === cid) { B.client = r.client; setBrand(r.client); render() } return true;
+  } catch (e) { toast(e.message); return false }
+}
+async function invite(c, p) {
+  try { const { link } = await api('inviteLink', { client: c.id, email: p.email });
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: `${c.name} portal`, text: `Hi ${first(p.name)}, here’s your link to the ${c.name} portal. Set a password and you’re in.`, url: link }).catch(() => {});
+    else { await navigator.clipboard.writeText(link); toast('Invite link copied') }
+  } catch (e) { toast(e.message) }
+}
+
+boot();
