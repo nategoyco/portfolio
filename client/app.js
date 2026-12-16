@@ -165,8 +165,8 @@ function shell() {
   const admin = me.role === 'admin';
   $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="sidein">
     <button class="brandrow ${admin ? 'switch' : ''}" data-switch><span class="logo"></span><span><b></b><small></small></span>${admin ? ic('chev', 'chev') : ''}</button>
+    <button class="newbig" data-new>${ic('plus')}New request<kbd>N</kbd></button>
     ${[['home', 'home', 'Home'], ['projects', 'grid', 'Projects']].map(([v, i, l]) => `<button class="navi" data-v="${v}">${ic(i)}${l}</button>`).join('')}
-    <button class="navi newb" data-new>${ic('pluscirc')}New request</button>
     ${[['files', 'folder', 'Files'], ['inbox', 'inbox', 'Inbox'], ['brand', 'palette', 'Brand kit']].map(([v, i, l]) => `<button class="navi" data-v="${v}">${ic(i)}${l}</button>`).join('')}
     ${admin ? `<hr><button class="navi" data-v="overview">${ic('layout')}All clients</button><button class="navi" data-clients>${ic('users')}Manage clients</button>` : ''}
     <div class="grow"></div><button class="navi" data-v="settings">${ic('gear')}Settings</button><button class="meb" data-me>${avatar(myName())}<span><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><small>${admin ? 'Studio' : h(me.email)}</small></span></button>
@@ -707,7 +707,7 @@ async function saveClient(c, f, quiet) {
 boot();
 
 // ---------- labels that roll letter by letter on hover, the same as the buttons on nategoyco.com
-const ROLL = '.btn,.chip,.navi,.more,h2.sec .more';
+const ROLL = '.btn,.chip,.navi,.newbig,.more,h2.sec .more';
 function roll(el) {
   if (el.rolls || el.closest('.menu')) return; el.rolls = 1;
   const tn = [...el.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) return;
@@ -864,3 +864,6 @@ function settingsView(m) {
     $('.pwf', m).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; try { await api('changePassword', { current: f.cur.value, next: f.nw.value }); f.reset(); toast('Password changed') } catch (err) { toast(err.message); buzz(30) } b.disabled = false };
   }
 }
+
+// press N anywhere (outside a text box) to start a new request
+addEventListener('keydown', e => { if (e.key.toLowerCase() !== 'n' || e.metaKey || e.ctrlKey || e.altKey || !me || !cid || $('.sheet') || $('.viewer') || $('.tour') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return; e.preventDefault(); newRequest() });

@@ -672,3 +672,11 @@ html[data-theme=dark] .panel .seg button.on{background:#262624}
 .file:has(.x) .kindb{right:40px}
 .viewer .alt video{width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100svh - 96px - var(--sat) - var(--sab));object-fit:contain;display:block}
 @media(min-width:900px){.viewer .alt video{max-width:calc(100vw - 160px)}}
+
+/* the New request button in the sidebar stands apart */
+.newbig{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:6px 0 10px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:500;font-size:15px;box-shadow:0 8px 24px #0000002e;transition:transform .5s var(--out),box-shadow .5s var(--out),background .3s}
+.newbig svg.i{width:19px;height:19px}
+.newbig:hover{transform:translateY(-2px);box-shadow:0 14px 32px #0000003d}
+.newbig:active{transform:scale(.97);transition-duration:.15s}
+.newbig kbd{font:500 11px Inter,sans-serif;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--bg) 18%,transparent);display:grid;place-items:center;margin-left:2px;opacity:.75}
+html[data-theme=dark] .newbig{box-shadow:0 8px 30px #ffffff14}
