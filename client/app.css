@@ -434,3 +434,43 @@ details.olds summary{color:var(--ink);text-decoration:underline;text-underline-o
 /* covers without artwork: black like the site, with a glow in the client's colour */
 .tile .cover.gen{background:radial-gradient(120% 95% at 85% 115%,color-mix(in srgb,var(--client) 75%,transparent),transparent 62%),#0d0d0c}
 .tile .cover.gen span,.tile .cover.gen svg.i{color:#f4f4f1}
+
+/* ---------- motion from nategoyco.com: blur-in reveals and letter-rolling labels */
+:root{--out:cubic-bezier(.075,.82,.165,1);--roll:cubic-bezier(.16,.8,.3,1)}
+@keyframes focus{from{opacity:0;filter:blur(18px);transform:translateY(.35em) scale(.97)}}
+@keyframes rise{from{translate:0 40px;scale:.97;opacity:0;filter:blur(14px)}}
+@keyframes pop{from{opacity:0;filter:blur(10px);transform:translateY(16px) scale(.97)}}
+main{animation:none}
+main>*{animation:rise .9s var(--ease) backwards}
+main>*:nth-child(1){animation-delay:.02s}main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.14s}main>*:nth-child(4){animation-delay:.2s}main>*:nth-child(5){animation-delay:.26s}main>*:nth-child(6){animation-delay:.32s}main>*:nth-child(n+7){animation-delay:.38s}
+h1.big,.gbox h1{animation:focus 1.1s var(--ease) .05s backwards}
+h1.big .bl{display:inline-block;animation:focus 1.3s var(--ease) .25s backwards}
+.tile,.ask,.stat,.ovc,.ev,.fgroup .file{animation:pop .8s var(--ease) backwards}
+.tiles>*:nth-child(2),.stats>*:nth-child(2),.asks>*:nth-child(2),.ov>*:nth-child(2){animation-delay:.06s}.tiles>*:nth-child(3),.stats>*:nth-child(3),.ov>*:nth-child(3){animation-delay:.12s}.tiles>*:nth-child(4),.stats>*:nth-child(4),.ov>*:nth-child(4){animation-delay:.18s}.tiles>*:nth-child(5),.stats>*:nth-child(5){animation-delay:.24s}.tiles>*:nth-child(n+6){animation-delay:.3s}
+.feed>*:nth-child(n+2){animation-delay:.05s}.feed>*:nth-child(n+4){animation-delay:.1s}.feed>*:nth-child(n+7){animation-delay:.15s}
+.sheet .sh-body>*{animation:rise .8s var(--ease) .12s backwards}
+.sheet .dt>*{animation:pop .8s var(--ease) backwards}.sheet .dt>*:nth-child(2){animation-delay:.08s}.sheet .dt>*:nth-child(3){animation-delay:.12s}.sheet .dt>*:nth-child(n+4){animation-delay:.16s}
+.scrim.on{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.scrim{transition:background .5s var(--ease),backdrop-filter .5s var(--ease),-webkit-backdrop-filter .5s var(--ease)}
+.menu{animation:menu .45s var(--ease)}@keyframes menu{from{opacity:0;filter:blur(8px);transform:scale(.96) translateY(-6px)}}
+.toast{filter:blur(8px);transition:.5s var(--ease)}.toast.on{filter:blur(0)}
+.viewer img{animation:focus .7s var(--ease)}
+/* pictures ease in slowly on hover, like the work covers */
+.tile .cover{transition:filter .6s var(--out)}.tile:hover .cover{filter:brightness(1.04)}
+.tile .cover,.file .pv,.ask .th{background-size:cover;transition:background-size 1.2s var(--out)}
+.tile{transition:transform .9s var(--out)}.tile:hover{transform:translateY(-4px)}.tile:active{transform:scale(.98);transition-duration:.2s}
+.btn,.chip,.navi,.types button,.presets button,.seg button,.status button{transition:transform .5s var(--out),background .4s var(--out),color .4s var(--out),box-shadow .4s var(--out)}
+.btn:active,.chip:active,.navi:active,.presets button:active,.status button:active{transform:scale(.96);transition-duration:.15s}
+/* rolling labels */
+.roll{position:relative;display:inline-flex}
+l-a,l-b{display:flex;white-space:pre;transition:scale 1s var(--roll)}
+l-b{position:absolute;inset:0;align-items:center}
+l-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+l-a s,l-b s{display:block;text-decoration:none;transition:transform .7s var(--roll),filter .7s var(--roll),opacity 1s var(--roll);--d:0s;transition-delay:calc(var(--d) + var(--i)*.01s),calc(var(--d) + var(--i)*.01s),calc(var(--d) + var(--i)*.02s)}
+l-a s{--d:.1s}
+l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:blur(4px)}
+.on-roll l-a s{--d:0s;opacity:0;transform:translateY(-6px) rotateX(80deg);filter:blur(4px)}
+.on-roll l-b s{--d:.1s;opacity:1;transform:none;filter:blur(0)}
+.on-roll l-a,.on-roll l-b{scale:1.025}
+.on-roll:active l-a,.on-roll:active l-b{scale:.975}
+@media(prefers-reduced-motion:reduce){main>*,h1.big,h1.big .bl,.tile,.ask,.stat,.ovc,.ev,.sheet .sh-body>*,.sheet .dt>*{animation:none!important}l-a s,l-b s{transition:none!important}}

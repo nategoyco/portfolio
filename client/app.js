@@ -611,3 +611,19 @@ async function invite(c, p) {
 }
 
 boot();
+
+// ---------- labels that roll letter by letter on hover, the same as the buttons on nategoyco.com
+const ROLL = '.btn,.chip,.navi,.more,h2.sec .more';
+function roll(el) {
+  if (el.rolls || el.closest('.menu')) return; el.rolls = 1;
+  const tn = [...el.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) return;
+  const t = tn.textContent.trim(), cut = x => [...x].map((c, i) => `<s style="--i:${i}">${h(c)}</s>`).join('');
+  const w = document.createElement('span'); w.className = 'roll'; w.innerHTML = `<l-t>${h(t)}</l-t><l-a aria-hidden="true">${cut(t)}</l-a><l-b aria-hidden="true">${cut(el.dataset.next || t)}</l-b>`;
+  tn.replaceWith(w);
+  const set = v => el.classList.toggle('on-roll', v);
+  el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') set(true) }); el.addEventListener('pointerleave', () => set(el.matches(':focus-visible')));
+  el.addEventListener('focus', () => { if (el.matches(':focus-visible')) set(true) }); el.addEventListener('blur', () => set(false));
+}
+const rollAll = root => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; (root.matches?.(ROLL) ? [root] : []).concat($$(ROLL, root)).forEach(roll) };
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && rollAll(n)))).observe(document.body, { childList: true, subtree: true });
+rollAll(document.body);
