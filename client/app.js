@@ -15,6 +15,7 @@ const I = {
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  minus: '<path d="M5 12h14"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.8"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>', user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   round: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', cols: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4" height="7" rx="1.5"/>',
@@ -558,16 +559,39 @@ function wireFiles(root, k, list, o = {}) {
     const st = $('[data-star]', el); if (st && kk) st.onclick = async e => { e.stopPropagation(); try { swap((await api('update', { client: cid, id: kk.id, patch: { cover: p } })).card); toast('Cover updated') } catch (err) { toast(err.message) } };
   });
 }
-// full screen images, with swipe and arrows
+// full screen images: the whole picture fits the screen. Double tap, pinch, scroll or use + to zoom, drag to look around, swipe for the next one
 function view1(list, p) {
   let i = Math.max(0, list.findIndex(f => f.p === p)); if (!list.length) return;
   const v = document.createElement('div'); v.className = 'viewer'; v.setAttribute('role', 'dialog');
-  const draw = () => { const f = list[i]; v.setAttribute('aria-label', f.name); v.innerHTML = `<div class="bar"><span>${h(f.name)}<small>${list.length > 1 ? `${i + 1} of ${list.length}` : ''}</small></span><a class="ic" href="${fileUrl(f.p, { n: f.name, dl: 1 })}" aria-label="Download">${ic('dl')}</a><button class="ic cl" aria-label="Close">${ic('x')}</button></div><img src="${fileUrl(f.p)}" alt="${h(f.name)}">${list.length > 1 ? `<button class="nav2 p" aria-label="Previous">${ic('left')}</button><button class="nav2 n" aria-label="Next">${ic('right')}</button>` : ''}`;
-    $('.cl', v).onclick = () => v.remove(); $('.p', v) && ($('.p', v).onclick = e => { e.stopPropagation(); i = (i - 1 + list.length) % list.length; draw() }); $('.n', v) && ($('.n', v).onclick = e => { e.stopPropagation(); i = (i + 1) % list.length; draw() }) };
-  v.onclick = e => { if (e.target === v) v.remove() }; draw(); document.body.append(v);
-  let x0 = null; v.addEventListener('touchstart', e => { if (e.touches.length === 1) x0 = e.touches[0].clientX }, { passive: true });
-  v.addEventListener('touchend', e => { if (x0 == null || list.length < 2) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; draw(); buzz(4) } });
-  const key = e => { if (!v.isConnected) return removeEventListener('keydown', key); if (e.key === 'ArrowRight') { i = (i + 1) % list.length; draw() } if (e.key === 'ArrowLeft') { i = (i - 1 + list.length) % list.length; draw() } }; addEventListener('keydown', key);
+  v.innerHTML = `<div class="bar"><span></span><button class="ic zo" aria-label="Zoom out">${ic('minus')}</button><button class="ic zi" aria-label="Zoom in">${ic('plus')}</button><a class="ic dlb" aria-label="Download">${ic('dl')}</a><button class="ic cl" aria-label="Close">${ic('x')}</button></div><div class="stagev"><img alt="" draggable="false"></div>${list.length > 1 ? `<button class="nav2 p" aria-label="Previous">${ic('left')}</button><button class="nav2 n" aria-label="Next">${ic('right')}</button>` : ''}<p class="vhint">Double tap to zoom</p>`;
+  const img = $('img', v), stage = $('.stagev', v); let z = 1, x = 0, y = 0;
+  const clampXY = () => { const r = stage.getBoundingClientRect(), w = img.offsetWidth * z, h0 = img.offsetHeight * z, mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h0 - r.height) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)) };
+  const apply = (anim) => { clampXY(); img.style.transition = anim ? 'transform .45s cubic-bezier(.16,1,.3,1)' : 'none'; img.style.transform = `translate(${x}px,${y}px) scale(${z})`; v.classList.toggle('zoomed', z > 1.01); img.style.cursor = z > 1.01 ? 'grab' : 'zoom-in' };
+  // zoom toward a point on screen
+  const zoomAt = (nz, cx, cy, anim) => { nz = Math.max(1, Math.min(6, nz)); const r = stage.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); x = ox - (ox - x) * nz / z; y = oy - (oy - y) * nz / z; z = nz; if (z === 1) { x = 0; y = 0 } apply(anim) };
+  const center = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] };
+  const draw = () => { const f = list[i]; z = 1; x = 0; y = 0; apply(); v.setAttribute('aria-label', f.name); $('.bar span', v).innerHTML = `${h(f.name)}<small>${list.length > 1 ? `${i + 1} of ${list.length}` : ''}</small>`; $('.dlb', v).href = fileUrl(f.p, { n: f.name, dl: 1 }); img.src = fileUrl(f.p); img.alt = f.name };
+  const step = d => { i = (i + d + list.length) % list.length; draw(); buzz(4) };
+  $('.cl', v).onclick = () => close(); $('.zi', v).onclick = () => zoomAt(z * 1.6, ...center(), true); $('.zo', v).onclick = () => zoomAt(z / 1.6, ...center(), true);
+  $('.p', v) && ($('.p', v).onclick = e => { e.stopPropagation(); step(-1) }); $('.n', v) && ($('.n', v).onclick = e => { e.stopPropagation(); step(1) });
+  stage.addEventListener('dblclick', e => zoomAt(z > 1.01 ? 1 : 2.5, e.clientX, e.clientY, true));
+  stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), e.clientX, e.clientY) }, { passive: false });
+  // fingers and mouse: one to drag (or swipe), two to pinch
+  const pts = new Map(); let start = null, lastTap = 0, moved = false;
+  stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; const ps = [...pts.values()];
+    start = ps.length === 2 ? { d: Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), z, mid: [(ps[0][0] + ps[1][0]) / 2, (ps[0][1] + ps[1][1]) / 2] } : { px: e.clientX, py: e.clientY, x, y }; if (z > 1.01) img.style.cursor = 'grabbing' });
+  stage.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const ps = [...pts.values()];
+    if (ps.length === 2 && start?.d) { const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]); moved = true; zoomAt(start.z * d / start.d, ...start.mid) }
+    else if (ps.length === 1 && start && 'px' in start) { const dx = e.clientX - start.px, dy = e.clientY - start.py; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; if (z > 1.01) { x = start.x + dx; y = start.y + dy; apply() } else { img.style.transition = 'none'; img.style.transform = `translateX(${dx}px)`; img.style.opacity = 1 - Math.min(.5, Math.abs(dx) / 600) } } });
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); img.style.opacity = '';
+    if (start && 'px' in start && z <= 1.01) { const dx = e.clientX - start.px; if (Math.abs(dx) > 70 && list.length > 1) step(dx < 0 ? 1 : -1); else apply(true) }
+    if (!moved && e.pointerType === 'touch') { const n = Date.now(); if (n - lastTap < 300) { zoomAt(z > 1.01 ? 1 : 2.5, e.clientX, e.clientY, true); lastTap = 0 } else lastTap = n }
+    if (!pts.size) start = null; else { const [k, val] = [...pts.entries()][0]; start = { px: val[0], py: val[1], x, y } } if (z > 1.01) img.style.cursor = 'grab' };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  v.addEventListener('click', e => { if (e.target === v) close() });
+  const key = e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === '+' || e.key === '=') zoomAt(z * 1.6, ...center(), true); else if (e.key === '-') zoomAt(z / 1.6, ...center(), true); else if (e.key === '0') zoomAt(1, ...center(), true) };
+  const close = () => { removeEventListener('keydown', key); v.classList.add('out'); setTimeout(() => v.remove(), 250) };
+  addEventListener('keydown', key); document.body.append(v); draw();
 }
 
 // ---------- Nate: clients
