@@ -113,12 +113,12 @@ async function boot() {
   if (me.role === 'admin') { const pick = me.clients.find(c => c.slug === slug) || me.clients.find(c => c.id === store.get('last')) || me.clients[0]; cid = pick?.id || null; if (!cid) view = 'overview' }
   else { cid = me.client.id; if (slug !== me.client.slug) history.replaceState(null, '', '/client/' + me.client.slug + location.hash) }
   if (me.role !== 'admin' && view === 'overview') view = 'home';
-  shell(); if (cid) await load(true); else render();
+  shell(); if (cid) await load(true); else render(true);
   clearInterval(polling); polling = setInterval(() => { if (!document.hidden && cid && !$('.sheet')) load() }, 20000);
 }
 addEventListener('visibilitychange', () => { if (!document.hidden && cid && me) load() });
-addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'home'; if (v !== view) { view = v; render(); scrollTo(0, 0) } });
-function goView(v) { if (v === view) { scrollTo({ top: 0, behavior: motion() ? 'smooth' : 'auto' }); return } location.hash = v === 'home' ? '' : v; if (v === 'home') { view = 'home'; history.replaceState(null, '', location.pathname); render(); scrollTo(0, 0) } buzz(5) }
+addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'home'; if (v !== view) { view = v; render(true); scrollTo(0, 0) } });
+function goView(v) { if (v === view) { scrollTo({ top: 0, behavior: motion() ? 'smooth' : 'auto' }); return } location.hash = v === 'home' ? '' : v; if (v === 'home') { view = 'home'; history.replaceState(null, '', location.pathname); render(true); scrollTo(0, 0) } buzz(5) }
 
 async function load(first) {
   try {
@@ -126,7 +126,7 @@ async function load(first) {
     B = r; store.set('last', cid);
     if (first && me.role === 'admin' && slug !== r.client.slug) history.replaceState(null, '', '/client/' + r.client.slug + location.hash);
     setBrand(r.client); document.title = `${r.client.name} · Client portal`;
-    if (first || !$('main').contains(document.activeElement)) render(); else badges();
+    if (first) render(true); else if (!$('main').contains(document.activeElement)) render(); else badges();
     if (openId) refreshDetail();
   } catch (e) { if (first) toast(e.message) }
 }
@@ -162,8 +162,9 @@ function badges() {
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const c = B.client; $$('.brandrow').forEach(r => { $('.logo', r).innerHTML = c ? logoHtml(c) : ic('layout'); $('b', r).textContent = c ? c.name : 'All clients'; $('small', r).textContent = me.role === 'admin' ? 'Switch client' : 'with Nate Goyco' });
 }
-function render() {
-  const m = $('main'); if (!m) return; m.style.animation = 'none'; m.offsetHeight; m.style.animation = '';
+// pages animate in only when you open them; saving, ticking boxes and refreshes swap things in place
+function render(animate) {
+  const m = $('main'); if (!m) return; m.classList.toggle('anim', !!animate);
   if (!cid && view !== 'overview') view = 'overview';
   ({ home, projects, files: filesView, inbox, brand: brandView, overview }[view] || home)(m);
   badges();
@@ -360,6 +361,7 @@ function sheet({ title, body, foot, full, onClose, cls = '' }) {
   const el = document.createElement('section'); el.className = 'sheet ' + (full ? 'full ' : '') + cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title || 'Details');
   el.innerHTML = `<div class="grab"></div><div class="sh-head"><h2>${h(title || '')}</h2><button class="ic close" aria-label="Close">${ic('x')}</button></div><div class="sh-body">${body || ''}</div>${foot ? `<div class="sh-foot">${foot}</div>` : ''}`;
   document.body.append(scrim, el); const prev = document.activeElement;
+  el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 1400);
   requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
   const S0 = { el };
   const close = () => { if (!el.classList.contains('on')) return; scrim.classList.remove('on'); el.classList.remove('on'); el.style.transform = ''; sheetStack = sheetStack.filter(x => x !== S0); setTimeout(() => { scrim.remove(); el.remove() }, 450); onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
