@@ -15,7 +15,7 @@ const I = {
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
-  minus: '<path d="M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>', audio: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', type: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.8"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>', user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   round: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', cols: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4" height="7" rx="1.5"/>',
@@ -43,6 +43,30 @@ const PRESETS = {
 };
 const fileUrl = (p, o = {}) => '/api/portal?f=' + encodeURIComponent(p) + (o.n ? '&n=' + encodeURIComponent(o.n) : '') + (o.dl ? '&dl=1' : '');
 const isImg = f => /^image\/(png|jpe?g|gif|webp|avif)/.test(f.type || '') || /\.(png|jpe?g|gif|webp|avif)$/i.test(f.name || '');
+const isSvg = f => /svg/.test(f.type || '') || /\.svg$/i.test(f.name || '');
+// the picture to show for a file: its own image, or the preview made when it was uploaded
+const thumb = f => f?.pv ? fileUrl(f.pv) : f && (isImg(f) || isSvg(f)) ? fileUrl(f.p) : null;
+const hasThumb = f => !!thumb(f);
+let PV; const pvLib = () => PV ||= import('/client/preview.js');
+const kindOf = f => { const n = (f.name || '').toLowerCase(), t = f.type || '', e = n.split('.').pop();
+  if (isSvg(f)) return 'svg'; if (isImg(f) || /^(bmp)$/.test(e)) return 'image'; if (/^(heic|heif)$/.test(e)) return 'heic'; if (e === 'pdf' || t === 'application/pdf') return 'pdf'; if (e === 'ai') return 'ai';
+  if (/^(psd|psb)$/.test(e)) return 'psd'; if (/^video\//.test(t) || /^(mp4|mov|m4v|webm)$/.test(e)) return 'video'; if (/^audio\//.test(t) || /^(mp3|wav|m4a|aac|ogg|flac)$/.test(e)) return 'audio';
+  if (/^(otf|ttf|woff2?)$/.test(e)) return 'font'; if (/^text\//.test(t) || /^(txt|md|csv|json|srt|vtt)$/.test(e)) return 'text'; if (/^(zip|rar|7z)$/.test(e)) return 'zip'; return 'file' };
+const fileIcon = f => ({ pdf: 'file', ai: 'brand', psd: 'palette', video: 'video', audio: 'audio', font: 'type', text: 'file', zip: 'folder', heic: 'social' })[kindOf(f)] || 'file';
+const NEEDS_PV = new Set(['pdf', 'ai', 'psd', 'video', 'heic', 'font', 'svg']);
+// make a preview picture from a file on this device and store it next to the file
+async function previewFor(file, client = cid) {
+  const k = kindOf(file); if (!NEEDS_PV.has(k) && !(k === 'image' && file.size > 4e6)) return null;
+  try { const { makePreview } = await pvLib(); const blob = await makePreview(file); if (!blob) return null;
+    const r = await send(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.preview.webp', { type: 'image/webp' }), 'f', null, client); return r.p } catch { return null }
+}
+// a file uploaded before previews existed gets one the first time someone opens it
+async function backfill(f, canvasOrBlob) {
+  try { const blob = canvasOrBlob instanceof Blob ? canvasOrBlob : await new Promise(y => canvasOrBlob.toBlob(y, 'image/webp', .86)); if (!blob) return;
+    const card = B.cards.find(c => c.files.some(x => x.p === f.p)); const r = await send(new File([blob], (f.name || 'file').replace(/\.[^.]+$/, '') + '.preview.webp', { type: 'image/webp' }), 'f');
+    const res = await api('setPreview', { client: cid, id: card?.id || '', p: f.p, pv: r.p }); f.pv = r.p;
+    if (res.card) { const i = B.cards.findIndex(c => c.id === res.card.id); B.cards[i] = res.card } } catch {}
+}
 const ext = n => (String(n).split('.').pop() || 'file').slice(0, 4).toUpperCase();
 const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const ago = t => { const s = (Date.now() - t) / 1e3; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
@@ -201,7 +225,7 @@ function home(m) {
 }
 function askHtml(k) {
   const img = coverOf(k), ver = k.ver || 0;
-  return `<div class="ask"><button class="th" data-open="${k.id}" style="${img ? `background-image:url('${fileUrl(img.p)}')` : ''}" aria-label="Open ${h(k.title)}">${img ? '' : ic(k.type || 'other')}</button><div class="tx"><b>${ic('check')}${ver ? `Version ${ver} is ready` : 'Ready for your review'}</b><small>${h(k.title)} · ${TYPES[k.type] || 'Project'}</small>
+  return `<div class="ask"><button class="th" data-open="${k.id}" style="${img ? `background-image:url('${thumb(img)}')` : ''}" aria-label="Open ${h(k.title)}">${img ? '' : ic(k.type || 'other')}</button><div class="tx"><b>${ic('check')}${ver ? `Version ${ver} is ready` : 'Ready for your review'}</b><small>${h(k.title)} · ${TYPES[k.type] || 'Project'}</small>
   <div class="acts">${me.role === 'admin' ? `<button class="btn sm" data-open="${k.id}">Open</button>` : `<button class="btn brand sm" data-approve="${k.id}">Approve</button><button class="btn sm" data-changes="${k.id}">Request changes</button>`}</div></div></div>`;
 }
 function kitTeaser() {
@@ -210,12 +234,12 @@ function kitTeaser() {
 }
 
 // ---------- project tiles
-const coverOf = k => k.files.find(f => f.p === k.cover) || [...k.files].reverse().find(f => f.work && isImg(f)) || (k.files.find(f => isImg(f)) || null);
+const coverOf = k => k.files.find(f => f.p === k.cover) || [...k.files].reverse().find(f => f.work && hasThumb(f)) || (k.files.find(hasThumb) || null);
 function tileHtml(k) {
   const img = coverOf(k), its = k.items || [], dn = its.filter(i => i.done).length, d = k.status !== 'done' && k.due ? dueText(k.due) : '', late = k.status !== 'done' && k.due && dueIn(k.due) < 2;
   const people = [...new Set(['Nate', k.by, ...k.comments.filter(c => !c.sys).map(c => c.by)])].slice(0, 3);
   return `<button class="tile" data-open="${k.id}" data-id="${k.id}" draggable="${me.role === 'admin'}">
-  <div class="cover ${img ? '' : 'gen'}" ${img ? `style="background-image:url('${fileUrl(img.p)}')"` : ''}>${img ? '' : `${ic(k.type || 'other')}<span>${h(k.title)}</span>`}</div>
+  <div class="cover ${img ? '' : 'gen'}" ${img ? `style="background-image:url('${thumb(img)}')"` : ''}>${img ? '' : `${ic(k.type || 'other')}<span>${h(k.title)}</span>`}</div>
   ${unread(k) ? '<span class="dot">New</span>' : ''}
   <div class="body"><h3>${h(k.title)}</h3><span class="sub">${TYPES[k.type] || 'Project'}${d ? ` · <span style="${late ? 'color:#c2310c;font-weight:600' : ''}">Due ${d.toLowerCase() === 'today' || d.toLowerCase() === 'tomorrow' ? d.toLowerCase() : d}</span>` : ''}${k.priority === 'high' ? ' · <b style="color:#c2310c">Rush</b>' : ''}</span>
   ${its.length ? `<div class="prog"><span class="track" style="--w:${Math.round(dn / its.length * 100)}%"><i></i></span>${dn}/${its.length}</div>` : ''}
@@ -237,7 +261,7 @@ function projects(m) {
     const pb = $('.pbody', m), board = F.layout === 'board' && innerWidth >= 900;
     if (board) {
       const all = cards.filter(k => (F.t === 'all' || (k.type || 'other') === F.t) && (!q || (k.title + ' ' + k.body).toLowerCase().includes(q)));
-      pb.innerHTML = `<div class="kan">${ORDER.map(s => { const l = all.filter(k => k.status === s).sort((a, b) => b.updated - a.updated).slice(0, s === 'done' ? 12 : 99); return `<section class="col" data-s="${s}"><h4><i></i>${label(s)} <em>${all.filter(k => k.status === s).length}</em></h4>${l.map(k => { const img = coverOf(k); return `<button class="kcard" data-open="${k.id}" data-id="${k.id}" draggable="${admin}">${img ? `<span class="th" style="background-image:url('${fileUrl(img.p)}')"></span>` : ''}<b>${h(k.title)}</b><small>${TYPES[k.type] || 'Project'}${k.due && s !== 'done' ? ' · ' + dueText(k.due) : ''}${k.comments.filter(c => !c.sys).length ? ' · ' + k.comments.filter(c => !c.sys).length + ' messages' : ''}</small></button>` }).join('') || '<div class="empty" style="padding:20px">Nothing here</div>'}</section>` }).join('')}</div>`;
+      pb.innerHTML = `<div class="kan">${ORDER.map(s => { const l = all.filter(k => k.status === s).sort((a, b) => b.updated - a.updated).slice(0, s === 'done' ? 12 : 99); return `<section class="col" data-s="${s}"><h4><i></i>${label(s)} <em>${all.filter(k => k.status === s).length}</em></h4>${l.map(k => { const img = coverOf(k); return `<button class="kcard" data-open="${k.id}" data-id="${k.id}" draggable="${admin}">${img ? `<span class="th" style="background-image:url('${thumb(img)}')"></span>` : ''}<b>${h(k.title)}</b><small>${TYPES[k.type] || 'Project'}${k.due && s !== 'done' ? ' · ' + dueText(k.due) : ''}${k.comments.filter(c => !c.sys).length ? ' · ' + k.comments.filter(c => !c.sys).length + ' messages' : ''}</small></button>` }).join('') || '<div class="empty" style="padding:20px">Nothing here</div>'}</section>` }).join('')}</div>`;
       if (admin) { $$('[draggable=true]', pb).forEach(dragOn); $$('.col', pb).forEach(dropOn) }
     } else pb.innerHTML = list.length ? `<div class="tiles">${list.map(tileHtml).join('')}</div>` : `<div class="empty">${q || F.t !== 'all' ? 'Nothing matches that.' : F.s === 'review' ? (admin ? 'Nothing out for review.' : 'Nothing waiting on you. Nice.') : F.s === 'done' ? 'Finished projects show up here.' : 'No projects here yet.'}${!q && F.s === 'all' ? `<br><button class="btn brand" data-new2>${ic('plus')}New request</button>` : ''}</div>`;
     wireCommon(pb); $$('.viewtog button', m).forEach(b => b.classList.toggle('on', b.dataset.l === F.layout)); $('.chips.st', m).style.display = board ? 'none' : '';
@@ -279,7 +303,7 @@ function filesView(m) {
   <div class="tools"><label class="search">${ic('search')}<input type="search" placeholder="Search files" aria-label="Search files"></label><div class="chips">${[['all', 'All'], ['work', 'From Nate'], ['refs', admin ? 'From client' : 'Your uploads'], ['img', 'Images']].map(([v, l]) => `<button class="chip ${F.files === v ? 'on' : ''}" data-ff="${v}">${l}</button>`).join('')}</div></div><div class="fb"></div>`;
   const draw = () => {
     const q = ($('.search input', m).value || '').toLowerCase();
-    const list = all.filter(f => (F.files === 'all' || (F.files === 'work' ? f.work : F.files === 'refs' ? !f.work : isImg(f))) && (!q || (f.name + ' ' + f.k.title).toLowerCase().includes(q)));
+    const list = all.filter(f => (F.files === 'all' || (F.files === 'work' ? f.work : F.files === 'refs' ? !f.work : hasThumb(f))) && (!q || (f.name + ' ' + f.k.title).toLowerCase().includes(q)));
     const groups = new Map(); list.sort((a, b) => b.at - a.at).forEach(f => { if (!groups.has(f.k.id)) groups.set(f.k.id, []); groups.get(f.k.id).push(f) });
     $('.fb', m).innerHTML = groups.size ? [...groups.values()].map(g => `<section class="fgroup"><h3><button data-open="${g[0].k.id}">${h(g[0].k.title)}</button><small>${g.length} file${g.length > 1 ? 's' : ''}</small></h3><div class="files bigfiles">${g.map(f => fileHtml(f, { badge: f.work && f.v ? 'V' + f.v : '' })).join('')}</div></section>`).join('') : `<div class="empty">${all.length ? 'Nothing matches that.' : 'Files from your projects collect here.'}</div>`;
     wireCommon($('.fb', m)); $$('.fgroup', m).forEach(g => wireFiles(g, null, list));
@@ -298,10 +322,10 @@ function inbox(m) {
   <div class="feed">${evs.map(e => {
     const d = new Date(e.at), dk = d.toDateString(), lbl = dk === new Date().toDateString() ? 'Today' : dk === new Date(Date.now() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     const head = dk !== day ? (day = dk, `<div class="day">${lbl}</div>`) : '';
-    const who = e.by === myName() ? 'You' : h(e.by), fs = e.c?.files?.map(p => e.k.files.find(f => f.p === p)).filter(f => f && isImg(f)) || [];
+    const who = e.by === myName() ? 'You' : h(e.by), fs = e.c?.files?.map(p => e.k.files.find(f => f.p === p)).filter(f => f && hasThumb(f)) || [];
     const text = e.kind === 'new' ? `<p><b>${who}</b> requested <b>${h(e.k.title)}</b></p>` : e.kind === 'sys' ? `<p><b>${who}</b> ${h(e.c.text)} · <b>${h(e.k.title)}</b></p>` : `<p><b>${who}</b> ${e.c.files?.length && !e.c.text ? 'shared files on' : 'on'} <b>${h(e.k.title)}</b></p>${e.c.text ? `<q>${h(e.c.text)}</q>` : ''}`;
     const st = e.kind === 'sys' ? e.c.text.match(/review|approved|complete|started|changes|back/) : null;
-    return head + `<button class="ev ${e.at > last && e.by !== myName() ? 'new' : ''}" data-open="${e.k.id}">${e.kind === 'sys' ? `<span class="av sys" data-s="${e.k.status}">${ic(/approved|complete/.test(e.c.text) ? 'check' : /review/.test(e.c.text) ? 'star' : 'round')}</span>` : avatar(e.by)}<span class="tx">${text}${fs.length ? `<span class="th">${fs.slice(0, 4).map(f => `<span style="background-image:url('${fileUrl(f.p)}')"></span>`).join('')}</span>` : ''}<small>${ago(e.at)}</small></span></button>`;
+    return head + `<button class="ev ${e.at > last && e.by !== myName() ? 'new' : ''}" data-open="${e.k.id}">${e.kind === 'sys' ? `<span class="av sys" data-s="${e.k.status}">${ic(/approved|complete/.test(e.c.text) ? 'check' : /review/.test(e.c.text) ? 'star' : 'round')}</span>` : avatar(e.by)}<span class="tx">${text}${fs.length ? `<span class="th">${fs.slice(0, 4).map(f => `<span style="background-image:url('${thumb(f)}')"></span>`).join('')}</span>` : ''}<small>${ago(e.at)}</small></span></button>`;
   }).join('') || '<div class="empty">Nothing yet. Messages and updates land here.</div>'}</div>`;
   wireCommon(m); store.set('inbox:' + cid, Date.now()); setTimeout(badges, 50);
 }
@@ -416,7 +440,8 @@ function queue(box) {
     it.el.innerHTML = `<div class="pv" ${url ? `style="background-image:url('${url}')"` : ''}>${url ? '' : ext(file.name)}</div><div class="bar"><i></i></div><div class="nm">${h(file.name)}</div><button class="x" aria-label="Remove">${ic('x')}</button>`;
     $('.x', it.el).onclick = () => { items.splice(items.indexOf(it), 1); it.el.remove(); box.hidden = !items.length; box.dispatchEvent(new Event('change')) };
     box.append(it.el); box.hidden = false; items.push(it);
-    it.done = send(file, 'f', p => it.el.style.setProperty('--p', p + '%')).then(r => { $('.bar', it.el)?.remove(); return r }).catch(e => { it.el.style.opacity = .4; toast('Couldn’t upload ' + file.name); throw e });
+    const pvP = previewFor(file); if (!url) pvP.then(pv => { if (pv) { const pe = $('.pv', it.el); pe.style.backgroundImage = `url('${fileUrl(pv)}')`; pe.textContent = '' } });
+    it.done = Promise.all([send(file, 'f', p => it.el.style.setProperty('--p', p + '%')), pvP]).then(([r, pv]) => { $('.bar', it.el)?.remove(); return pv ? { ...r, pv } : r }).catch(e => { it.el.style.opacity = .4; toast('Couldn’t upload ' + file.name); throw e });
     box.dispatchEvent(new Event('change'));
   });
   return { add, items, all: async () => (await Promise.allSettled(items.map(i => i.done))).filter(r => r.status === 'fulfilled').map(r => r.value), clear: () => { items.length = 0; box.innerHTML = ''; box.hidden = true }, busy: () => items.length };
@@ -496,7 +521,7 @@ function refreshDetail(firstTime) {
   const work = k.files.filter(f => f.work), refs = k.files.filter(f => !f.work), cover = coverOf(k), its = k.items || [];
   const vers = [...new Set(work.map(f => f.v || 1))].sort((a, b) => b - a);
   const verHtml = v => { const fs = work.filter(f => (f.v || 1) === v), at = Math.max(...fs.map(f => f.at || 0)); return `<div class="ver"><header>Version ${v} ${v === vers[0] ? '<span class="latest">Latest</span>' : ''}<small>${at ? new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''} · ${fs.length} file${fs.length > 1 ? 's' : ''}</small></header><div class="files">${fs.map(f => fileHtml(f, { star: admin && isImg(f) })).join('')}</div></div>` };
-  el.innerHTML = `${cover && k.status !== 'req' ? `<div class="dcover" style="background-image:url('${fileUrl(cover.p)}')" data-view="${h(cover.p)}" role="img" aria-label="${h(cover.name)}"></div>` : ''}
+  el.innerHTML = `${cover && k.status !== 'req' ? `<div class="dcover" style="background-image:url('${thumb(cover)}')" data-view="${h(cover.p)}" role="img" aria-label="${h(cover.name)}"></div>` : ''}
   <div class="status ${admin ? 'can' : ''}" role="radiogroup" aria-label="Status">${ORDER.map(s => `<button data-s="${s}" class="${s === k.status ? 'on' : ''}" role="radio" aria-checked="${s === k.status}" ${admin ? '' : 'disabled'}><i></i>${label(s)}</button>`).join('')}</div>
   ${editable ? `<textarea class="d-title" rows="1" maxlength="140" aria-label="Title">${h(k.title)}</textarea>` : `<h2 class="d-title">${h(k.title)}</h2>`}
   ${k.status === 'review' && !admin ? `<div class="review"><b>${ic('star')}${k.ver ? `Version ${k.ver} is ready for you` : 'Ready for your review'}</b><p>Take a look at the files below. Approve it, or tell Nate what to change.</p><div><button class="btn brand ok">${ic('check')}Approve</button><button class="btn ch">Request changes</button></div></div>` : ''}
@@ -528,7 +553,7 @@ function refreshDetail(firstTime) {
   $$('[data-item]', el).forEach(x => x.onchange = () => { const it = k.items.find(i => i.id === x.dataset.item); it.done = x.checked; buzz(5); save({ items: k.items }) });
   $$('[data-rm]', el).forEach(x => x.onclick = e => { e.preventDefault(); k.items = k.items.filter(i => i.id !== x.dataset.rm); refreshDetail(true); save({ items: k.items }) });
   const ai = $('.addcheck input', el); if (ai) { const add = () => { const v = ai.value.trim(); if (!v) return; k.items = [...(k.items || []), { id: Math.random().toString(36).slice(2, 8), text: v, done: false }]; save({ items: k.items }); refreshDetail(true); $('.addcheck input', el)?.focus() }; $('.addcheck .btn', el).onclick = add; ai.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add() } } }
-  $('[data-view]', el) && ($('[data-view]', el).onclick = () => view1(k.files.filter(isImg), cover.p));
+  $('[data-view]', el) && ($('[data-view]', el).onclick = () => view1(k.files, cover.p));
   $('.ok', el) && ($('.ok', el).onclick = () => { move(k, 'done'); buzz([10, 40, 10]) });
   $('.ch', el) && ($('.ch', el).onclick = () => { requestChanges(k); const ta = $('.composer textarea', detail.el); ta.placeholder = 'What should Nate change?'; ta.focus() });
   $('.del', el) && ($('.del', el).onclick = async () => { if (!confirm('Delete this project, its files list and conversation? This can’t be undone.')) return; try { await api('remove', { client: cid, id: k.id }); B.cards = B.cards.filter(c => c.id !== k.id); detail.close(); render(); toast('Deleted') } catch (e) { toast(e.message) } });
@@ -549,12 +574,12 @@ function drawThread(k) {
 const linkify = s => s.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 function fileHtml(f, o = {}) {
   const canX = !o.small && !o.noX && (me.role === 'admin' || (!f.work && f.by === me.name));
-  return `<div class="file" data-p="${h(f.p)}"><button class="open" type="button"><div class="pv" ${isImg(f) ? `style="background-image:url('${fileUrl(f.p)}')"` : ''}>${isImg(f) ? '' : ext(f.name)}</div><div class="nm">${h(f.name)}${o.small ? '' : `<small>${size(f.size)}${f.at ? ' · ' + ago(f.at) : ''}</small>`}</div></button>${o.badge ? `<span class="badge">${o.badge}</span>` : ''}${o.star ? `<button class="x" style="right:38px" data-star aria-label="Use as cover" title="Use as cover">${ic('star')}</button>` : ''}${canX ? `<button class="x" data-x aria-label="Remove ${h(f.name)}">${ic('x')}</button>` : ''}</div>`;
+  return `<div class="file" data-p="${h(f.p)}"><button class="open" type="button"><div class="pv" ${hasThumb(f) ? `style="background-image:url('${thumb(f)}')"` : ''}>${hasThumb(f) ? '' : `<span class="ext">${ic(fileIcon(f))}${ext(f.name)}</span>`}</div>${hasThumb(f) && !isImg(f) && !isSvg(f) ? `<span class="kindb">${ext(f.name)}</span>` : ''}<div class="nm">${h(f.name)}${o.small ? '' : `<small>${size(f.size)}${f.at ? ' · ' + ago(f.at) : ''}</small>`}</div></button>${o.badge ? `<span class="badge">${o.badge}</span>` : ''}${o.star ? `<button class="x" style="right:38px" data-star aria-label="Use as cover" title="Use as cover">${ic('star')}</button>` : ''}${canX ? `<button class="x" data-x aria-label="Remove ${h(f.name)}">${ic('x')}</button>` : ''}</div>`;
 }
 function wireFiles(root, k, list, o = {}) {
   $$('.file[data-p]', root).forEach(el => {
     const p = el.dataset.p, kk = k || B.cards.find(c => c.files.some(f => f.p === p)), f = (kk?.files || list || []).find(x => x.p === p) || (list || []).find(x => x.p === p); if (!f) return;
-    $('.open', el).onclick = () => isImg(f) ? view1((list || kk?.files || [f]).filter(isImg), p) : open(fileUrl(p, { n: f.name }), '_blank');
+    $('.open', el).onclick = () => view1(list || kk?.files || [f], p);
     const x = $('[data-x]', el); if (x && kk && !o.kit) x.onclick = async e => { e.stopPropagation(); if (!confirm(`Remove ${f.name}?`)) return; try { swap((await api('removeFile', { client: cid, id: kk.id, p })).card) } catch (err) { toast(err.message) } };
     const st = $('[data-star]', el); if (st && kk) st.onclick = async e => { e.stopPropagation(); try { swap((await api('update', { client: cid, id: kk.id, patch: { cover: p } })).card); toast('Cover updated') } catch (err) { toast(err.message) } };
   });
@@ -563,22 +588,57 @@ function wireFiles(root, k, list, o = {}) {
 function view1(list, p) {
   let i = Math.max(0, list.findIndex(f => f.p === p)); if (!list.length) return;
   const v = document.createElement('div'); v.className = 'viewer'; v.setAttribute('role', 'dialog');
-  v.innerHTML = `<div class="bar"><span></span><button class="ic zo" aria-label="Zoom out">${ic('minus')}</button><button class="ic zi" aria-label="Zoom in">${ic('plus')}</button><a class="ic dlb" aria-label="Download">${ic('dl')}</a><button class="ic cl" aria-label="Close">${ic('x')}</button></div><div class="stagev"><img alt="" draggable="false"></div>${list.length > 1 ? `<button class="nav2 p" aria-label="Previous">${ic('left')}</button><button class="nav2 n" aria-label="Next">${ic('right')}</button>` : ''}<p class="vhint">Double tap to zoom</p>`;
+  v.innerHTML = `<div class="bar"><span></span><button class="ic zo" aria-label="Zoom out">${ic('minus')}</button><button class="ic zi" aria-label="Zoom in">${ic('plus')}</button><a class="ic dlb" aria-label="Download">${ic('dl')}</a><button class="ic cl" aria-label="Close">${ic('x')}</button></div><div class="stagev"><img alt="" draggable="false"><div class="alt" hidden></div></div>${list.length > 1 ? `<button class="nav2 p" aria-label="Previous">${ic('left')}</button><button class="nav2 n" aria-label="Next">${ic('right')}</button>` : ''}<p class="vhint">Double tap to zoom</p>`;
   const img = $('img', v), stage = $('.stagev', v); let z = 1, x = 0, y = 0;
   const clampXY = () => { const r = stage.getBoundingClientRect(), w = img.offsetWidth * z, h0 = img.offsetHeight * z, mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h0 - r.height) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)) };
   const apply = (anim) => { clampXY(); img.style.transition = anim ? 'transform .45s cubic-bezier(.16,1,.3,1)' : 'none'; img.style.transform = `translate(${x}px,${y}px) scale(${z})`; v.classList.toggle('zoomed', z > 1.01); img.style.cursor = z > 1.01 ? 'grab' : 'zoom-in' };
   // zoom toward a point on screen
   const zoomAt = (nz, cx, cy, anim) => { nz = Math.max(1, Math.min(6, nz)); const r = stage.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); x = ox - (ox - x) * nz / z; y = oy - (oy - y) * nz / z; z = nz; if (z === 1) { x = 0; y = 0 } apply(anim) };
   const center = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] };
-  const draw = () => { const f = list[i]; z = 1; x = 0; y = 0; apply(); v.setAttribute('aria-label', f.name); $('.bar span', v).innerHTML = `${h(f.name)}<small>${list.length > 1 ? `${i + 1} of ${list.length}` : ''}</small>`; $('.dlb', v).href = fileUrl(f.p, { n: f.name, dl: 1 }); img.src = fileUrl(f.p); img.alt = f.name };
+  const alt = $('.alt', stage); let mode = 'img', token = 0;
+  // each kind of file gets the best view the browser can give it
+  const draw = async () => {
+    const f = list[i], k = kindOf(f), my = ++token; z = 1; x = 0; y = 0; apply(); v.setAttribute('aria-label', f.name);
+    $('.bar span', v).innerHTML = `${h(f.name)}<small>${list.length > 1 ? `${i + 1} of ${list.length}` : ''}${f.size ? ' · ' + size(f.size) : ''}</small>`; $('.dlb', v).href = fileUrl(f.p, { n: f.name, dl: 1 });
+    const showImg = src => { mode = 'img'; alt.hidden = true; alt.innerHTML = ''; img.hidden = false; img.alt = f.name; img.src = src; v.classList.remove('doc'); $('.vhint', v).hidden = false };
+    const showAlt = html => { mode = 'alt'; img.hidden = true; img.removeAttribute('src'); alt.hidden = false; alt.innerHTML = html; v.classList.add('doc'); $('.vhint', v).hidden = true };
+    const card = (msg = '') => showAlt(`<div class="vcard">${f.pv ? `<img src="${fileUrl(f.pv)}" alt="">` : `<span class="vic">${ic(fileIcon(f))}</span>`}<b>${h(f.name)}</b><small>${ext(f.name)} file${f.size ? ' · ' + size(f.size) : ''}${msg ? ' · ' + msg : ''}</small><a class="btn" href="${fileUrl(f.p, { n: f.name, dl: 1 })}">${ic('dl')}Download</a></div>`);
+    const loading = () => showAlt(`<div class="vload"><i></i><span>Opening ${h(ext(f.name))}…</span></div>`);
+    if (k === 'image' || k === 'svg') return showImg(fileUrl(f.p));
+    if (k === 'heic') { showImg(fileUrl(f.p)); img.onerror = () => { img.onerror = null; f.pv ? showImg(fileUrl(f.pv)) : card('open it in Photos to see it') }; return }
+    if (k === 'video') return showAlt(`<video src="${fileUrl(f.p)}" controls playsinline preload="metadata" ${f.pv ? `poster="${fileUrl(f.pv)}"` : ''}></video>`);
+    if (k === 'audio') return showAlt(`<div class="vcard"><span class="vic">${ic('audio')}</span><b>${h(f.name)}</b><audio src="${fileUrl(f.p)}" controls preload="metadata"></audio></div>`);
+    if (k === 'text') { loading(); try { const t = await fetch(fileUrl(f.p)).then(r => r.text()); if (my !== token) return; showAlt(`<pre class="vtext">${h(t.slice(0, 200000))}${t.length > 200000 ? '\n…' : ''}</pre>`) } catch { card() } return }
+    if (k === 'pdf' || k === 'ai') {
+      loading();
+      try { const lib = await pvLib(), doc = await lib.pdfDoc(fileUrl(f.p)); if (my !== token) return;
+        showAlt(`<div class="vpages" tabindex="0"></div>`); const box = $('.vpages', alt), n = Math.min(doc.numPages, 60);
+        $('.bar small', v).insertAdjacentText('beforeend', ` · ${doc.numPages} page${doc.numPages > 1 ? 's' : ''}`);
+        const vp1 = (await doc.getPage(1)).getViewport({ scale: 1 }), fitW = Math.min(box.clientWidth - 24, (box.clientHeight - 30) * vp1.width / vp1.height); // the first page fits the screen
+        let width = 1; const renderAll = async () => { const w = fitW * width, dpr = Math.min(2, devicePixelRatio || 1); box.innerHTML = ''; for (let p = 1; p <= n; p++) { const c = await lib.pdfPage(doc, p, w * dpr); if (my !== token) return; c.style.width = w + 'px'; box.append(c); if (p === 1 && !f.pv) backfill(f, c) } };
+        pdfZoom = d => { width = Math.max(.5, Math.min(3, width * d)); renderAll() }; await renderAll();
+      } catch { if (my === token) f.pv ? showImg(fileUrl(f.pv)) : card(k === 'ai' ? 'saved without PDF content, so it opens in Illustrator' : '') }
+      return;
+    }
+    if (k === 'psd' || k === 'font') {
+      if (f.pv) return showImg(fileUrl(f.pv));
+      loading();
+      try { const buf = await fetch(fileUrl(f.p)).then(r => r.arrayBuffer()); if (my !== token) return; const lib = await pvLib(), blob = await lib.makePreview(new File([buf], f.name, { type: f.type || '' })); if (my !== token) return;
+        if (!blob) throw 0; backfill(f, blob); showImg(URL.createObjectURL(blob)) } catch { if (my === token) card(k === 'psd' ? 'save it with Maximize Compatibility on to see a preview' : '') }
+      return;
+    }
+    if (f.pv) return showImg(fileUrl(f.pv));
+    card();
+  };
+  let pdfZoom = null;
   const step = d => { i = (i + d + list.length) % list.length; draw(); buzz(4) };
-  $('.cl', v).onclick = () => close(); $('.zi', v).onclick = () => zoomAt(z * 1.6, ...center(), true); $('.zo', v).onclick = () => zoomAt(z / 1.6, ...center(), true);
+  $('.cl', v).onclick = () => close(); $('.zi', v).onclick = () => mode === 'img' ? zoomAt(z * 1.6, ...center(), true) : pdfZoom?.(1.35); $('.zo', v).onclick = () => mode === 'img' ? zoomAt(z / 1.6, ...center(), true) : pdfZoom?.(1 / 1.35);
   $('.p', v) && ($('.p', v).onclick = e => { e.stopPropagation(); step(-1) }); $('.n', v) && ($('.n', v).onclick = e => { e.stopPropagation(); step(1) });
-  stage.addEventListener('dblclick', e => zoomAt(z > 1.01 ? 1 : 2.5, e.clientX, e.clientY, true));
-  stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), e.clientX, e.clientY) }, { passive: false });
+  stage.addEventListener('dblclick', e => mode === 'img' && zoomAt(z > 1.01 ? 1 : 2.5, e.clientX, e.clientY, true));
+  stage.addEventListener('wheel', e => { if (mode !== 'img') return; e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), e.clientX, e.clientY) }, { passive: false });
   // fingers and mouse: one to drag (or swipe), two to pinch
   const pts = new Map(); let start = null, lastTap = 0, moved = false;
-  stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; const ps = [...pts.values()];
+  stage.addEventListener('pointerdown', e => { if (mode !== 'img') return; stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; const ps = [...pts.values()];
     start = ps.length === 2 ? { d: Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), z, mid: [(ps[0][0] + ps[1][0]) / 2, (ps[0][1] + ps[1][1]) / 2] } : { px: e.clientX, py: e.clientY, x, y }; if (z > 1.01) img.style.cursor = 'grabbing' });
   stage.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const ps = [...pts.values()];
     if (ps.length === 2 && start?.d) { const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]); moved = true; zoomAt(start.z * d / start.d, ...start.mid) }
@@ -589,7 +649,7 @@ function view1(list, p) {
     if (!pts.size) start = null; else { const [k, val] = [...pts.entries()][0]; start = { px: val[0], py: val[1], x, y } } if (z > 1.01) img.style.cursor = 'grab' };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   v.addEventListener('click', e => { if (e.target === v) close() });
-  const key = e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === '+' || e.key === '=') zoomAt(z * 1.6, ...center(), true); else if (e.key === '-') zoomAt(z / 1.6, ...center(), true); else if (e.key === '0') zoomAt(1, ...center(), true) };
+  const key = e => { if (e.key === 'Escape') return close(); if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === '+' || e.key === '=') zoomAt(z * 1.6, ...center(), true); else if (e.key === '-') zoomAt(z / 1.6, ...center(), true); else if (e.key === '0') zoomAt(1, ...center(), true) };
   const close = () => { removeEventListener('keydown', key); v.classList.add('out'); setTimeout(() => v.remove(), 250) };
   addEventListener('keydown', key); document.body.append(v); draw();
 }

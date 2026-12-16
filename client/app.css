@@ -652,3 +652,21 @@ html[data-theme=dark] .panel .seg button.on{background:#262624}
 .viewer .vhint{position:absolute;left:0;right:0;bottom:calc(10px + var(--sab));margin:0;text-align:center;color:#ffffff80;font-size:12.5px;pointer-events:none;transition:opacity .4s}
 .viewer.zoomed .vhint,.viewer.zoomed .nav2{opacity:0;pointer-events:none}
 .viewer{background:#000}
+
+/* every kind of file has a view */
+.viewer .alt{width:100%;height:100%;display:grid;place-items:center;overflow:auto;touch-action:auto}
+.viewer.doc .stagev{touch-action:auto}
+.viewer .alt video{max-width:calc(100vw - 24px);max-height:100%;border-radius:12px;background:#000}
+.vpages{width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 12px 40px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vpages canvas{display:block;max-width:none;border-radius:6px;box-shadow:0 10px 40px #0008;background:#fff;animation:focus .8s var(--ease) backwards}
+.vcard{display:flex;flex-direction:column;align-items:center;gap:10px;color:#f4f4f1;text-align:center;padding:24px;max-width:420px}
+.vcard img{max-width:min(420px,80vw);max-height:46svh;border-radius:12px;box-shadow:0 20px 60px #0009}
+.vcard .vic{width:110px;height:110px;border-radius:30px;background:#ffffff14;display:grid;place-items:center}.vcard .vic svg.i{width:46px;height:46px}
+.vcard b{font-size:17px;font-weight:500;margin-top:6px;overflow-wrap:anywhere}.vcard small{color:#96968f;font-size:13.5px}
+.vcard .btn{margin-top:8px;background:#f4f4f1;color:#0d0d0c}.vcard audio{width:min(380px,80vw);margin-top:8px}
+.vload{display:flex;flex-direction:column;align-items:center;gap:14px;color:#96968f;font-size:14px}
+.vload i{width:34px;height:34px;border-radius:50%;border:2.5px solid #ffffff26;border-top-color:#f4f4f1;animation:spin2 .8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
+.vtext{width:min(900px,calc(100vw - 24px));max-height:100%;overflow:auto;margin:0;padding:20px;border-radius:14px;background:#141413;color:#e6e6e0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.file .pv .ext{display:flex;flex-direction:column;align-items:center;gap:6px}.file .pv .ext svg.i{width:26px;height:26px}
+.file .kindb{position:absolute;right:8px;top:8px;height:22px;padding:0 8px;border-radius:99px;background:#0d0d0cb3;color:#fff;font-size:11px;font-weight:500;display:inline-flex;align-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.file:has(.x) .kindb{right:40px}

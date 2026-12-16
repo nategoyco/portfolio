@@ -51,7 +51,7 @@ const clientsOf = () => read(CLIENTS, { clients: [] }).then(r => r.data);
 const brand = c => c && ({ id: c.id, slug: c.slug, name: c.name, color: c.color, logo: c.logo || null });
 const people = c => (c.users || []).map(u => ({ email: u.email, name: u.name, ready: !!u.hash, onboarded: !!u.onboarded, invited: u.invited || null }));
 const fileOk = (p, s) => typeof p === 'string' && p.startsWith(ROOT + 'c/') && !p.includes('..') && (s.r === 'a' || p.startsWith(`${ROOT}c/${s.c}/`));
-const files = (list, s) => (Array.isArray(list) ? list : []).slice(0, 30).filter(f => f && fileOk(f.p, s)).map(f => ({ p: f.p, name: clean(f.name, 160) || 'file', type: clean(f.type, 100), size: +f.size || 0 }));
+const files = (list, s) => (Array.isArray(list) ? list : []).slice(0, 30).filter(f => f && fileOk(f.p, s)).map(f => ({ p: f.p, name: clean(f.name, 160) || 'file', type: clean(f.type, 100), size: +f.size || 0, ...(f.pv && fileOk(f.pv, s) ? { pv: f.pv } : {}) }));
 
 async function who(req) {
   const s = unsign(cookie(req, 'np')); if (!s) return null;
@@ -156,6 +156,13 @@ const A = {
     const me = s.r === 'a' ? 'Nate' : s.name || s.e;
     await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId), m = c?.comments.find(m => m.id === comment); if (!m) throw new Oops(404, 'That message is gone.'); m.re = m.re || {}; const list = m.re[emoji] || []; m.re[emoji] = list.includes(me) ? list.filter(x => x !== me) : [...list, me]; if (!m.re[emoji].length) delete m.re[emoji]; out = c }); return { card: out };
   },
+  // a picture made from a PDF, Photoshop file, video or font, saved once so everyone sees it quickly after
+  async setPreview({ client, id: cardId, p, pv }, s) {
+    need(s); const cid = whichClient(s, client); if (!fileOk(pv, s) || !fileOk(p, s)) throw new Oops(400, 'Not allowed.'); let out;
+    await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId), f = c?.files.find(f => f.p === p); if (!f || f.pv) return false; f.pv = pv; out = c });
+    if (!out) await change(board(cid), { cards: [] }, d => { const f = (d.kit?.files || []).find(f => f.p === p); if (!f || f.pv) return false; f.pv = pv });
+    return { card: out || null };
+  },
   async removeFile({ client, id: cardId, p }, s) {
     need(s); const cid = whichClient(s, client); let out;
     await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.'); const f = c.files.find(f => f.p === p); if (!f) return false; if (s.r !== 'a' && (f.work || f.by !== s.name)) throw new Oops(403, 'Only Nate can remove that.'); c.files = c.files.filter(x => x !== f); c.updated = Date.now(); out = c }); return { card: out };
@@ -206,7 +213,8 @@ async function sendFile(req, res, s) {
   const p = String(req.query.f || '');
   const isBrand = /^portal\/c\/[\w]+\/brand\//.test(p) && !p.includes('..'); // logos show on the sign in page
   if (!isBrand && (!s || !fileOk(p, s))) { res.statusCode = s ? 403 : 401; return res.end() }
-  const r = await get(p, { access: 'private', ifNoneMatch: req.headers['if-none-match'] || undefined }).catch(() => null);
+  const range = req.headers.range && /^bytes=\d*-\d*$/.test(req.headers.range) ? req.headers.range : null;
+  const r = await get(p, { access: 'private', ifNoneMatch: range ? undefined : req.headers['if-none-match'] || undefined, ...(range ? { headers: { Range: range } } : {}) }).catch(() => null);
   if (!r) { res.statusCode = 404; return res.end() }
   res.setHeader('ETag', r.blob.etag); res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate'); res.setHeader('X-Content-Type-Options', 'nosniff');
   if (r.statusCode === 304) { res.statusCode = 304; return res.end() }
@@ -214,7 +222,9 @@ async function sendFile(req, res, s) {
   res.setHeader('Content-Type', type);
   if (req.query.dl || !/^(image|video|audio)\/|^application\/pdf$/.test(type) || /svg/.test(type)) res.setHeader('Content-Disposition', `${req.query.dl ? 'attachment' : 'inline'}; filename="${name}"`);
   if (/svg|html|xml/.test(type)) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
-  if (r.blob.size) res.setHeader('Content-Length', r.blob.size);
+  res.setHeader('Accept-Ranges', 'bytes'); const cr = r.headers?.get?.('content-range');
+  if (range && cr) { res.statusCode = 206; res.setHeader('Content-Range', cr); const cl = r.headers.get('content-length'); if (cl) res.setHeader('Content-Length', cl) }
+  else if (r.blob.size) res.setHeader('Content-Length', r.blob.size);
   const reader = r.stream.getReader(); for (;;) { const { done, value } = await reader.read(); if (done) break; if (!res.write(value)) await new Promise(y => res.once('drain', y)) } res.end();
 }
 
