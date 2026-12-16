@@ -1,0 +1,197 @@
+// The client portal's server. Everything lives in the private Blob store "client-portal":
+//   portal/clients.json            every client, their colour and logo, and who can sign in
+//   portal/c/<client>/board.json   that client's requests, files and comments
+//   portal/c/<client>/...          uploaded files (only that client and Nate can open them)
+// Nate signs in with PORTAL_ADMIN_PASSWORD, or the /admin password when that isn't set.
+// Sessions and invite links are signed with PORTAL_SECRET, or a key made from the storage token when that isn't set.
+const crypto = require('crypto');
+const { get, put } = require('@vercel/blob');
+const { handleUpload } = require('@vercel/blob/client');
+
+const ROOT = 'portal/', CLIENTS = ROOT + 'clients.json', board = c => `${ROOT}c/${c}/board.json`;
+const DAY = 864e5, SESSION = 60 * DAY, INVITE = 14 * DAY, MAX_FILE = 500 * 1024 * 1024;
+const STATUS = ['req', 'doing', 'review', 'done'];
+const secret = () => process.env.PORTAL_SECRET || crypto.createHash('sha256').update('portal:' + (process.env.BLOB_READ_WRITE_TOKEN || process.env.CMS_PASSWORD || '')).digest('base64url');
+const adminPw = () => process.env.PORTAL_ADMIN_PASSWORD || process.env.CMS_PASSWORD || '';
+
+// ---- small helpers
+const hash = (a) => crypto.createHash('sha256').update(String(a)).digest();
+const same = (a, b) => crypto.timingSafeEqual(hash(a), hash(b));
+const sign = data => { const b = Buffer.from(JSON.stringify(data)).toString('base64url'); return b + '.' + crypto.createHmac('sha256', secret()).update(b).digest('base64url') };
+const unsign = tok => { const [b, s] = String(tok || '').split('.'); if (!b || !s) return null; const want = crypto.createHmac('sha256', secret()).update(b).digest('base64url'); if (!same(s, want)) return null; try { const d = JSON.parse(Buffer.from(b, 'base64url').toString()); return d.x > Date.now() ? d : null } catch { return null } };
+const scrypt = (pw, salt) => new Promise((y, n) => crypto.scrypt(String(pw), salt, 32, (e, k) => e ? n(e) : y(k.toString('base64url'))));
+const id = (n = 10) => crypto.randomBytes(n).toString('base64url').replace(/[-_]/g, '').slice(0, n);
+const slugify = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 40) || id(6).toLowerCase();
+const clean = (s, n) => String(s ?? '').replace(/\u0000/g, '').trim().slice(0, n);
+const email = s => clean(s, 200).toLowerCase();
+const cookie = (req, k) => (req.headers.cookie || '').split(/;\s*/).map(x => x.split('=')).find(([a]) => a === k)?.[1];
+const setSession = (res, data) => res.setHeader('Set-Cookie', `np=${data ? sign({ ...data, x: Date.now() + SESSION }) : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${data ? SESSION / 1000 : 0}`);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+class Oops extends Error { constructor(code, msg) { super(msg); this.code = code } }
+
+// ---- storage. Reads are fresh (private store); writes use the ETag so two people saving at once never lose each other's change
+async function read(path, fallback) {
+  const r = await get(path, { access: 'private' }).catch(e => { if (/not.?found/i.test(e.message)) return null; throw e });
+  if (!r || r.statusCode !== 200) return { data: fallback, etag: null };
+  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+}
+async function change(path, fallback, fn) {
+  for (let i = 0; i < 5; i++) {
+    const { data, etag } = await read(path, structuredClone(fallback));
+    const out = await fn(data); if (out === false) return data;
+    try { await put(path, JSON.stringify(data), { access: 'private', contentType: 'application/json', allowOverwrite: true, addRandomSuffix: false, cacheControlMaxAge: 60, ...(etag ? { ifMatch: etag } : {}) }); return data }
+    catch (e) { if (!/precondition|etag|412|already exists/i.test(e.message + e.name)) throw e; await wait(80 + Math.random() * 200) }
+  }
+  throw new Oops(409, 'Someone else just saved. Try again.');
+}
+const clientsOf = () => read(CLIENTS, { clients: [] }).then(r => r.data);
+
+// what each kind of person may see of a client
+const brand = c => c && ({ id: c.id, slug: c.slug, name: c.name, color: c.color, logo: c.logo || null });
+const people = c => (c.users || []).map(u => ({ email: u.email, name: u.name, ready: !!u.hash }));
+const fileOk = (p, s) => typeof p === 'string' && p.startsWith(ROOT + 'c/') && !p.includes('..') && (s.r === 'a' || p.startsWith(`${ROOT}c/${s.c}/`));
+const files = (list, s) => (Array.isArray(list) ? list : []).slice(0, 30).filter(f => f && fileOk(f.p, s)).map(f => ({ p: f.p, name: clean(f.name, 160) || 'file', type: clean(f.type, 100), size: +f.size || 0 }));
+
+async function who(req) {
+  const s = unsign(cookie(req, 'np')); if (!s) return null;
+  if (s.r === 'a') return s;
+  const { clients } = await clientsOf(), c = clients.find(c => c.id === s.c), u = c?.users?.find(u => u.email === s.e);
+  return u && u.hash && u.hash.slice(0, 10) === s.h ? { ...s, name: u.name, client: c } : null; // a new password signs old sessions out
+}
+const need = (s, admin) => { if (!s) throw new Oops(401, 'Please sign in again.'); if (admin && s.r !== 'a') throw new Oops(403, 'Only Nate can do that.') };
+const whichClient = (s, c) => s.r === 'a' ? clean(c, 40) : s.c;
+
+// ---- the actions
+const A = {
+  // anyone
+  async brand({ slug }) { const { clients } = await clientsOf(); return { client: brand(clients.find(c => c.slug === clean(slug, 40))) } },
+  async login({ email: e, password }, s, req, res) {
+    e = email(e); password = String(password || '');
+    if (adminPw() && (!e || e === 'nate') && same(password, adminPw())) { setSession(res, { r: 'a', e: 'nate' }); return { ok: true } }
+    const { clients } = await clientsOf();
+    for (const c of clients) { const u = (c.users || []).find(u => u.email === e && u.hash); if (u && same(await scrypt(password, u.salt), u.hash)) { setSession(res, { r: 'c', c: c.id, e, h: u.hash.slice(0, 10) }); return { ok: true, slug: c.slug } } }
+    if (adminPw() && same(password, adminPw())) { setSession(res, { r: 'a', e: 'nate' }); return { ok: true } }
+    await wait(600); throw new Oops(401, 'That email and password don’t match.');
+  },
+  async logout(b, s, req, res) { setSession(res, null); return { ok: true } },
+  async invite({ token }) { const t = unsign(token); if (!t || t.t !== 'inv') throw new Oops(400, 'This invite link has expired. Ask Nate for a new one.'); const { clients } = await clientsOf(), c = clients.find(c => c.id === t.c), u = c?.users?.find(u => u.email === t.e); if (!u || (u.hash || '').slice(0, 10) !== (t.h || '')) throw new Oops(400, 'This invite link was already used. Sign in, or ask Nate for a new one.'); return { client: brand(c), email: u.email, name: u.name } },
+  async setPassword({ token, password }, s, req, res) {
+    const t = unsign(token); if (!t || t.t !== 'inv') throw new Oops(400, 'This invite link has expired. Ask Nate for a new one.');
+    password = String(password || ''); if (password.length < 8) throw new Oops(400, 'Use at least 8 characters.');
+    const salt = id(16), h = await scrypt(password, salt); let slug;
+    await change(CLIENTS, { clients: [] }, d => { const c = d.clients.find(c => c.id === t.c), u = c?.users?.find(u => u.email === t.e); if (!u || (u.hash || '').slice(0, 10) !== (t.h || '')) throw new Oops(400, 'This invite link was already used.'); u.salt = salt; u.hash = h; slug = c.slug });
+    setSession(res, { r: 'c', c: t.c, e: t.e, h: h.slice(0, 10) }); return { ok: true, slug };
+  },
+
+  // signed in
+  async me(b, s) {
+    need(s);
+    if (s.r === 'a') { const { clients } = await clientsOf(); return { role: 'admin', name: 'Nate', clients: clients.map(c => ({ ...brand(c), people: people(c) })) } }
+    return { role: 'client', name: s.name, email: s.e, client: brand(s.client) };
+  },
+  async board({ client }, s) {
+    need(s); const cid = whichClient(s, client); const { clients } = await clientsOf(), c = clients.find(c => c.id === cid);
+    if (!c) throw new Oops(404, 'No such client.');
+    const { data } = await read(board(cid), { cards: [] });
+    return { client: brand(c), people: s.r === 'a' ? people(c) : undefined, cards: data.cards, at: Date.now() };
+  },
+  async create({ client, title, body, due, files: f }, s) {
+    need(s); const cid = whichClient(s, client); title = clean(title, 140); if (!title) throw new Oops(400, 'Give it a title.');
+    const now = Date.now(), card = { id: id(8), title, body: clean(body, 8000), due: clean(due, 10) || null, status: 'req', created: now, updated: now, by: s.r === 'a' ? 'Nate' : s.name || s.e, files: files(f, s).map(x => ({ ...x, by: s.r === 'a' ? 'Nate' : s.name, at: now, work: s.r === 'a' })), comments: [] };
+    await change(board(cid), { cards: [] }, d => { d.cards.unshift(card) }); return { card };
+  },
+  async update({ client, id: cardId, patch = {} }, s) {
+    need(s); const cid = whichClient(s, client); let out;
+    await change(board(cid), { cards: [] }, d => {
+      const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.');
+      const admin = s.r === 'a', mine = c.status === 'req';
+      if ('title' in patch && (admin || mine)) c.title = clean(patch.title, 140) || c.title;
+      if ('body' in patch && (admin || mine)) c.body = clean(patch.body, 8000);
+      if ('due' in patch && (admin || mine)) c.due = clean(patch.due, 10) || null;
+      if ('status' in patch && STATUS.includes(patch.status) && patch.status !== c.status) {
+        // clients can approve work that's ready for review, or send it back
+        const ok = admin || (c.status === 'review' && (patch.status === 'done' || patch.status === 'doing'));
+        if (!ok) throw new Oops(403, 'Only Nate can move this.');
+        c.comments.push({ id: id(8), sys: true, by: admin ? 'Nate' : s.name, text: { req: 'moved this back to Requests', doing: admin ? 'started working on this' : 'asked for changes', review: 'marked this ready for review', done: admin ? 'marked this complete' : 'approved this' }[patch.status], at: Date.now() });
+        c.status = patch.status;
+      }
+      if ('order' in patch && admin) c.order = +patch.order || 0;
+      c.updated = Date.now(); out = c;
+    }); return { card: out };
+  },
+  async comment({ client, id: cardId, text, files: f, work }, s) {
+    need(s); const cid = whichClient(s, client); text = clean(text, 8000); const fl = files(f, s); if (!text && !fl.length) throw new Oops(400, 'Write something first.'); let out;
+    const by = s.r === 'a' ? 'Nate' : s.name || s.e, now = Date.now();
+    await change(board(cid), { cards: [] }, d => {
+      const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.');
+      const added = fl.map(x => ({ ...x, by, at: now, work: s.r === 'a' && work !== false }));
+      c.files.push(...added); c.comments.push({ id: id(8), by, admin: s.r === 'a', text, files: added.map(x => x.p), at: now }); c.updated = now; out = c;
+    }); return { card: out };
+  },
+  async removeFile({ client, id: cardId, p }, s) {
+    need(s); const cid = whichClient(s, client); let out;
+    await change(board(cid), { cards: [] }, d => { const c = d.cards.find(c => c.id === cardId); if (!c) throw new Oops(404, 'That request is gone.'); const f = c.files.find(f => f.p === p); if (!f) return false; if (s.r !== 'a' && (f.work || f.by !== s.name)) throw new Oops(403, 'Only Nate can remove that.'); c.files = c.files.filter(x => x !== f); c.updated = Date.now(); out = c }); return { card: out };
+  },
+  async remove({ client, id: cardId }, s) { need(s, true); await change(board(clean(client, 40)), { cards: [] }, d => { d.cards = d.cards.filter(c => c.id !== cardId) }); return { ok: true } },
+
+  // Nate's client list
+  async saveClient({ client: c }, s) {
+    need(s, true); let out;
+    await change(CLIENTS, { clients: [] }, d => {
+      let x = d.clients.find(k => k.id === c.id);
+      if (!x) { x = { id: id(8), created: Date.now(), users: [] }; d.clients.push(x) }
+      x.name = clean(c.name, 80) || x.name || 'New client';
+      let slug = slugify(c.slug || x.slug || x.name); while (d.clients.some(k => k !== x && k.slug === slug)) slug += '-' + id(3).toLowerCase(); x.slug = slug;
+      x.color = /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : x.color || '#ff4a14';
+      if ('logo' in c) x.logo = c.logo && fileOk(c.logo, s) && c.logo.startsWith(`${ROOT}c/${x.id}/brand/`) ? c.logo : null;
+      if (Array.isArray(c.people)) { const keep = new Map(x.users.map(u => [u.email, u])); x.users = c.people.slice(0, 30).map(p => ({ email: email(p.email), name: clean(p.name, 60) })).filter(p => /.+@.+\..+/.test(p.email)).map(p => ({ ...(keep.get(p.email) || {}), ...p })) }
+      out = x;
+    }); return { client: { ...brand(out), people: people(out) } };
+  },
+  async inviteLink({ client, email: e }, s, req) {
+    need(s, true); const { clients } = await clientsOf(), c = clients.find(c => c.id === client), u = c?.users?.find(u => u.email === email(e)); if (!u) throw new Oops(404, 'Add them to the client first.');
+    const tok = sign({ t: 'inv', c: c.id, e: u.email, h: (u.hash || '').slice(0, 10), x: Date.now() + INVITE });
+    const host = req.headers['x-forwarded-host'] || req.headers.host; return { link: `https://${host}/client/${c.slug}?invite=${tok}` };
+  },
+  async newBrandPath({ client }, s) { need(s, true); return { prefix: `${ROOT}c/${clean(client, 40)}/brand/` } },
+};
+
+async function sendFile(req, res, s) {
+  const p = String(req.query.f || '');
+  const isBrand = /^portal\/c\/[\w]+\/brand\//.test(p) && !p.includes('..'); // logos show on the sign in page
+  if (!isBrand && (!s || !fileOk(p, s))) { res.statusCode = s ? 403 : 401; return res.end() }
+  const r = await get(p, { access: 'private', ifNoneMatch: req.headers['if-none-match'] || undefined }).catch(() => null);
+  if (!r) { res.statusCode = 404; return res.end() }
+  res.setHeader('ETag', r.blob.etag); res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate'); res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (r.statusCode === 304) { res.statusCode = 304; return res.end() }
+  const type = r.blob.contentType || 'application/octet-stream', name = String(req.query.n || p.split('/').pop()).replace(/["\r\n]/g, '');
+  res.setHeader('Content-Type', type);
+  if (req.query.dl || !/^(image|video|audio)\/|^application\/pdf$/.test(type) || /svg/.test(type)) res.setHeader('Content-Disposition', `${req.query.dl ? 'attachment' : 'inline'}; filename="${name}"`);
+  if (/svg|html|xml/.test(type)) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+  if (r.blob.size) res.setHeader('Content-Length', r.blob.size);
+  const reader = r.stream.getReader(); for (;;) { const { done, value } = await reader.read(); if (done) break; if (!res.write(value)) await new Promise(y => res.once('drain', y)) } res.end();
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) throw new Oops(500, 'The portal’s storage isn’t connected.');
+    const s = await who(req);
+    if (req.method === 'GET' && req.query.f) return await sendFile(req, res, s);
+    if (req.method !== 'POST') throw new Oops(405, 'Not here.');
+    if (req.query.upload) { // the browser uploads files straight to storage; this only hands it a short-lived pass for one path
+      need(s);
+      const out = await handleUpload({ request: req, body: req.body, onBeforeGenerateToken: async (pathname) => {
+        if (!fileOk(pathname, s) || !/^portal\/c\/\w+\/(f|brand)\//.test(pathname) || (pathname.includes('/brand/') && s.r !== 'a')) throw new Oops(403, 'Not allowed.');
+        return { addRandomSuffix: true, maximumSizeInBytes: MAX_FILE, allowOverwrite: false };
+      } });
+      return res.status(200).json(out);
+    }
+    const b = req.body || {}, fn = A[b.a]; if (!fn) throw new Oops(400, 'Unknown action.');
+    if (!['brand', 'login', 'logout', 'invite', 'setPassword'].includes(b.a) && req.headers['x-portal'] !== '1') throw new Oops(400, 'Bad request.'); // blocks form posts from other sites
+    res.status(200).json(await fn(b, s, req, res));
+  } catch (e) {
+    const code = e.code > 99 && e.code < 600 ? e.code : 500; if (code === 500) console.error(e);
+    if (!res.headersSent) res.status(code).json({ error: code === 500 ? 'Something went wrong. Try again.' : e.message });
+  }
+};

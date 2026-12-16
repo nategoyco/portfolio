@@ -1,3 +1,28 @@
 {
-  "git": { "deploymentEnabled": { "scores": false } }
+  "git": {
+    "deploymentEnabled": {
+      "scores": false
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/client/:slug",
+      "destination": "/client/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/client/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ]
 }

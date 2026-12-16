@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6f5f1">
+<title>Client portal, Nate Goyco</title>
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Goth;src:url(/img/respira.woff2) format("woff2");font-display:swap}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#0d0d0c;--dim:#6b6b66;--faint:#a3a39c;--line:#0000001a;--chip:#ecebe6;--brand:#ff4a14;--on-brand:#fff;--ease:cubic-bezier(.16,1,.3,1);--r:20px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.bl{font-family:Goth,Inter,sans-serif;font-feature-settings:"ss01";font-weight:400;letter-spacing:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:99px;background:var(--chip);font-weight:500;white-space:nowrap;text-decoration:none;transition:transform .15s var(--ease),background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn.solid{background:var(--ink);color:var(--bg)}.btn.brand{background:var(--brand);color:var(--on-brand)}.btn:disabled{opacity:.4;pointer-events:none}
+.btn.sm{height:38px;padding:0 14px;font-size:14px}.btn.ghost{background:none}.btn.ghost:hover{background:var(--chip)}
+.ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s,transform .15s}.ic:hover{background:var(--chip)}.ic:active{transform:scale(.92)}
+input.f,textarea.f,select.f{width:100%;border:0;border-radius:14px;background:var(--chip);padding:13px 16px;outline:0;transition:box-shadow .2s;font-size:16px}
+input.f:focus,textarea.f:focus,select.f:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+textarea.f{resize:none;min-height:110px;line-height:1.5}
+label.l{display:block;font-size:13px;font-weight:500;color:var(--dim);margin:16px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));translate:-50% 20px;opacity:0;z-index:99;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:500;pointer-events:none;transition:.35s var(--ease);max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;translate:-50% 0}
+@media(max-width:759px){.toast{bottom:calc(88px + var(--sab))}}
+
+/* ---------- sign in */
+#gate{min-height:100svh;display:grid;place-items:center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab))}
+.gbox{width:min(400px,100%);text-align:center;animation:rise .7s var(--ease) both}
+.gbox .mark{width:76px;height:76px;margin:0 auto 22px;border-radius:22px;background:var(--card);display:grid;place-items:center;overflow:hidden;box-shadow:0 10px 30px #0000000f}
+.gbox .mark img{width:100%;height:100%;object-fit:contain;padding:12px}.gbox .mark img.face{object-fit:cover;padding:0;border-radius:inherit}
+.gbox h1{font-size:clamp(34px,9vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1.02;margin:0 0 8px}
+.gbox p.sub{color:var(--dim);margin:0 0 26px}
+.gbox form{display:grid;gap:10px;text-align:left}
+.gbox .btn{width:100%;margin-top:6px;height:52px}
+.gbox .err{min-height:1.4em;color:#c2310c;font-size:14px;text-align:center;margin:4px 0 0}
+.gbox .help{margin-top:22px;font-size:14px;color:var(--dim)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* ---------- the app */
+#app{min-height:100svh}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) max(14px,var(--sar)) 10px max(14px,var(--sal));background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px)}
+.who{display:flex;align-items:center;gap:11px;margin-right:auto;padding:4px 10px 4px 4px;border-radius:99px;text-align:left;max-width:100%}
+.who .logo{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 2px 10px #0000000d;font-weight:600;color:var(--brand)}
+.who .logo img{width:100%;height:100%;object-fit:contain;padding:5px}
+.who b{display:block;font-weight:600;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;color:var(--dim);font-size:12.5px;line-height:1.2}
+.who.switch:hover{background:var(--chip)}.who .chev{opacity:.5;width:16px}
+.top .new{display:none}
+@media(min-width:760px){.top .new{display:inline-flex}}
+main{padding:6px max(14px,var(--sar)) calc(120px + var(--sab)) max(14px,var(--sal));max-width:1500px;margin:0 auto}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:14px 4px 18px;flex-wrap:wrap}
+.hello h1{font-size:clamp(30px,6vw,50px);font-weight:500;letter-spacing:-.045em;line-height:1;margin:0}
+.hello h1 .bl{font-size:1.12em}
+.hello p{margin:8px 0 0;color:var(--dim)}
+.now{display:flex;gap:8px;flex-wrap:wrap}
+.now span{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:99px;background:var(--card);font-size:13.5px;font-weight:500;box-shadow:0 1px 0 #00000008}
+.now span i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* status colours */
+[data-s=req]{--c:#a3a39c}[data-s=doing]{--c:var(--brand)}[data-s=review]{--c:#f2b21b}[data-s=done]{--c:#1f9d55}
+
+/* tabs on phones */
+.tabs{position:sticky;top:calc(62px + var(--sat));z-index:15;display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--chip);border-radius:99px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:500;color:var(--dim);transition:background .25s,color .25s}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0000001a}
+.tabs button em{font-style:normal;font-size:12px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#00000010;display:grid;place-items:center}
+.tabs button.on em{background:var(--c);color:#fff}
+@media(min-width:760px){.tabs{display:none}}
+
+/* board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * max(14px,var(--sal))) ;padding:0 max(14px,var(--sal));scroll-padding:0 max(14px,var(--sal));overscroll-behavior-x:contain}
+.board::-webkit-scrollbar{display:none}
+@media(min-width:760px){.board{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:0}}
+.col{scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:10px;min-height:50svh;border-radius:24px;padding:0;transition:background .2s}
+@media(min-width:760px){.col{background:#00000006;padding:10px;min-height:70svh}}
+.col.drop{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.col h2{display:none;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:4px 6px 2px}
+.col h2 i{width:9px;height:9px;border-radius:50%;background:var(--c)}.col h2 em{font-style:normal;color:var(--faint);font-weight:500}
+@media(min-width:760px){.col h2{display:flex}}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:28px 18px;text-align:center;color:var(--faint);font-size:14px}
+.more{height:42px;border-radius:14px;color:var(--dim);font-size:14px;font-weight:500}.more:hover{background:var(--chip)}
+
+.card{position:relative;display:block;width:100%;text-align:left;background:var(--card);border-radius:var(--r);padding:15px 16px 14px;box-shadow:0 1px 2px #0000000a,0 4px 18px #00000006;transition:transform .25s var(--ease),box-shadow .25s;animation:pop .45s var(--ease) both;-webkit-user-select:none;user-select:none}
+.card:hover{box-shadow:0 2px 4px #0000000d,0 10px 30px #0000000f}
+.card:active{transform:scale(.985)}
+.card.drag{opacity:.4}
+.card .thumb{margin:-15px -16px 12px;height:150px;border-radius:var(--r) var(--r) 0 0;background:var(--chip) center/cover no-repeat}
+.card h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.card p{margin:5px 0 0;color:var(--dim);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--faint);font-size:13px;font-weight:500}
+.card .meta span{display:inline-flex;align-items:center;gap:4px}.card .meta svg.i{width:16px;height:16px}
+.card .meta .due.soon{color:#c2310c}
+.card .meta .pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.card .meta .pill i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.card .dot{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--card)}
+.card .thumb~.dot{top:12px;right:12px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* floating button on phones */
+.fab{position:fixed;right:max(16px,var(--sar));bottom:calc(18px + var(--sab));z-index:30;height:56px;padding:0 22px 0 18px;border-radius:99px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;font-weight:600;box-shadow:0 10px 30px #0000003a;transition:transform .2s var(--ease),opacity .2s}
+.fab:active{transform:scale(.95)}
+@media(min-width:760px){.fab{display:none}}
+
+/* ---------- sheets: from the bottom on phones, a side panel on desktop */
+.scrim{position:fixed;inset:0;z-index:40;background:#0000;transition:background .35s;pointer-events:none}
+.scrim.on{background:#0000004d;pointer-events:auto}
+.sheet{position:fixed;z-index:41;left:0;right:0;bottom:0;max-height:calc(100svh - 28px - var(--sat));display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);box-shadow:0 -10px 40px #00000026;will-change:transform}
+.sheet.on{transform:none}
+.sheet.full{height:calc(100svh - 28px - var(--sat))}
+@media(min-width:760px){.sheet{left:auto;top:10px;right:10px;bottom:10px;width:min(560px,calc(100vw - 20px));max-height:none;height:auto;border-radius:26px;transform:translateX(calc(100% + 20px))}.sheet.full{height:auto}}
+.grab{flex:none;display:grid;place-items:center;height:22px;cursor:grab;touch-action:none}.grab::before{content:"";width:40px;height:5px;border-radius:9px;background:#00000026}
+@media(min-width:760px){.grab{display:none}}
+.sh-head{flex:none;display:flex;align-items:center;gap:8px;padding:2px 14px 8px 20px}
+.sh-head h2{margin:0 auto 0 0;font-size:17px;font-weight:600}
+.sh-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 24px;-webkit-overflow-scrolling:touch}
+.sh-foot{flex:none;padding:10px 14px calc(10px + var(--sab));border-top:1px solid var(--line);background:var(--bg);border-radius:0 0 26px 26px}
+
+/* request detail */
+.status{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px -20px 14px;padding:0 20px}
+.status::-webkit-scrollbar{display:none}
+.status button{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:99px;background:var(--chip);font-size:13.5px;font-weight:500;color:var(--dim);transition:.25s}
+.status button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.status button.on{background:var(--ink);color:var(--bg)}
+.status button:disabled{cursor:default}.status:not(.can) button:not(.on){display:none}
+.d-title{width:100%;border:0;background:none;padding:0;margin:0;font-size:clamp(24px,5vw,30px);font-weight:600;letter-spacing:-.03em;line-height:1.15;outline:0;resize:none;overflow:hidden}
+.d-sub{color:var(--dim);font-size:13.5px;margin:8px 0 0}
+.d-body{white-space:pre-wrap;margin:16px 0 0;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.d-body:empty::before{content:"No details yet.";color:var(--faint)}
+textarea.d-body{width:100%;border:0;background:var(--chip);border-radius:14px;padding:12px 14px;outline:0;min-height:90px;resize:none}
+.review{margin:18px 0 0;padding:16px;border-radius:18px;background:color-mix(in srgb,#f2b21b 16%,var(--card));display:grid;gap:10px}
+.review b{font-size:15px}.review p{margin:0;color:var(--dim);font-size:14px}.review div{display:flex;gap:8px;flex-wrap:wrap}.review .btn{flex:1}
+h4{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h4 em{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.file{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);text-align:left;box-shadow:0 1px 2px #0000000a}
+.file .pv{aspect-ratio:4/3;background:var(--chip) center/cover no-repeat;display:grid;place-items:center;color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.04em}
+.file .nm{padding:8px 10px;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .nm small{display:block;color:var(--faint);font-weight:400}
+.file .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#000000a0;color:#fff;display:none;place-items:center}.file:hover .x{display:grid}
+@media(pointer:coarse){.file .x{display:grid;opacity:.85}}
+.file .x svg.i{width:14px;height:14px}
+.file.up .pv{background:var(--chip)}.file.up .bar{position:absolute;left:10px;right:10px;bottom:40px;height:4px;border-radius:9px;background:#0000001a;overflow:hidden}.file.up .bar i{display:block;height:100%;width:var(--p,0%);background:var(--brand);transition:width .2s}
+
+/* conversation */
+.thread{display:grid;gap:14px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .av{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none;overflow:hidden}.msg .av img{width:100%;height:100%;object-fit:cover}
+.msg .bub{background:var(--card);border-radius:4px 18px 18px 18px;padding:10px 14px;max-width:100%;box-shadow:0 1px 2px #0000000a}
+.msg.me{flex-direction:row-reverse}.msg.me .bub{background:var(--ink);color:var(--bg);border-radius:18px 4px 18px 18px}
+.msg .bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .bub small{display:block;font-size:12px;opacity:.6;margin-bottom:2px}
+.msg .bub .files{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.msg .bub .file{box-shadow:none;background:#ffffff14}.msg.me .bub .file .nm{color:var(--bg)}
+.sys{text-align:center;color:var(--faint);font-size:13px}
+.sys b{color:var(--dim);font-weight:500}
+.composer{display:flex;align-items:flex-end;gap:6px}
+.composer textarea{flex:1;border:0;border-radius:22px;background:var(--chip);padding:11px 16px;min-height:44px;max-height:160px;resize:none;outline:0;line-height:1.4;font-size:16px}
+.composer .send{background:var(--ink);color:var(--bg)}.composer .send:disabled{opacity:.3}
+.composer .ic{width:44px;height:44px}
+.attach-row{display:flex;gap:8px;overflow-x:auto;padding:0 0 8px}
+.attach-row .file{width:84px;flex:none}.attach-row .file .pv{aspect-ratio:1}
+.work-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding:0 4px 8px}
+
+/* drop zone in the new request sheet */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #00000026;border-radius:18px;padding:22px;text-align:center;color:var(--dim);font-size:14px;cursor:pointer;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:var(--chip);border-color:var(--ink)}
+
+/* menus */
+.menu{position:fixed;z-index:50;min-width:230px;max-width:calc(100vw - 20px);max-height:70svh;overflow:auto;background:var(--card);border-radius:18px;padding:6px;box-shadow:0 16px 50px #00000030;transform-origin:top left;animation:menu .25s var(--ease)}
+.menu button,.menu a{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;text-align:left;text-decoration:none;font-weight:500}
+.menu button:hover,.menu a:hover{background:var(--chip)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px}
+.menu .lg{width:28px;height:28px;border-radius:8px;background:var(--chip);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:600}.menu .lg img{width:100%;height:100%;object-fit:contain;padding:3px}
+.menu .on{background:var(--chip)}
+@keyframes menu{from{opacity:0;transform:scale(.95) translateY(-6px)}}
+
+/* Nate's client settings */
+.people{display:grid;gap:8px}
+.person{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
+@media(max-width:520px){.person{grid-template-columns:1fr auto}.person input:nth-child(2){grid-column:1}}
+.person .row{display:flex;gap:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatches button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px #0000001a}.swatches button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.swatches input[type=color]{width:38px;height:38px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.logo-pick{display:flex;align-items:center;gap:12px}
+.logo-pick .lg{width:64px;height:64px;border-radius:18px;background:var(--card);display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px #0000001a;font-weight:600;color:var(--dim)}.logo-pick .lg img{width:100%;height:100%;object-fit:contain;padding:8px}
+.clients{display:grid;gap:8px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:var(--card);text-align:left;width:100%}
+.crow .lg{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:600}.crow .lg img{width:100%;height:100%;object-fit:contain;padding:5px}
+.crow b{display:block}.crow small{color:var(--dim)}
+
+/* image viewer */
+.viewer{position:fixed;inset:0;z-index:60;background:#000000ee;display:grid;place-items:center;padding:calc(56px + var(--sat)) 12px calc(24px + var(--sab));animation:fade .25s}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;touch-action:pinch-zoom}
+.viewer .bar{position:absolute;top:calc(8px + var(--sat));left:8px;right:8px;display:flex;gap:6px;align-items:center;color:#fff}
+.viewer .bar span{margin-right:auto;padding-left:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer .ic:hover{background:#ffffff1f}
+@keyframes fade{from{opacity:0}}
+.skel{border-radius:var(--r);height:96px;background:linear-gradient(90deg,#00000008 30%,#0000000f 50%,#00000008 70%) 0/300% 100%;animation:shim 1.2s infinite}
+@keyframes shim{to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="gate" hidden></div>
+<div id="app" hidden></div>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// ---------- tiny helpers
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = {
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="m6 9 6 6 6-6"/>', back: '<path d="m15 18-6-6 6-6"/>',
+  clip: '<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.3-2.3l7.9-8"/>', send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.8"/>',
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const S = { req: 'Requests', doing: 'In progress', review: 'Ready for review', done: 'Complete' }, ORDER = ['req', 'doing', 'review', 'done'];
+const SHORT = { req: 'Requests', doing: 'In progress', review: 'Review', done: 'Done' };
+const fileUrl = (p, o = {}) => '/api/portal?f=' + encodeURIComponent(p) + (o.n ? '&n=' + encodeURIComponent(o.n) : '') + (o.dl ? '&dl=1' : '');
+const isImg = f => /^image\/(png|jpe?g|gif|webp|avif)/.test(f.type || '') || /\.(png|jpe?g|gif|webp|avif)$/i.test(f.name || '');
+const ext = n => (String(n).split('.').pop() || 'file').slice(0, 4).toUpperCase();
+const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const ago = t => { const s = (Date.now() - t) / 1e3; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+const dueText = d => { if (!d) return ''; const t = new Date(d + 'T12:00'), days = Math.round((t - new Date().setHours(12, 0, 0, 0)) / 864e5); return days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days === -1 ? 'Yesterday' : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} };
+let toastT; const toast = m => { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600) };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('np:' + k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem('np:' + k, JSON.stringify(v)) } catch {} } };
+
+async function api(a, body = {}) {
+  const r = await fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal': '1' }, credentials: 'same-origin', body: JSON.stringify({ a, ...body }) });
+  const j = await r.json().catch(() => ({ error: 'Couldn’t reach the portal. Check your connection.' }));
+  if (r.status === 401 && !['login', 'setPassword', 'invite'].includes(a)) { showGate(); throw new Error(j.error) }
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j;
+}
+
+// colours: work out readable text on the client's colour
+function setBrand(c) {
+  const col = c?.color || '#ff4a14', n = parseInt(col.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255], lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  document.documentElement.style.setProperty('--brand', col); document.documentElement.style.setProperty('--on-brand', lum > .62 ? '#0d0d0c' : '#fff');
+}
+const logoHtml = (c, cls = '') => c?.logo ? `<img src="${fileUrl(c.logo)}" alt="" class="${cls}">` : h(initials(c?.name));
+
+// ---------- state
+const slug = decodeURIComponent(location.pathname.split('/client/')[1] || '').replace(/\/.*/, '');
+const params = new URLSearchParams(location.search);
+let me = null, cid = null, B = { cards: [], client: null }, tab = 'req', openId = null, polling;
+const seen = () => store.get('seen:' + cid, {});
+
+// ---------- sign in
+async function showGate(mode) {
+  clearInterval(polling); $('#app').hidden = true; const g = $('#gate'); g.hidden = false;
+  let client = null; if (slug) client = (await api('brand', { slug }).catch(() => ({}))).client; setBrand(client);
+  const mark = client ? `<div class="mark">${client.logo ? `<img src="${fileUrl(client.logo)}" alt="${h(client.name)}">` : `<b style="font-size:26px;color:var(--brand)">${h(initials(client.name))}</b>`}</div>` : `<div class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></div>`;
+  const inv = params.get('invite');
+  if (inv) {
+    const info = await api('invite', { token: inv }).catch(e => ({ error: e.message }));
+    if (!info.error) {
+      g.innerHTML = `<div class="gbox">${mark}<h1>Welcome${info.name ? ', ' + h(info.name.split(' ')[0]) : ''}</h1><p class="sub">Set a password for your ${h(info.client.name)} portal.</p>
+      <form><input class="f" type="email" value="${h(info.email)}" autocomplete="username" readonly aria-label="Email"><input class="f" type="password" name="pw" placeholder="New password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password"><button class="btn brand">Open my portal</button><p class="err" aria-live="polite"></p></form></div>`;
+      $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('button', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value }); history.replaceState(null, '', location.pathname); params.delete('invite'); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false } };
+      setTimeout(() => $('[name=pw]', g)?.focus(), 300); return;
+    }
+    params.delete('invite'); history.replaceState(null, '', location.pathname); setTimeout(() => { const e = $('.err', g); if (e) e.textContent = info.error }, 0);
+  }
+  g.innerHTML = `<div class="gbox">${mark}<h1>${client ? h(client.name) : 'Client portal'}</h1><p class="sub">${client ? 'Your projects with Nate Goyco.' : 'Sign in to see your projects with Nate.'}</p>
+  <form><input class="f" type="email" name="email" placeholder="Email" autocomplete="username" inputmode="email" aria-label="Email"><input class="f" type="password" name="pw" placeholder="Password" autocomplete="current-password" required aria-label="Password"><button class="btn ${client ? 'brand' : 'solid'}">Sign in</button><p class="err" aria-live="polite"></p></form>
+  <p class="help">Forgot your password? <a href="mailto:hello@nategoyco.com?subject=Portal%20password">Ask Nate</a> for a new link.</p></div>`;
+  $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('button', g); b.disabled = true; $('.err', g).textContent = ''; try { const r = await api('login', { email: e.target.email.value, password: e.target.pw.value }); if (r.slug && r.slug !== slug) history.replaceState(null, '', '/client/' + r.slug); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false; buzz(30) } };
+}
+
+// ---------- the app
+async function boot() {
+  try { me = await api('me') } catch { return }
+  $('#gate').hidden = true; $('#app').hidden = false;
+  if (me.role === 'admin') { const pick = me.clients.find(c => c.slug === slug) || me.clients.find(c => c.id === store.get('last')) || me.clients[0]; cid = pick?.id || null }
+  else { cid = me.client.id; if (slug !== me.client.slug) history.replaceState(null, '', '/client/' + me.client.slug) }
+  frame(); if (cid) await load(true); else if (me.role === 'admin') { drawEmptyAdmin(); openClients() }
+  clearInterval(polling); polling = setInterval(() => { if (!document.hidden && cid) load() }, 20000);
+}
+addEventListener('visibilitychange', () => { if (!document.hidden && cid && me) load() });
+
+function frame() {
+  const app = $('#app');
+  app.innerHTML = `<header class="top"><button class="who ${me.role === 'admin' ? 'switch' : ''}" aria-haspopup="menu"><span class="logo"></span><span><b></b><small></small></span>${me.role === 'admin' ? ic('chev', 'chev') : ''}</button>
+  <button class="btn solid sm new">${ic('plus')}New request</button>${me.role === 'admin' ? `<button class="ic clients-btn" aria-label="Clients">${ic('users')}</button>` : ''}<button class="ic acct" aria-label="Account">${ic('more')}</button></header>
+  <main><section class="hello"><div><h1></h1><p></p></div><div class="now"></div></section><nav class="tabs" role="tablist"></nav><div class="board"></div></main>
+  <button class="fab">${ic('plus')}New request</button>`;
+  $('.new', app).onclick = $('.fab', app).onclick = () => newRequest();
+  $('.acct', app).onclick = e => menu(e.currentTarget, [
+    me.role === 'client' ? `<div style="padding:8px 12px 10px"><b>${h(me.name || me.email)}</b><br><small style="color:var(--dim)">${h(me.email)}</small></div><hr>` : '',
+    ['out', 'Sign out', async () => { await api('logout').catch(() => {}); me = null; showGate() }],
+  ]);
+  if (me.role === 'admin') { $('.who', app).onclick = e => switcher(e.currentTarget); $('.clients-btn', app).onclick = () => openClients() }
+  // swipe between columns on phones, keep the tabs in step
+  const bd = $('.board', app); let st; bd.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (innerWidth >= 760) return; const i = Math.round(bd.scrollLeft / bd.clientWidth); if (ORDER[i] && ORDER[i] !== tab) { tab = ORDER[i]; drawTabs() } }, 60) }, { passive: true });
+  bd.innerHTML = '<div class="col"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+}
+function drawEmptyAdmin() { $('.hello h1').innerHTML = 'Add your first <span class="bl">client</span>'; $('.hello p').textContent = 'Each client gets their own portal with their logo and colour.'; $('.board').innerHTML = ''; $('.fab').hidden = $('.new').hidden = true }
+
+async function load(first) {
+  try {
+    const r = await api('board', { client: cid });
+    if (r.client.id !== cid) return; B = r; store.set('last', cid);
+    if (first && me.role === 'admin' && slug !== r.client.slug) history.replaceState(null, '', '/client/' + r.client.slug);
+    draw(); if (openId) refreshDetail();
+  } catch (e) { if (first) toast(e.message) }
+}
+
+function draw() {
+  const c = B.client; setBrand(c); document.title = `${c.name}, client portal`;
+  $('.who .logo').innerHTML = logoHtml(c); $('.who b').textContent = c.name; $('.who small').textContent = me.role === 'admin' ? 'Client portal · switch' : 'with Nate Goyco';
+  $('.fab').hidden = $('.new').hidden = false;
+  const count = s => B.cards.filter(k => k.status === s).length, first = (me.role === 'client' ? (me.name || '').split(' ')[0] : 'Nate');
+  $('.hello h1').innerHTML = me.role === 'admin' ? `${h(c.name)}` : `Hi ${h(first || 'there')}, here’s <span class="bl">what’s up</span>`;
+  const doing = count('doing'), review = count('review');
+  $('.hello p').textContent = me.role === 'admin' ? `${B.cards.length} request${B.cards.length === 1 ? '' : 's'} · ${(B.people || []).length} ${(B.people || []).length === 1 ? 'person' : 'people'} with access` : doing ? `Nate is working on ${doing} thing${doing > 1 ? 's' : ''} for you right now.` : 'Send a request any time. Nate will pick it up.';
+  $('.now').innerHTML = ORDER.filter(s => s !== 'done' && count(s)).map(s => `<span data-s="${s}"><i></i>${count(s)} ${{ req: 'new', doing: 'in progress', review: me.role === 'admin' ? 'with client' : 'need your OK' }[s]}</span>`).join('') + (review && me.role === 'client' ? '' : '');
+  drawTabs(); drawBoard();
+}
+function drawTabs() {
+  const t = $('.tabs'); t.innerHTML = ORDER.map(s => `<button role="tab" data-s="${s}" class="${s === tab ? 'on' : ''}" aria-selected="${s === tab}">${SHORT[s]} <em>${B.cards.filter(k => k.status === s).length}</em></button>`).join('');
+  $$('button', t).forEach(b => b.onclick = () => { tab = b.dataset.s; drawTabs(); const bd = $('.board'); bd.scrollTo({ left: ORDER.indexOf(tab) * bd.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); buzz(5) });
+  $('.tabs .on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+const showAll = {};
+function drawBoard() {
+  const bd = $('.board'), sn = seen(), keep = bd.scrollLeft;
+  bd.innerHTML = ORDER.map(s => {
+    let list = B.cards.filter(k => k.status === s).sort((a, b) => s === 'done' ? b.updated - a.updated : (a.order || 0) - (b.order || 0) || b.updated - a.updated);
+    const total = list.length; if (s === 'done' && !showAll.done) list = list.slice(0, 8);
+    const empty = { req: me.role === 'client' ? 'Nothing waiting. Tap New request to send Nate something.' : 'No new requests.', doing: 'Nothing in progress right now.', review: me.role === 'admin' ? 'Nothing out for review.' : 'Nothing waiting on you.', done: 'Finished work shows up here.' }[s];
+    return `<section class="col" data-s="${s}" aria-label="${S[s]}"><h2><i></i>${S[s]} <em>${total}</em></h2>${list.map(k => cardHtml(k, sn)).join('') || `<div class="empty">${empty}</div>`}${total > list.length ? `<button class="more" data-more>Show all ${total}</button>` : ''}</section>`;
+  }).join('');
+  bd.scrollLeft = keep;
+  $$('.card', bd).forEach(el => { el.onclick = () => openCard(el.dataset.id); if (me.role === 'admin') dragOn(el) });
+  $$('[data-more]', bd).forEach(b => b.onclick = () => { showAll.done = true; drawBoard() });
+  if (me.role === 'admin') $$('.col', bd).forEach(dropOn);
+}
+function cardHtml(k, sn) {
+  const img = [...k.files].reverse().find(f => f.work && isImg(f)) || (k.status !== 'req' ? null : k.files.find(isImg));
+  const unread = sn[k.id] ? k.updated > sn[k.id] && lastBy(k) !== myName() : lastBy(k) !== myName() && Date.now() - k.created < 7 * 864e5;
+  const n = k.comments.filter(c => !c.sys).length, d = k.due && k.status !== 'done' ? dueText(k.due) : '', soon = k.due && new Date(k.due + 'T23:59') - Date.now() < 2 * 864e5;
+  return `<button class="card" data-id="${k.id}" data-s="${k.status}" draggable="${me.role === 'admin'}">${img ? `<div class="thumb" style="background-image:url('${fileUrl(img.p)}')"></div>` : ''}${unread ? '<span class="dot" aria-label="New activity"></span>' : ''}
+  <h3>${h(k.title)}</h3>${k.body ? `<p>${h(k.body)}</p>` : ''}<div class="meta">${n ? `<span>${ic('chat')}${n}</span>` : ''}${k.files.length ? `<span>${ic('clip')}${k.files.length}</span>` : ''}${d ? `<span class="due ${soon ? 'soon' : ''}">${ic('cal')}${d}</span>` : ''}<span class="pill">${k.status === 'review' && me.role === 'client' ? '<i></i>Needs your OK' : `<span style="color:var(--faint);font-weight:400">${ago(k.updated)}</span>`}</span></div></button>`;
+}
+const myName = () => me.role === 'admin' ? 'Nate' : me.name || me.email;
+const lastBy = k => (k.comments.at(-1) || { by: k.by }).by;
+
+// ---------- drag and drop between columns (Nate, on a computer)
+let dragging = null;
+function dragOn(el) { el.addEventListener('dragstart', e => { dragging = el.dataset.id; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragging) }); el.addEventListener('dragend', () => { el.classList.remove('drag'); $$('.col').forEach(c => c.classList.remove('drop')); dragging = null }) }
+function dropOn(col) {
+  col.addEventListener('dragover', e => { if (!dragging) return; e.preventDefault(); col.classList.add('drop') });
+  col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop') });
+  col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain') || dragging; const k = B.cards.find(x => x.id === id); if (k && k.status !== col.dataset.s) move(k, col.dataset.s) });
+}
+async function move(k, s) {
+  const was = k.status; k.status = s; k.updated = Date.now(); draw(); if (openId === k.id) refreshDetail(); buzz(8);
+  try { const r = await api('update', { client: cid, id: k.id, patch: { status: s } }); swap(r.card); toast(`Moved to ${S[s]}`) } catch (e) { k.status = was; draw(); toast(e.message) }
+}
+const swap = card => { const i = B.cards.findIndex(c => c.id === card.id); if (i >= 0) B.cards[i] = card; else B.cards.unshift(card); draw(); if (openId === card.id) refreshDetail() };
+
+// ---------- sheets
+let sheetStack = [];
+function sheet({ title, body, foot, full, onClose, cls = '' }) {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const el = document.createElement('section'); el.className = 'sheet ' + (full ? 'full ' : '') + cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title || 'Details');
+  el.innerHTML = `<div class="grab"></div><div class="sh-head"><h2>${h(title || '')}</h2><button class="ic close" aria-label="Close">${ic('x')}</button></div><div class="sh-body">${body || ''}</div>${foot ? `<div class="sh-foot">${foot}</div>` : ''}`;
+  document.body.append(scrim, el); const prev = document.activeElement;
+  requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
+  const close = () => { if (!el.isConnected) return; scrim.classList.remove('on'); el.classList.remove('on'); el.style.transform = ''; sheetStack = sheetStack.filter(x => x.el !== el); setTimeout(() => { scrim.remove(); el.remove() }, 450); onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
+  const S0 = { el, close }; scrim.onclick = () => S0.close(); $('.close', el).onclick = () => S0.close(); document.documentElement.style.overflow = 'hidden';
+  // drag the handle down to close (phones)
+  const grab = $('.grab', el); let y0 = null, dy = 0;
+  const startDrag = e => { y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none' };
+  grab.addEventListener('touchstart', startDrag, { passive: true }); $('.sh-head', el).addEventListener('touchstart', e => { if (!e.target.closest('button')) startDrag(e) }, { passive: true });
+  el.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)` }, { passive: true });
+  el.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; el.style.transition = ''; if (dy > 110) S0.close(); else el.style.transform = '' });
+  sheetStack.push(S0); return S0;
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('.viewer')) $('.viewer').remove(); else if ($('.menu')) $('.menu').remove(); else sheetStack.at(-1)?.close() } });
+
+function menu(anchor, items) {
+  $('.menu')?.remove(); const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+  items.filter(Boolean).forEach(it => { if (typeof it === 'string') { m.insertAdjacentHTML('beforeend', it); return } const [icon, label, fn, cls] = it; const b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.className = cls || ''; b.innerHTML = (icon.startsWith('<') ? icon : ic(icon)) + `<span>${label}</span>`; b.onclick = () => { m.remove(); fn() }; m.append(b) });
+  document.body.append(m); const r = anchor.getBoundingClientRect(), w = m.offsetWidth; m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(10, Math.min(r.left, innerWidth - w - 10)) + 'px'; if (r.left > innerWidth / 2) m.style.transformOrigin = 'top right';
+  setTimeout(() => addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener('pointerdown', off) } }), 0);
+  m.querySelector('button')?.focus();
+}
+function switcher(anchor) {
+  menu(anchor, [...me.clients.map(c => [`<span class="lg">${logoHtml(c)}</span>`, h(c.name), () => go(c.id), c.id === cid ? 'on' : '']), '<hr>', ['plus', 'Add a client', () => editClient()], ['users', 'All clients', () => openClients()]]);
+}
+async function go(id) { cid = id; tab = 'req'; openId = null; $('.board').innerHTML = '<div class="col"><div class="skel"></div><div class="skel"></div></div>'; const c = me.clients.find(c => c.id === id); if (c) history.replaceState(null, '', '/client/' + c.slug); await load(true) }
+
+// ---------- uploads. Files go straight from the browser to storage
+let blobLib; const lib = () => blobLib ||= import('/client/blob.js');
+async function send(file, folder, onProgress) {
+  const { upload } = await lib(); const safe = file.name.replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').slice(-80) || 'file';
+  const r = await upload(`portal/c/${cid}/${folder}/${safe}`, file, { access: 'private', handleUploadUrl: '/api/portal?upload=1', contentType: file.type || undefined, multipart: file.size > 20e6, onUploadProgress: p => onProgress?.(p.percentage) });
+  return { p: r.pathname, name: file.name, type: file.type, size: file.size };
+}
+function picker(multiple = true, accept = '') { return new Promise(y => { const i = document.createElement('input'); i.type = 'file'; i.multiple = multiple; if (accept) i.accept = accept; i.onchange = () => y([...i.files]); i.click() }) }
+// a little queue of files being sent, shown as tiles
+function queue(box) {
+  const items = [];
+  const add = files => files.forEach(file => {
+    const it = { file, pct: 0, done: null, el: document.createElement('div') }; it.el.className = 'file up';
+    const url = isImg({ type: file.type, name: file.name }) ? URL.createObjectURL(file) : null;
+    it.el.innerHTML = `<div class="pv" ${url ? `style="background-image:url('${url}')"` : ''}>${url ? '' : ext(file.name)}</div><div class="bar"><i></i></div><div class="nm">${h(file.name)}</div><button class="x" aria-label="Remove">${ic('x')}</button>`;
+    $('.x', it.el).onclick = () => { items.splice(items.indexOf(it), 1); it.el.remove(); box.hidden = !items.length };
+    box.append(it.el); box.hidden = false; items.push(it);
+    it.done = send(file, 'f', p => it.el.style.setProperty('--p', p + '%')).then(r => { $('.bar', it.el).remove(); return r }).catch(e => { it.el.style.opacity = .4; toast('Couldn’t upload ' + file.name); throw e });
+  });
+  return { add, items, all: async () => (await Promise.allSettled(items.map(i => i.done))).filter(r => r.status === 'fulfilled').map(r => r.value), clear: () => { items.length = 0; box.innerHTML = ''; box.hidden = true }, busy: () => items.length };
+}
+
+// ---------- new request
+function newRequest() {
+  const s = sheet({ title: 'New request', full: false, body: `<form class="nr"><label class="l" for="nt">What do you need?</label><input class="f" id="nt" name="title" placeholder="Easter sermon series graphics" maxlength="140" required autocomplete="off" enterkeyhint="next">
+  <label class="l" for="nb">Details</label><textarea class="f" id="nb" name="body" placeholder="Sizes, dates, wording, anything that helps" rows="4"></textarea>
+  <label class="l" for="nd">Needed by <span style="font-weight:400;color:var(--faint)">(optional)</span></label><input class="f" id="nd" type="date" name="due">
+  <label class="l">References <span style="font-weight:400;color:var(--faint)">(optional)</span></label><div class="drop" tabindex="0" role="button">${ic('clip')}<span>Add photos, files or links to examples</span></div><div class="files" style="margin-top:8px" hidden></div></form>`,
+    foot: `<button class="btn brand" style="width:100%">Send to Nate</button>` });
+  const f = $('form', s.el), q = queue($('.files', s.el)), drop = $('.drop', s.el), btn = $('.sh-foot .btn', s.el);
+  drop.onclick = async () => q.add(await picker()); drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click() } };
+  dropFiles(drop, fs => q.add(fs));
+  setTimeout(() => innerWidth >= 760 && $('#nt', s.el).focus(), 350);
+  const go = async () => {
+    const title = f.title.value.trim(); if (!title) { f.title.focus(); f.title.reportValidity(); return }
+    btn.disabled = true; btn.textContent = q.busy() ? 'Uploading…' : 'Sending…';
+    try { const files = await q.all(); const r = await api('create', { client: cid, title, body: f.body.value, due: f.due.value, files }); markSeen(r.card); swap(r.card); s.close(); tab = 'req'; drawTabs(); $('.board').scrollTo({ left: 0 }); toast(me.role === 'admin' ? 'Request added' : 'Sent. Nate will take it from here.'); buzz(12) }
+    catch (e) { toast(e.message); btn.disabled = false; btn.textContent = 'Send to Nate' }
+  };
+  btn.onclick = go; f.onsubmit = e => { e.preventDefault(); go() };
+}
+function dropFiles(el, fn) {
+  el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); el.classList.add('over') } });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); el.classList.remove('over'); fn([...e.dataTransfer.files]) });
+}
+function markSeen(k) { const s = seen(); s[k.id] = Date.now(); store.set('seen:' + cid, s) }
+
+// ---------- one request
+let detail = null;
+function openCard(id) {
+  const k = B.cards.find(c => c.id === id); if (!k) return; openId = id; markSeen(k); drawBoard();
+  const s = sheet({ title: '', full: true, cls: 'detail', body: '<div class="dt"></div>', foot: `<div class="attach-row files" hidden></div>${me.role === 'admin' ? '<label class="work-toggle"><input type="checkbox" checked> Files here are finished work</label>' : ''}<form class="composer"><button type="button" class="ic att" aria-label="Attach files">${ic('clip')}</button><textarea rows="1" placeholder="${me.role === 'admin' ? 'Reply, or attach work' : 'Message Nate'}" aria-label="Message" enterkeyhint="send"></textarea><button class="ic send" aria-label="Send" disabled>${ic('send')}</button></form>`, onClose: () => { openId = null; detail = null; drawBoard() } });
+  detail = s; const q = queue($('.attach-row', s.el)), ta = $('textarea', s.el), sendB = $('.send', s.el);
+  const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; sendB.disabled = !ta.value.trim() && !q.busy() };
+  ta.oninput = fit; $('.att', s.el).onclick = async () => { q.add(await picker()); fit() }; dropFiles(s.el, fs => { q.add(fs); fit() });
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && innerWidth >= 760) { e.preventDefault(); $('form', s.el).requestSubmit() } };
+  $('form', s.el).onsubmit = async e => {
+    e.preventDefault(); const text = ta.value.trim(); if (!text && !q.busy()) return; sendB.disabled = true;
+    try { const files = await q.all(); const work = $('.work-toggle input', s.el)?.checked; const r = await api('comment', { client: cid, id, text, files, work }); ta.value = ''; q.clear(); fit(); markSeen(r.card); swap(r.card); buzz(8); const b = $('.sh-body', s.el); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }) }
+    catch (err) { toast(err.message); sendB.disabled = false }
+  };
+  history.pushState({ sheet: 1 }, ''); const close0 = s.close; s.close = () => { if (history.state?.sheet) history.back(); else close0() };
+  addEventListener('popstate', function pop() { removeEventListener('popstate', pop); close0() }, { once: true });
+  refreshDetail(true);
+}
+function refreshDetail(first) {
+  if (!detail) return; const k = B.cards.find(c => c.id === openId); if (!k) { detail.close(); return }
+  const el = $('.dt', detail.el), admin = me.role === 'admin', editable = admin || k.status === 'req', body = $('.sh-body', detail.el), atEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+  if (!first && el.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) { drawThread(k); return } // don't wipe what they're typing
+  const work = k.files.filter(f => f.work), refs = k.files.filter(f => !f.work);
+  el.innerHTML = `<div class="status ${admin ? 'can' : ''}" role="radiogroup" aria-label="Status">${ORDER.map(s => `<button data-s="${s}" class="${s === k.status ? 'on' : ''}" role="radio" aria-checked="${s === k.status}" ${admin ? '' : 'disabled'}><i></i>${S[s]}</button>`).join('')}</div>
+  ${editable ? `<textarea class="d-title" rows="1" maxlength="140" aria-label="Title">${h(k.title)}</textarea>` : `<h2 class="d-title">${h(k.title)}</h2>`}
+  <p class="d-sub">Requested by ${h(k.by)} · ${new Date(k.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}${k.due ? ` · needed by <b>${dueText(k.due)}</b>` : ''}</p>
+  ${editable ? `<textarea class="d-body" placeholder="Add details" aria-label="Details">${h(k.body)}</textarea>` : `<div class="d-body">${h(k.body)}</div>`}
+  ${k.status === 'review' && !admin ? `<div class="review"><b>Ready for your review</b><p>Take a look at the files below. Approve it, or tell Nate what to change.</p><div><button class="btn brand ok">${ic('check')}Approve</button><button class="btn ch">Request changes</button></div></div>` : ''}
+  ${work.length ? `<h4>From Nate <em>${work.length}</em></h4><div class="files">${work.slice().reverse().map(fileHtml).join('')}</div>` : ''}
+  ${refs.length ? `<h4>References <em>${refs.length}</em></h4><div class="files">${refs.map(fileHtml).join('')}</div>` : ''}
+  <h4>Conversation</h4><div class="thread"></div>${admin ? `<div style="margin-top:28px;display:flex;gap:8px"><button class="btn sm ghost del" style="color:#c2310c">${ic('trash')}Delete request</button></div>` : ''}`;
+  drawThread(k); wireFiles(el, k);
+  $$('.status button', el).forEach(b => b.onclick = () => admin && b.dataset.s !== k.status && move(k, b.dataset.s));
+  $('.status .on', el)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const t = $('textarea.d-title', el), d = $('textarea.d-body', el);
+  const grow = x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 'px' }; [t, d].forEach(x => x && (grow(x), x.addEventListener('input', () => grow(x))));
+  const save = async patch => { try { swapQuiet((await api('update', { client: cid, id: k.id, patch })).card) } catch (e) { toast(e.message) } };
+  t && t.addEventListener('change', () => { const v = t.value.trim(); if (v && v !== k.title) { k.title = v; save({ title: v }) } });
+  t && t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur() } });
+  d && d.addEventListener('change', () => { if (d.value !== k.body) { k.body = d.value; save({ body: d.value }) } });
+  $('.ok', el) && ($('.ok', el).onclick = () => { move(k, 'done'); confettiLite() });
+  $('.ch', el) && ($('.ch', el).onclick = () => { move(k, 'doing'); const ta = $('.composer textarea', detail.el); ta.placeholder = 'What should Nate change?'; ta.focus() });
+  $('.del', el) && ($('.del', el).onclick = async () => { if (!confirm('Delete this request and its conversation? This can’t be undone.')) return; try { await api('remove', { client: cid, id: k.id }); B.cards = B.cards.filter(c => c.id !== k.id); detail.close(); draw(); toast('Deleted') } catch (e) { toast(e.message) } });
+  if (first) { body.scrollTop = 0 } else if (atEnd) body.scrollTop = body.scrollHeight;
+}
+const swapQuiet = card => { const i = B.cards.findIndex(c => c.id === card.id); if (i >= 0) B.cards[i] = card; drawBoard() };
+function drawThread(k) {
+  const t = $('.thread', detail?.el); if (!t) return; const mine = myName();
+  t.innerHTML = k.comments.length ? k.comments.map(c => c.sys ? `<div class="sys"><b>${h(c.by)}</b> ${h(c.text)} · ${ago(c.at)}</div>` : `<div class="msg ${c.by === mine ? 'me' : ''}"><div class="av">${c.by === 'Nate' ? '<img src="/img/face.webp" alt="">' : h(initials(c.by))}</div><div class="bub"><small>${c.by === mine ? 'You' : h(c.by)} · ${ago(c.at)}</small>${c.text ? `<p>${linkify(h(c.text))}</p>` : ''}${c.files?.length ? `<div class="files">${c.files.map(p => k.files.find(f => f.p === p)).filter(Boolean).map(f => fileHtml(f, true)).join('')}</div>` : ''}</div></div>`).join('') : `<p class="sys">No messages yet. Questions and updates go here.</p>`;
+  wireFiles(t, k);
+}
+const linkify = s => s.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+function fileHtml(f, small) {
+  const canX = !small && (me.role === 'admin' || (!f.work && f.by === me.name));
+  return `<div class="file" data-p="${h(f.p)}"><button class="open" style="text-align:left;display:contents"><div class="pv" ${isImg(f) ? `style="background-image:url('${fileUrl(f.p)}')"` : ''}>${isImg(f) ? '' : ext(f.name)}</div><div class="nm">${h(f.name)}${small ? '' : `<small>${size(f.size)}</small>`}</div></button>${canX ? `<button class="x" aria-label="Remove ${h(f.name)}">${ic('x')}</button>` : ''}</div>`;
+}
+function wireFiles(root, k) {
+  $$('.file[data-p]', root).forEach(el => {
+    const f = k.files.find(x => x.p === el.dataset.p); if (!f) return;
+    $('.open', el).onclick = () => isImg(f) ? view(f) : open(fileUrl(f.p, { n: f.name }), '_blank');
+    const x = $('.x', el); if (x) x.onclick = async e => { e.stopPropagation(); if (!confirm(`Remove ${f.name}?`)) return; try { swap((await api('removeFile', { client: cid, id: k.id, p: f.p })).card) } catch (err) { toast(err.message) } };
+  });
+}
+function view(f) {
+  const v = document.createElement('div'); v.className = 'viewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', f.name);
+  v.innerHTML = `<div class="bar"><span>${h(f.name)}</span><a class="ic" href="${fileUrl(f.p, { n: f.name, dl: 1 })}" aria-label="Download">${ic('dl')}</a><button class="ic" aria-label="Close">${ic('x')}</button></div><img src="${fileUrl(f.p)}" alt="${h(f.name)}">`;
+  v.onclick = e => { if (e.target === v || e.target.closest('button')) v.remove() }; document.body.append(v);
+}
+function confettiLite() { buzz([10, 40, 10]); toast('Approved. Nice work, team.') }
+
+// ---------- Nate: clients
+function openClients() {
+  const s = sheet({ title: 'Clients', body: `<div class="clients">${me.clients.map(c => `<button class="crow" data-id="${c.id}"><span class="lg">${logoHtml(c)}</span><span style="flex:1"><b>${h(c.name)}</b><small>nategoyco.com/client/${h(c.slug)} · ${c.people.length} ${c.people.length === 1 ? 'person' : 'people'}</small></span>${ic('chev')}</button>`).join('') || '<p class="sys">No clients yet.</p>'}</div>`, foot: `<button class="btn solid" style="width:100%">${ic('plus')}Add a client</button>` });
+  $$('.crow', s.el).forEach(b => b.onclick = () => { s.close(); editClient(me.clients.find(c => c.id === b.dataset.id)) });
+  $('.sh-foot .btn', s.el).onclick = () => { s.close(); editClient() };
+}
+const SW = ['#ff4a14', '#e8402a', '#f2b21b', '#1f9d55', '#1e6fff', '#6b4ce6', '#d43f8d', '#0d0d0c'];
+function editClient(c) {
+  c = c ? structuredClone(c) : { name: '', color: '#ff4a14', people: [{ name: '', email: '' }] };
+  const s = sheet({ title: c.id ? 'Client settings' : 'New client', full: true, body: `<form class="ec">
+  <label class="l">Logo</label><div class="logo-pick"><span class="lg">${logoHtml(c)}</span><button type="button" class="btn sm up">${c.logo ? 'Change' : 'Upload'} logo</button>${c.logo ? '<button type="button" class="btn sm ghost rm">Remove</button>' : ''}</div>
+  <label class="l" for="cn">Name</label><input class="f" id="cn" name="name" value="${h(c.name)}" placeholder="Brave Church" required autocomplete="off">
+  <label class="l" for="cs">Portal link</label><div style="display:flex;align-items:center;gap:6px"><span style="color:var(--dim);white-space:nowrap">nategoyco.com/client/</span><input class="f" id="cs" name="slug" value="${h(c.slug || '')}" placeholder="brave" autocomplete="off" autocapitalize="off"></div>
+  <label class="l">Colour</label><div class="swatches">${SW.map(x => `<button type="button" data-c="${x}" style="background:${x}" aria-label="${x}" class="${x === c.color ? 'on' : ''}"></button>`).join('')}<input type="color" value="${c.color}" aria-label="Custom colour"></div>
+  <label class="l">People who can sign in</label><div class="people"></div><button type="button" class="btn sm ghost addp" style="margin-top:6px">${ic('plus')}Add a person</button>
+  <p class="sys" style="text-align:left;margin-top:14px">Save, then send each person their invite link. They set their own password with it.</p></form>`, foot: `<button class="btn solid" style="width:100%">Save</button>` });
+  const f = $('form', s.el), pp = $('.people', s.el);
+  const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name" autocomplete="off"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" autocomplete="off" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? `<button type="button" class="ic inv" aria-label="Copy invite link for ${h(p.name || p.email)}" title="Copy invite link">${ic('link')}</button>` : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
+    $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => invite(c, c.people[i]) }) };
+  c.people0 = (c.people || []).map(p => ({ ...p })); drawPeople();
+  $('.addp', s.el).onclick = () => { c.people.push({ name: '', email: '' }); drawPeople(); $$('.person input', pp).at(-2).focus() };
+  $$('.swatches button', s.el).forEach(b => b.onclick = () => { c.color = b.dataset.c; $$('.swatches button', s.el).forEach(x => x.classList.toggle('on', x === b)); $('.swatches input', s.el).value = c.color });
+  $('.swatches input', s.el).oninput = e => { c.color = e.target.value; $$('.swatches button', s.el).forEach(x => x.classList.remove('on')) };
+  $('.up', s.el).onclick = async () => {
+    const [file] = await picker(false, 'image/*'); if (!file) return;
+    if (!c.id) { const saved = await saveClient(c, f, true); if (!saved) return }
+    const b = $('.up', s.el); b.disabled = true; b.textContent = 'Uploading…';
+    try { const was = cid; cid = c.id; const r = await send(file, 'brand'); cid = was; c.logo = r.p; $('.logo-pick .lg', s.el).innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; b.textContent = 'Change logo' } catch (e) { toast('Couldn’t upload the logo'); b.textContent = 'Upload logo' } b.disabled = false;
+  };
+  $('.rm', s.el) && ($('.rm', s.el).onclick = () => { c.logo = null; $('.logo-pick .lg', s.el).textContent = initials(f.name.value) });
+  $('.sh-foot .btn', s.el).onclick = async () => { if (await saveClient(c, f)) { s.close(); if (c.id) go(c.id) } };
+}
+async function saveClient(c, f, quiet) {
+  if (!f.name.value.trim()) { f.name.focus(); toast('Give the client a name'); return false }
+  try {
+    const r = await api('saveClient', { client: { id: c.id, name: f.name.value, slug: f.slug.value, color: c.color, logo: c.logo ?? null, people: c.people.filter(p => p.email.trim()) } });
+    Object.assign(c, r.client); c.people0 = r.client.people.map(p => ({ ...p }));
+    const i = me.clients.findIndex(x => x.id === r.client.id); if (i >= 0) me.clients[i] = r.client; else me.clients.push(r.client);
+    if (!quiet) toast('Saved'); if (c.id === cid && B.client) { B.client = r.client; draw() } return true;
+  } catch (e) { toast(e.message); return false }
+}
+async function invite(c, p) {
+  try { const { link } = await api('inviteLink', { client: c.id, email: p.email });
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: `${c.name} portal`, text: `Hi ${p.name || ''}, here’s your link to the ${c.name} portal. Set a password and you’re in.`, url: link }).catch(() => {}) }
+    else { await navigator.clipboard.writeText(link); toast('Invite link copied') }
+  } catch (e) { toast(e.message) }
+}
+
+boot();
+</script>
+</body>
+</html>
