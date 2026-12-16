@@ -14,6 +14,7 @@ const I = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/>', cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="2.8"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>', star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
   smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>', user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   round: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>', cols: '<rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4" height="7" rx="1.5"/>',
@@ -50,8 +51,15 @@ const dueText = d => { if (!d) return ''; const n = dueIn(d); return n === 0 ? '
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const first = n => String(n || '').trim().split(/\s+/)[0];
-const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} };
-const motion = () => !matchMedia('(prefers-reduced-motion:reduce)').matches;
+// this device's preferences: light or dark, calm motion, little vibrations
+const PREF_D = { theme: 'light', motion: 'full', haptics: true };
+const prefs = () => ({ ...PREF_D, ...(JSON.parse(localStorage.getItem('np:prefs') || 'null') || {}) });
+const setPref = (k, v) => { const p = prefs(); p[k] = v; try { localStorage.setItem('np:prefs', JSON.stringify(p)) } catch {} applyPrefs() };
+const darkMq = matchMedia('(prefers-color-scheme: dark)');
+function applyPrefs() { const p = prefs(), dark = p.theme === 'dark' || (p.theme === 'auto' && darkMq.matches); const d = document.documentElement; d.dataset.theme = dark ? 'dark' : 'light'; d.classList.toggle('calm', p.motion === 'calm'); const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dark ? '#000000' : '#ffffff' }
+darkMq.addEventListener?.('change', applyPrefs); applyPrefs();
+const buzz = ms => { if (!prefs().haptics) return; try { navigator.vibrate?.(ms) } catch {} };
+const motion = () => !matchMedia('(prefers-reduced-motion:reduce)').matches && prefs().motion !== 'calm';
 let toastT; const toast = m => { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600) };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('np:' + k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem('np:' + k, JSON.stringify(v)) } catch {} } };
 const avatar = (name, cls = 'av') => name === 'Nate' ? `<span class="${cls}"><img src="/img/face.webp" alt="Nate"></span>` : `<span class="${cls}" title="${h(name)}">${h(initials(name))}</span>`;
@@ -136,7 +144,7 @@ function shell() {
     <button class="navi newb" data-new>${ic('pluscirc')}New request</button>
     ${[['files', 'folder', 'Files'], ['inbox', 'inbox', 'Inbox'], ['brand', 'palette', 'Brand kit']].map(([v, i, l]) => `<button class="navi" data-v="${v}">${ic(i)}${l}</button>`).join('')}
     ${admin ? `<hr><button class="navi" data-v="overview">${ic('layout')}All clients</button><button class="navi" data-clients>${ic('users')}Manage clients</button>` : ''}
-    <div class="grow"></div><button class="meb" data-me>${avatar(myName())}<span><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><small>${admin ? 'Studio' : h(me.email)}</small></span></button>
+    <div class="grow"></div><button class="navi" data-v="settings">${ic('gear')}Settings</button><button class="meb" data-me>${avatar(myName())}<span><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><small>${admin ? 'Studio' : h(me.email)}</small></span></button>
   </div></aside>
   <div class="mainwrap"><header class="mtop"><button class="brandrow ${admin ? 'switch' : ''}" data-switch><span class="logo"></span><span><b></b><small></small></span>${admin ? ic('chev', 'chev') : ''}</button>
     <button class="ic" data-v="brand" aria-label="Brand kit">${ic('palette')}</button>${admin ? `<button class="ic" data-v="overview" aria-label="All clients">${ic('layout')}</button>` : ''}<button class="ic" data-me aria-label="Account">${avatar(myName())}</button></header>
@@ -146,6 +154,7 @@ function shell() {
   $$('[data-new]').forEach(b => b.onclick = () => cid ? newRequest() : editClient());
   $$('[data-me]').forEach(b => b.onclick = e => menu(e.currentTarget, [
     `<div class="info"><b>${h(admin ? 'Nate Goyco' : me.name || me.email)}</b><br><small>${h(admin ? 'Signed in as the studio' : me.email)}</small></div><hr>`,
+    ['gear', 'Settings', () => goView('settings')],
     admin ? ['users', 'Manage clients', () => openClients()] : null,
     ['out', 'Sign out', async () => { await api('logout').catch(() => {}); me = null; showGate() }],
   ]));
@@ -161,8 +170,8 @@ function badges() {
 // pages animate in only when you open them; saving, ticking boxes and refreshes swap things in place
 function render(animate) {
   const m = $('main'); if (!m) return; m.classList.toggle('anim', !!animate);
-  if (!cid && view !== 'overview') view = 'overview';
-  ({ home, projects, files: filesView, inbox, brand: brandView, overview }[view] || home)(m);
+  if (!cid && view !== 'overview' && view !== 'settings') view = 'overview';
+  ({ home, projects, files: filesView, inbox, brand: brandView, overview, settings: settingsView }[view] || home)(m);
   badges();
 }
 
@@ -623,7 +632,7 @@ function roll(el) {
   el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') set(true) }); el.addEventListener('pointerleave', () => set(el.matches(':focus-visible')));
   el.addEventListener('focus', () => { if (el.matches(':focus-visible')) set(true) }); el.addEventListener('blur', () => set(false));
 }
-const rollAll = root => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; (root.matches?.(ROLL) ? [root] : []).concat($$(ROLL, root)).forEach(roll) };
+const rollAll = root => { if (!motion()) return; (root.matches?.(ROLL) ? [root] : []).concat($$(ROLL, root)).forEach(roll) };
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && rollAll(n)))).observe(document.body, { childList: true, subtree: true });
 rollAll(document.body);
 
@@ -697,7 +706,8 @@ function inviteSheet(c, p, o = {}) {
     <p class="muted">The link works once and lasts 14 days. They land on a welcome page with your logo, pick a password and get a quick tour.</p>` });
   const ta = $('#im', s.el); let link = '';
   const msg = () => ta.value;
-  ta.value = reset ? `Hi ${name}, here’s a fresh link to get back into the ${c.name} portal. Pick a new password and you’re in:\n\n{link}` : `Hi ${name}! I set up a portal for ${c.name}. It’s where you can send me requests, see what I’m working on and approve designs, all in one place. Tap here to get in:\n\n{link}`;
+  const tpl = reset ? me.settings?.resetMsg : me.settings?.inviteMsg;
+  ta.value = tpl ? tpl.replaceAll('{name}', name).replaceAll('{client}', c.name) + (tpl.includes('{link}') ? '' : '\n\n{link}') : reset ? `Hi ${name}, here’s a fresh link to get back into the ${c.name} portal. Pick a new password and you’re in:\n\n{link}` : `Hi ${name}! I set up a portal for ${c.name}. It’s where you can send me requests, see what I’m working on and approve designs, all in one place. Tap here to get in:\n\n{link}`;
   const wire = () => {
     $('[data-sms]', s.el).href = `sms:${/iP(hone|ad)/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(msg())}`;
     $('[data-mail]', s.el).href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(`Your ${c.name} portal`)}&body=${encodeURIComponent(msg())}`;
@@ -732,4 +742,39 @@ function words(el) {
     else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
   });
   walk(el);
+}
+
+// ---------- settings
+const DEF_INVITE = 'Hi {name}! I set up a portal for {client}. It’s where you can send me requests, see what I’m working on and approve designs, all in one place. Tap here to get in:\n\n{link}';
+const DEF_RESET = 'Hi {name}, here’s a fresh link to get back into the {client} portal. Pick a new password and you’re in:\n\n{link}';
+function settingsView(m) {
+  const admin = me.role === 'admin', p = prefs();
+  const seg = (k, opts) => `<div class="seg" data-pref="${k}">${opts.map(([v, l, i]) => `<button data-val="${v}" class="${String(p[k]) === String(v) ? 'on' : ''}">${i ? ic(i) : ''}${l}</button>`).join('')}</div>`;
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${admin ? 'Nate Goyco studio' : h(B.client?.name || '')}</p><h1 class="big"><span class="bl">Settings</span></h1></div></div>
+  <div class="setgrid">
+  <section class="panel"><h3>${ic('sun')}Appearance</h3><p class="muted">Saved on this device.</p>${seg('theme', [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Match device', '']])}
+    <div class="srow"><span><b>Motion</b><small>Calm turns off the blur and slide animations.</small></span>${seg('motion', [['full', 'Full'], ['calm', 'Calm']])}</div>
+    <div class="srow"><span><b>Vibration</b><small>Little taps on your phone when things happen.</small></span><button class="tog" data-tog="haptics" aria-pressed="${p.haptics}"><i></i></button></div></section>
+  ${admin ? `<section class="panel"><h3>${ic('chat')}Invite messages</h3><p class="muted">What’s filled in when you text or email someone their link. Use {name}, {client} and {link}.</p>
+    <label class="l" for="sim">New invite</label><textarea class="f" id="sim" rows="5">${h(me.settings?.inviteMsg || DEF_INVITE)}</textarea>
+    <label class="l" for="srm">New sign in link</label><textarea class="f" id="srm" rows="4">${h(me.settings?.resetMsg || DEF_RESET)}</textarea>
+    <div class="sact"><button class="btn sm ghost" data-defaults>Use the defaults</button><button class="btn brand sm" data-savemsg>Save messages</button></div></section>
+  <section class="panel"><h3>${ic('lock')}Sign in</h3><p class="muted">You sign in to the portal with your /admin password. Changing that password in Vercel signs every device out.</p></section>
+  <section class="panel"><h3>${ic('dl')}Backup</h3><p class="muted">Download everything in the portal (clients, people, projects, messages and the file list) as one file. Files themselves stay in your storage.</p><button class="btn sm" data-backup>${ic('dl')}Download backup</button></section>
+  <section class="panel"><h3>${ic('users')}Clients</h3><p class="muted">Names, links, colours, logos and who can sign in.</p><button class="btn sm" data-clients2>Manage clients</button></section>`
+  : `<section class="panel"><h3>${ic('user')}Your profile</h3><label class="l" for="sn" style="margin-top:0">Name</label><input class="f" id="sn" value="${h(me.name || '')}" autocomplete="name"><label class="l">Email</label><input class="f" value="${h(me.email)}" readonly><p class="muted" style="margin-top:8px">To change your email, ask Nate.</p><div class="sact"><button class="btn brand sm" data-saveme>Save</button></div></section>
+  <section class="panel"><h3>${ic('lock')}Password</h3><form class="pwf"><input type="email" value="${h(me.email)}" autocomplete="username" hidden><input class="f" type="password" name="cur" placeholder="Current password" autocomplete="current-password" required><input class="f" type="password" name="nw" placeholder="New password, 8 characters or more" autocomplete="new-password" minlength="8" required><div class="sact"><button class="btn brand sm">Change password</button></div></form><p class="muted">This signs you out on your other devices.</p></section>`}
+  <section class="panel"><h3>${ic('out')}Account</h3><p class="muted">${admin ? 'Signed in as the studio.' : `Signed in as ${h(me.email)}.`}</p><button class="btn sm" data-signout>${ic('out')}Sign out</button></section></div>`;
+  $$('[data-pref]', m).forEach(g => $$('button', g).forEach(b => b.onclick = () => { setPref(g.dataset.pref, b.dataset.val); $$('button', g).forEach(x => x.classList.toggle('on', x === b)); buzz(5) }));
+  $$('[data-tog]', m).forEach(b => b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); setPref(b.dataset.tog, v); buzz(8) });
+  $('[data-signout]', m).onclick = async () => { await api('logout').catch(() => {}); me = null; location.hash = ''; showGate() };
+  if (admin) {
+    $('[data-defaults]', m).onclick = () => { $('#sim', m).value = DEF_INVITE; $('#srm', m).value = DEF_RESET };
+    $('[data-savemsg]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('saveSettings', { settings: { inviteMsg: $('#sim', m).value === DEF_INVITE ? '' : $('#sim', m).value, resetMsg: $('#srm', m).value === DEF_RESET ? '' : $('#srm', m).value } }); me.settings = r.settings; toast('Messages saved') } catch (err) { toast(err.message) } b.disabled = false };
+    $('[data-backup]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('backup'); const url = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `client-portal-backup-${r.at.slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Backup downloaded') } catch (err) { toast(err.message) } b.disabled = false };
+    $('[data-clients2]', m).onclick = () => openClients();
+  } else {
+    $('[data-saveme]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('profile', { name: $('#sn', m).value }); me.name = r.name; shell(); render(); toast('Saved') } catch (err) { toast(err.message) } b.disabled = false };
+    $('.pwf', m).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; try { await api('changePassword', { current: f.cur.value, next: f.nw.value }); f.reset(); toast('Password changed') } catch (err) { toast(err.message); buzz(30) } b.disabled = false };
+  }
 }

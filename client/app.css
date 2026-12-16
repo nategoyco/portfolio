@@ -586,3 +586,58 @@ l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:blur(4px)}
 .row2x{display:grid;grid-template-columns:1fr 1fr;gap:6px}@media(max-width:520px){.row2x{grid-template-columns:1fr}}
 .invtop{float:right;margin-top:-4px}
 @media(prefers-reduced-motion:reduce){.glow i,.w,.perks li,.pair .mark,.pair .x,.mock,.mock>*,.ts .txt,.ts .vis,.hs .app,.mock.done .big{animation:none!important;transition:none!important}}
+
+/* ---------- settings */
+.setgrid{display:grid;gap:14px;max-width:980px}
+@media(min-width:900px){.setgrid{grid-template-columns:1fr 1fr;align-items:start}}
+.setgrid .panel h3 svg.i{width:19px;height:19px}
+.setgrid .muted{margin:-6px 0 14px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+.srow b{display:block;font-size:15px}.srow small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.srow .seg{flex:none;min-width:150px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.seg svg.i{width:16px;height:16px}
+.sact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.pwf{display:grid;gap:8px}
+.tog{flex:none;width:52px;height:32px;border-radius:99px;background:#0000001f;position:relative;transition:background .4s var(--out)}
+.tog i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:transform .5s var(--ease)}
+.tog[aria-pressed=true]{background:var(--ink)}.tog[aria-pressed=true] i{transform:translateX(20px)}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition-duration:.01ms!important}
+
+/* ---------- dark: the same room as the home page of nategoyco.com */
+html[data-theme=dark]{--bg:#000;--card:#141413;--tint:#141413;--ink:#f4f4f1;--dim:#96968f;--faint:#66665f;--line:#ffffff1f;--chip:#ffffff12;--brand:#f4f4f1;--on-brand:#0d0d0c;color-scheme:dark}
+html[data-theme=dark] body{background:#000}
+html[data-theme=dark] .btn:hover,html[data-theme=dark] .drop:hover{background:#1f1f1d}
+html[data-theme=dark] .btn.brand,html[data-theme=dark] .btn.solid{background:#f4f4f1;color:#0d0d0c}html[data-theme=dark] .btn.brand:hover,html[data-theme=dark] .btn.solid:hover{background:#fff}
+html[data-theme=dark] :is(input.f,textarea.f,select.f,.search input,textarea.d-body,.composer textarea):focus{background:#1c1c1a}
+html[data-theme=dark] .brandrow .logo{background:#f4f4f1}
+html[data-theme=dark] .navi.on,html[data-theme=dark] .pill,html[data-theme=dark] .status:not(.can) button,html[data-theme=dark] .seg button.on,html[data-theme=dark] .res button,html[data-theme=dark] .kcard,html[data-theme=dark] .ovr:hover{background:#1f1f1d}
+html[data-theme=dark] header.mtop{background:color-mix(in srgb,#000 82%,transparent)}
+html[data-theme=dark] .dock{background:color-mix(in srgb,#0d0d0c 88%,transparent)}
+html[data-theme=dark] .dock .plusb span{background:#f4f4f1;color:#0d0d0c}html[data-theme=dark] .dock .plusb svg.i{color:#0d0d0c!important}
+html[data-theme=dark] .sheet,html[data-theme=dark] .sh-foot{background:#0d0d0c}
+html[data-theme=dark] .sheet{box-shadow:0 -10px 40px #000,0 0 0 1px #ffffff14}
+html[data-theme=dark] .scrim.on{background:#000000a6}
+html[data-theme=dark] .menu{background:#1a1a18;box-shadow:0 16px 50px #000,0 0 0 1px #ffffff14}
+html[data-theme=dark] .tile .cover,html[data-theme=dark] .ask .th,html[data-theme=dark] .dcover,html[data-theme=dark] .kitlogo,html[data-theme=dark] .file .pv{background-color:#1c1c1a}
+html[data-theme=dark] .msg.me .bub{background:#f4f4f1;color:#0d0d0c}html[data-theme=dark] .msg.me .bub .file .nm{color:#0d0d0c}
+html[data-theme=dark] .composer .send{background:#f4f4f1;color:#0d0d0c}
+html[data-theme=dark] .check input{box-shadow:inset 0 0 0 1.6px #ffffff55}html[data-theme=dark] .check input:checked{background:#f4f4f1}html[data-theme=dark] .check input:checked::after{border-color:#0d0d0c}
+html[data-theme=dark] .prog .track{background:#ffffff1a}html[data-theme=dark] .prog .track i{background:#f4f4f1}
+html[data-theme=dark] .ver header .latest,html[data-theme=dark] .chip.on,html[data-theme=dark] .status button.on,html[data-theme=dark] .types button.on,html[data-theme=dark] .presets button.on{background:#f4f4f1;color:#0d0d0c}
+html[data-theme=dark] .types button.on svg.i{color:#0d0d0c}
+html[data-theme=dark] .review{background:#f4f4f1;color:#0d0d0c}html[data-theme=dark] .review p{color:#0d0d0cb3}html[data-theme=dark] .review .btn{background:#0000000f;color:#0d0d0c}html[data-theme=dark] .review .btn.brand{background:#0d0d0c;color:#f4f4f1}
+html[data-theme=dark] .inv-card{background:#141413;box-shadow:inset 0 0 0 1px #ffffff14}
+html[data-theme=dark] .tog{background:#ffffff26}html[data-theme=dark] .tog[aria-pressed=true]{background:#f4f4f1}html[data-theme=dark] .tog i{background:#0d0d0c}html[data-theme=dark] .tog[aria-pressed=false] i{background:#f4f4f1}
+html[data-theme=dark] .sw{background:#0d0d0c}
+html[data-theme=dark] .gbox .mark{background:#141413}
+html[data-theme=dark] .viewtog button.on{background:#1f1f1d}
+html[data-theme=dark] .tile .cover.gen{background:radial-gradient(120% 95% at 85% 115%,color-mix(in srgb,var(--client) 75%,transparent),transparent 62%),#141413}
+html[data-theme=dark] .skel{background:linear-gradient(90deg,#ffffff08 30%,#ffffff10 50%,#ffffff08 70%) 0/300% 100%}
+html[data-theme=dark] .empty{border-color:#ffffff24}
+html[data-theme=dark] .grab::before{background:#ffffff30}
+html[data-theme=dark] .navi em,html[data-theme=dark] .dock button em{box-shadow:0 0 0 2px #0d0d0c}
+html[data-theme=dark] .av{background:#1f1f1d}
+.panel :is(input.f,textarea.f,.seg){background:var(--bg)}
+.panel .seg button.on{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+html[data-theme=dark] .toast{background:#f4f4f1;color:#0d0d0c}
+html[data-theme=dark] .panel .seg button.on{background:#262624}

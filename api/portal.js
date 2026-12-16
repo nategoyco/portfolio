@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const { get, put } = require('@vercel/blob');
 const { handleUpload } = require('@vercel/blob/client');
 
-const ROOT = 'portal/', CLIENTS = ROOT + 'clients.json', board = c => `${ROOT}c/${c}/board.json`;
+const ROOT = 'portal/', CLIENTS = ROOT + 'clients.json', SETTINGS = ROOT + 'settings.json', board = c => `${ROOT}c/${c}/board.json`;
 const DAY = 864e5, SESSION = 60 * DAY, INVITE = 14 * DAY, MAX_FILE = 500 * 1024 * 1024;
 const STATUS = ['req', 'doing', 'review', 'done'], TYPES = ['social', 'slides', 'print', 'video', 'brand', 'web', 'merch', 'other'], PRI = ['low', 'normal', 'high'];
 const items = (list) => (Array.isArray(list) ? list : []).slice(0, 40).map(i => ({ id: clean(i.id, 12) || id(6), text: clean(i.text, 200), done: !!i.done })).filter(i => i.text);
@@ -87,8 +87,23 @@ const A = {
   // signed in
   async me(b, s) {
     need(s);
-    if (s.r === 'a') { const { clients } = await clientsOf(); return { role: 'admin', name: 'Nate', clients: clients.map(c => ({ ...brand(c), people: people(c) })) } }
+    if (s.r === 'a') { const [{ clients }, st] = await Promise.all([clientsOf(), read(SETTINGS, {}).then(r => r.data)]); return { role: 'admin', name: 'Nate', settings: st, clients: clients.map(c => ({ ...brand(c), people: people(c) })) } }
     return { role: 'client', name: s.name, email: s.e, client: brand(s.client), onboarded: s.onboarded };
+  },
+  // account settings
+  async profile({ name }, s) { need(s); if (s.r !== 'c') return { ok: true }; name = clean(name, 60); if (!name) throw new Oops(400, 'Add your name.'); await change(CLIENTS, { clients: [] }, d => { const u = d.clients.find(c => c.id === s.c)?.users?.find(u => u.email === s.e); if (u) u.name = name }); return { name } },
+  async changePassword({ current, next }, s, req, res) {
+    need(s); if (s.r !== 'c') throw new Oops(400, 'Your sign in is your /admin password. Change it in Vercel.');
+    next = String(next || ''); if (next.length < 8) throw new Oops(400, 'Use at least 8 characters.');
+    const salt = id(16), h = await scrypt(next, salt);
+    await change(CLIENTS, { clients: [] }, async d => { const u = d.clients.find(c => c.id === s.c)?.users?.find(u => u.email === s.e); if (!u || !same(await scrypt(String(current || ''), u.salt), u.hash)) throw new Oops(400, 'Your current password isn’t right.'); u.salt = salt; u.hash = h });
+    setSession(res, { r: 'c', c: s.c, e: s.e, h: h.slice(0, 10) }); return { ok: true }; // other devices are signed out
+  },
+  async saveSettings({ settings: st = {} }, s) { need(s, true); let out; await change(SETTINGS, {}, d => { if ('inviteMsg' in st) d.inviteMsg = clean(st.inviteMsg, 1200); if ('resetMsg' in st) d.resetMsg = clean(st.resetMsg, 1200); out = d }); return { settings: out } },
+  async backup(b, s) {
+    need(s, true); const { clients } = await clientsOf();
+    const boards = await Promise.all(clients.map(c => read(board(c.id), { cards: [] }).then(r => r.data)));
+    return { at: new Date().toISOString(), clients: clients.map((c, i) => ({ ...brand(c), people: people(c), board: boards[i] })) };
   },
   async onboarded(b, s) { need(s); if (s.r !== 'c') return { ok: true }; await change(CLIENTS, { clients: [] }, d => { const u = d.clients.find(c => c.id === s.c)?.users?.find(u => u.email === s.e); if (!u || u.onboarded) return false; u.onboarded = Date.now() }); return { ok: true } },
   async board({ client }, s) {
