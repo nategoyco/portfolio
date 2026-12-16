@@ -576,7 +576,7 @@ function editClient(c) {
   <label class="l" for="cs">Portal link</label><div style="display:flex;align-items:center;gap:6px"><span style="color:var(--dim);white-space:nowrap;font-size:14px">nategoyco.com/client/</span><input class="f" id="cs" name="slug" value="${h(c.slug || '')}" placeholder="brave" autocapitalize="off"></div>
   <label class="l">Brand colour <small>(the whole portal takes this on)</small></label><div class="swatches">${SW.map(x => `<button type="button" data-c="${x}" style="background:${x}" aria-label="${x}" class="${x === c.color ? 'on' : ''}"></button>`).join('')}<input type="color" value="${c.color}" aria-label="Custom colour"></div>
   <label class="l">People who can sign in</label><div class="people"></div><button type="button" class="btn sm ghost addp" style="margin-top:6px">${ic('plus')}Add a person</button>
-  <p class="muted" style="margin-top:14px">Save, then send each person their invite link. They set their own password with it.</p></form>`, foot: `<button class="btn brand" style="width:100%">Save</button>` });
+  <p class="muted" style="margin-top:14px">When you save, you can text or email each new person their invite right away.</p></form>`, foot: `<button class="btn brand" style="width:100%">${c.id ? 'Save' : 'Save and invite'}</button>` });
   const f = $('form', s.el), pp = $('.people', s.el);
   const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? (p.ready ? `<button type="button" class="btn sm ghost inv" title="Send a new sign in link">${ic('check')}Joined</button>` : `<button type="button" class="btn sm inv" aria-label="Invite ${h(p.name || p.email)}">Invite</button>`) : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
     $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => inviteSheet(c, c.people[i]) }) };
@@ -591,7 +591,14 @@ function editClient(c) {
     try { const r = await send(file, 'brand', null, c.id); c.logo = r.p; $('.logo-pick .lg', s.el).innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; b.textContent = 'Change logo' } catch { toast('Couldn’t upload the logo'); b.textContent = 'Upload logo' } b.disabled = false;
   };
   $('.rm', s.el) && ($('.rm', s.el).onclick = () => { c.logo = null; $('.logo-pick .lg', s.el).textContent = initials(f.name.value) });
-  $('.sh-foot .btn', s.el).onclick = async () => { const isNew = !c.people0?.length; if (await saveClient(c, f)) { s.close(); await go(c.id); const fresh = c.people.find(p => p.email && !p.ready); if (isNew && fresh) setTimeout(() => inviteSheet(c, c.people.find(p => p.email === fresh.email) || fresh), 500) } };
+  // saving straight away offers to text or email everyone new on the list, one after another
+  $('.sh-foot .btn', s.el).onclick = async () => {
+    const before = new Set((c.id ? c.people0 || [] : []).map(p => p.email.toLowerCase()));
+    if (!(await saveClient(c, f))) return; s.close(); await go(c.id);
+    const fresh = c.people.filter(p => p.email && !p.ready && !before.has(p.email.toLowerCase()));
+    const next = i => { if (fresh[i]) inviteSheet(c, fresh[i], { after: () => setTimeout(() => next(i + 1), 350), of: fresh.length > 1 ? [i + 1, fresh.length] : null }) };
+    if (fresh.length) setTimeout(() => next(0), 450); else if (!c.people.length) toast('Saved. Add people any time from People and invites.');
+  };
 }
 async function saveClient(c, f, quiet) {
   if (!f.name.value.trim()) { f.name.focus(); toast('Give the client a name'); return false }
@@ -679,9 +686,9 @@ function tour() {
 }
 
 // ---------- Nate: send someone their way in
-function inviteSheet(c, p) {
+function inviteSheet(c, p, o = {}) {
   const name = first(p.name) || 'there', reset = p.ready;
-  const s = sheet({ title: reset ? 'Send a new sign in link' : 'Invite to the portal', body: `<div class="inv-card">
+  const s = sheet({ onClose: o.after, title: reset ? 'Send a new sign in link' : o.of ? `Invite ${o.of[0]} of ${o.of[1]}` : `Send ${first(p.name) || 'them'} their invite`, body: `<div class="inv-card">
     <div class="pair sm"><span class="mark">${logoHtml(c)}</span></div>
     <b>${h(p.name || p.email)}</b><small>${h(p.email)} · ${reset ? 'Already joined. This link lets them set a new password.' : p.invited ? 'Invited ' + ago(p.invited) + ', not joined yet' : 'Not invited yet'}</small></div>
     <label class="l" for="im">Message</label><textarea class="f" id="im" rows="5"></textarea>
