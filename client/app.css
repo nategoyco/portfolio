@@ -681,11 +681,11 @@ html[data-theme=dark] .panel .seg button.on{background:#262624}
 .newbig kbd{font:500 11px Inter,sans-serif;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--bg) 18%,transparent);display:grid;place-items:center;margin-left:2px;opacity:.75}
 html[data-theme=dark] .newbig{box-shadow:0 8px 30px #ffffff14}
 
-/* on a computer, New request opens as a centred window that grows from the button */
+/* on a computer, New request opens in the centre like the Start a project window on nategoyco.com */
 @media(min-width:900px){
- .sheet.center{left:50%;top:50%;right:auto;bottom:auto;width:min(660px,calc(100vw - 48px));height:min(820px,calc(100svh - 48px));max-height:none;translate:-50% -50%;transform:none;border-radius:28px;opacity:0;scale:.96;transition:opacity .45s var(--ease),scale .6s var(--ease)}
- .sheet.center.on{opacity:1;scale:1}
- .sheet.center.growing{transition:none;opacity:1;scale:1}
- .sheet.center.growing>*{opacity:0}
- .sheet.center.on:not(.growing)>*{animation:fade .35s var(--ease) backwards}
+ .sheet.center{left:50%;top:50%;right:auto;bottom:auto;width:min(640px,calc(100vw - 48px));height:min(820px,calc(100svh - 48px));max-height:none;translate:-50% -50%;transform:none;border-radius:28px;opacity:0;transition:none;box-shadow:0 0 0 1px var(--line),0 30px 90px #0004}
+ .sheet.center.on{opacity:1;animation:siterise .75s cubic-bezier(.2,1.25,.35,1)}
+ .sheet.center.shut{opacity:0;filter:blur(10px);scale:.97;transition:opacity .25s,filter .25s,scale .25s}
+ .scrim.on{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
 }
+@keyframes siterise{from{translate:-50% calc(-50% + 90px);scale:.95;opacity:0;filter:blur(14px)}}

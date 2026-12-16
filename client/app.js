@@ -394,16 +394,12 @@ function sheet({ title, body, foot, full, onClose, cls = '', from }) {
   el.innerHTML = `<div class="grab"></div><div class="sh-head"><h2>${h(title || '')}</h2><button class="ic close" aria-label="Close">${ic('x')}</button></div><div class="sh-body">${body || ''}</div>${foot ? `<div class="sh-foot">${foot}</div>` : ''}`;
   document.body.append(scrim, el); const prev = document.activeElement;
   el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 1400);
-  // on a computer, a centred window that grows out of the button you pressed and shrinks back into it
-  const morph = back => { const a = from.getBoundingClientRect(), b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top, r2 = Math.min(a.height / 2, 99);
-    const start = { transform: `translate(${dx}px,${dy}px)`, clipPath: `inset(0px ${b.width - a.width}px ${b.height - a.height}px 0px round ${r2}px)`, backgroundColor: getComputedStyle(from).backgroundColor },
-      end = { transform: 'translate(0,0)', clipPath: `inset(0px 0px 0px 0px round 28px)`, backgroundColor: getComputedStyle(el).backgroundColor };
-    return el.animate(back ? [end, start] : [start, end], { duration: back ? 420 : 640, easing: back ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.16,1,.3,1)', fill: 'both' }) };
-  if (grow) { el.classList.add('on', 'growing'); el.style.translate = '-50% -50%'; morph(false).finished.then(() => el.classList.remove('growing')); requestAnimationFrame(() => scrim.classList.add('on')) }
+  // a centred window on a computer opens the same way as the Start a project window on nategoyco.com
+  if (grow) { el.classList.add('on'); requestAnimationFrame(() => scrim.classList.add('on')) }
   else requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on') }));
   const S0 = { el };
   const close = () => { if (!el.classList.contains('on') || el.dataset.closing) return; el.dataset.closing = 1; scrim.classList.remove('on'); sheetStack = sheetStack.filter(x => x !== S0);
-    if (grow && from.isConnected && from.getBoundingClientRect().width) { el.getAnimations().forEach(a => a.cancel()); el.classList.add('growing'); morph(true).finished.then(() => { scrim.remove(); el.remove() }) } else { el.classList.remove('on'); el.style.transform = ''; setTimeout(() => { scrim.remove(); el.remove() }, 450) } onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
+    if (grow) { el.classList.add('shut'); setTimeout(() => { scrim.remove(); el.remove() }, 260) } else { el.classList.remove('on'); el.style.transform = ''; setTimeout(() => { scrim.remove(); el.remove() }, 450) } onClose?.(); prev?.focus?.({ preventScroll: true }); if (!sheetStack.length) document.documentElement.style.overflow = '' };
   S0.close = close; S0.hardClose = close;
   scrim.onclick = () => S0.close(); $('.close', el).onclick = () => S0.close(); document.documentElement.style.overflow = 'hidden';
   // pull down to close on phones
