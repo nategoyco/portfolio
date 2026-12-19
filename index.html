@@ -25,7 +25,7 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 .edge.t{top:0;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.edge.b{bottom:0;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 @keyframes focus{from{opacity:0;filter:blur(18px);transform:translateY(.35em) scale(.97)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
+</style><script src="ascii.js"></script><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
 <style>.plan .nudge{margin-top:-4px;font-size:14px;opacity:.8}</style>
 </head><body>
 <style>
@@ -389,7 +389,11 @@ addEventListener('resize',()=>{if(big.open)place(set[open])});
 {const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('here',e.isIntersecting)));$$('.stop').forEach(e=>io.observe(e))}
 // slow grainy colour, behind the covers and at the very end
 let fingerDown=false;addEventListener('touchstart',()=>fingerDown=true,{passive:true});addEventListener('touchend',e=>{if(!e.touches.length)fingerDown=false},{passive:true});addEventListener('touchcancel',()=>fingerDown=false,{passive:true});
-$$('.tone').forEach((c,end)=>{const g=c.getContext('webgl',{premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}),home=c.parentElement;let mx=.5,my=.4,x=.5,y=.4,last=0,t=40;
+$$('.tone').forEach((c,end)=>{
+// the hero is an ASCII gradient in ember (ascii.js). Contact keeps the soft shader glow below
+if(!end&&window.GradientASCII&&'WebGL2RenderingContext'in window){const home=c.parentElement,lit=()=>root.classList.contains('light'),a=GradientASCII(c,{colors:['#8a2306','#ff4a14','#ff8a4d','#ffe2d1'],shape:'rise',characters:' =+xX0S8#@',cellSize:coarse?14:18,density:.8,glow:.25,grain:.08,mouseInteraction:!coarse,clickEffect:'wave',intro:!still.matches,speed:still.matches?0:1,lightMode:lit(),fontFamily:'Inter, system-ui, sans-serif',dpr:coarse?1:undefined,paused:()=>driving||fingerDown||!home.classList.contains('here')||!!$('dialog[open]')});
+ if(a){new MutationObserver(()=>a.update({lightMode:lit()})).observe(root,{attributes:true,attributeFilter:['class']});return}}
+const g=c.getContext('webgl',{premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}),home=c.parentElement;let mx=.5,my=.4,x=.5,y=.4,last=0,t=40;
 if(g){const sh=(k,q)=>{const o=g.createShader(k);g.shaderSource(o,q);g.compileShader(o);return o},P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
 g.attachShader(P,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,M;uniform float T,D,E;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
