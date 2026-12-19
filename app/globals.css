@@ -407,7 +407,7 @@ html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
  background-size:100% 100%,400% 400%;
  background-position:0 0,calc(var(--px) * 100%) calc(var(--py) * 100%);
  mix-blend-mode:color-dodge}
-.about-card__holo{border-radius:inherit;filter:saturate(1.1) brightness(.55) contrast(1.6);opacity:calc(.32 + var(--lit) * .38);
+.about-card__holo{border-radius:inherit;filter:saturate(.6) brightness(.5) contrast(1.5);opacity:calc(.14 + var(--lit) * .22);
  -webkit-mask-image:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 100%),#000 0%,rgba(0,0,0,.45) 70%);mask-image:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 100%),#000 0%,rgba(0,0,0,.45) 70%)}
-.about-card__foil{position:absolute;inset:0;mix-blend-mode:soft-light;filter:saturate(1.2);opacity:calc(.12 + var(--lit) * .3)}
-@media(prefers-reduced-motion:reduce){.about-card__holo{opacity:.3}}
+.about-card__foil{position:absolute;inset:0;mix-blend-mode:soft-light;filter:saturate(.6);opacity:calc(.05 + var(--lit) * .14)}
+@media(prefers-reduced-motion:reduce){.about-card__holo{opacity:.14}}
