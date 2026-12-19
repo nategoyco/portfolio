@@ -574,6 +574,7 @@ const ReflectiveCard = ({
   enableTilt = true,
   tiltStrength = 12,
   intro = true,
+  motion = false,
   width = 320,
   height = 500,
   radius = 24,
@@ -605,7 +606,8 @@ const ReflectiveCard = ({
     tiltStrength: clamp(tiltStrength, 0, 30),
     radius: Math.max(0, radius),
     theme: palette === 'light' ? 1 : 0,
-    intro
+    intro,
+    motion
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -877,6 +879,48 @@ const ReflectiveCard = ({
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
+    // Phone tilt (gyroscope). Angles are taken relative to how the phone is held,
+    // and that resting angle slowly follows the hand. iOS asks for permission on a tap.
+    let tiltRest = null;
+    let tiltOn = false;
+    const onTilt = event => {
+      if (event.beta == null || event.gamma == null) return;
+      const turn = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      let a = event.gamma;
+      let b = event.beta;
+      if (turn === 90) [a, b] = [b, -a];
+      else if (turn === -90 || turn === 270) [a, b] = [-b, a];
+      if (!tiltRest) tiltRest = { a, b };
+      tiltRest.a += (a - tiltRest.a) * 0.008;
+      tiltRest.b += (b - tiltRest.b) * 0.008;
+      if (touchId !== null) return;
+      const nx = clamp((a - tiltRest.a) / 22, -1, 1);
+      const ny = clamp((b - tiltRest.b) / 22, -1, 1);
+      pointer.x = nx * size.width * 0.5;
+      pointer.y = ny * size.height * 0.5;
+      aim(nx, ny, true);
+      root.dispatchEvent(new CustomEvent('rc-aim', { detail: { x: nx, y: ny } }));
+    };
+    const startTilt = () => {
+      if (tiltOn) return; // safe to call again after permission
+      tiltOn = true;
+      window.addEventListener('deviceorientation', onTilt);
+    };
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+    let asked = false;
+    const askTilt = () => {
+      if (asked || tiltRest) return;
+      asked = true;
+      DeviceOrientationEvent.requestPermission()
+        .then(() => {})
+        .catch(() => {});
+    };
+    if (settingsRef.current.motion && coarse && !reduced) {
+      if (typeof DeviceOrientationEvent !== 'undefined') startTilt();
+      if (needsAsk) root.addEventListener('click', askTilt);
+    }
+
     const resizeObserver = new ResizeObserver(() => {
       resize();
       wake();
@@ -927,6 +971,8 @@ const ReflectiveCard = ({
       resizeObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('deviceorientation', onTilt);
+      root.removeEventListener('click', askTilt);
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerleave', onLeave);

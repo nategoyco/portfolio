@@ -55,6 +55,13 @@ export default function AboutCard() {
       wake();
     };
     const onMove = e => aim(e);
+    const onTilt = e => {
+      goal.x = (e.detail.x + 1) / 2;
+      goal.y = (e.detail.y + 1) / 2;
+      goal.lit = 1;
+      wake();
+    };
+    card.addEventListener('rc-aim', onTilt);
     const onLeave = e => { if (e.pointerType === 'mouse') rest(); };
     const onUp = e => { if (e.pointerType !== 'mouse') rest(); };
     card.addEventListener('pointermove', onMove);
@@ -66,6 +73,7 @@ export default function AboutCard() {
     if (!still) setTimeout(() => { if (goal.lit === 0) rest(); }, 900);
     return () => {
       cancelAnimationFrame(raf);
+      card.removeEventListener('rc-aim', onTilt);
       card.removeEventListener('pointermove', onMove);
       card.removeEventListener('pointerdown', onMove);
       card.removeEventListener('pointerleave', onLeave);
@@ -75,7 +83,7 @@ export default function AboutCard() {
   }, []);
 
   return (
-    <ReflectiveCard className="about-card" theme="dark" tint="#ffffff" metalness={1} roughness={0.3} blurStrength={6} shine={1} glare={0.5} radius={22} statusColor="#ff4a14">
+    <ReflectiveCard className="about-card" theme="dark" tint="#ffffff" metalness={1} roughness={0.3} blurStrength={6} shine={1} glare={0.5} radius={22} motion statusColor="#ff4a14">
       <span className="about-card__holo" aria-hidden="true" />
       <div className="reflective-card__header">
         <span className="reflective-card__badge">
