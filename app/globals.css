@@ -390,3 +390,10 @@ html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
 #about .card-pic #ink{display:none}
 @media(max-width:1000px){.reflective-card.about-card{max-width:340px;height:490px!important}}
 .about-card .reflective-card__name .bl{color:var(--rc-ink)!important;-webkit-text-fill-color:var(--rc-ink);background:none}
+/* the photo catches the light too */
+.about-card__photo{--px:.5;--py:.5;--lit:0}
+#about .about-card__photo img{transform:translate3d(calc((var(--px) - .5) * -12px),calc((var(--py) - .5) * -12px),0) scale(1.05);filter:brightness(calc(.94 + var(--lit) * .08)) contrast(calc(1 + var(--lit) * .06))}
+.about-card__sheen,.about-card__glare,.about-card__shade{position:absolute;inset:0;pointer-events:none}
+.about-card__sheen{background:linear-gradient(118deg,transparent 32%,rgba(255,255,255,.75) 45%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.5) 53%,transparent 66%) no-repeat;background-size:280% 280%;background-position:calc(var(--px) * 100%) calc(var(--py) * 100%);mix-blend-mode:overlay;opacity:calc(.3 + var(--lit) * .7)}
+.about-card__glare{background:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 118% - 9%),rgba(255,255,255,.42),rgba(255,255,255,.12) 26%,transparent 55%);mix-blend-mode:screen;opacity:var(--lit)}
+.about-card__shade{background:radial-gradient(circle at calc(100% - var(--px) * 100%) calc(100% - var(--py) * 100%),rgba(0,0,0,.35),transparent 60%);mix-blend-mode:multiply;opacity:calc(var(--lit) * .8)}
