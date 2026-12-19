@@ -1,0 +1,1 @@
+{const h=document.getElementById('home');if(false){let on=0;const f=()=>{on=0;const v=Math.max(0,1-scrollY*4/innerHeight);h.style.setProperty('--ext',(v*30).toFixed(2)+'svh')};addEventListener('scroll',()=>{if(!on){on=1;requestAnimationFrame(f)}},{passive:true});f()}}
