@@ -391,9 +391,23 @@ html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
 @media(max-width:1000px){.reflective-card.about-card{max-width:340px;height:490px!important}}
 .about-card .reflective-card__name .bl{color:var(--rc-ink)!important;-webkit-text-fill-color:var(--rc-ink);background:none}
 /* the photo catches the light too */
-.about-card__photo{--px:.5;--py:.5;--lit:0}
+.reflective-card.about-card{--px:.5;--py:.5;--lit:0}
 #about .about-card__photo img{transform:translate3d(calc((var(--px) - .5) * -12px),calc((var(--py) - .5) * -12px),0) scale(1.05);filter:brightness(calc(.94 + var(--lit) * .08)) contrast(calc(1 + var(--lit) * .06))}
 .about-card__sheen,.about-card__glare,.about-card__shade{position:absolute;inset:0;pointer-events:none}
 .about-card__sheen{background:linear-gradient(118deg,transparent 32%,rgba(255,255,255,.75) 45%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.5) 53%,transparent 66%) no-repeat;background-size:280% 280%;background-position:calc(var(--px) * 100%) calc(var(--py) * 100%);mix-blend-mode:overlay;opacity:calc(.3 + var(--lit) * .7)}
 .about-card__glare{background:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 118% - 9%),rgba(255,255,255,.42),rgba(255,255,255,.12) 26%,transparent 55%);mix-blend-mode:screen;opacity:var(--lit)}
 .about-card__shade{background:radial-gradient(circle at calc(100% - var(--px) * 100%) calc(100% - var(--py) * 100%),rgba(0,0,0,.35),transparent 60%);mix-blend-mode:multiply;opacity:calc(var(--lit) * .8)}
+/* holographic foil: rainbow bands that slide with the pointer, plus a fine diagonal grain */
+.about-card .reflective-card__content>*{position:relative;z-index:1}
+.about-card .reflective-card__content>.about-card__holo{position:absolute;inset:0;z-index:0}
+.about-card__holo,.about-card__foil{pointer-events:none;
+ background:
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(115deg,#ff6b6b 0%,#ffd36b 7%,#7dffa1 14%,#6be4ff 21%,#9a7dff 28%,#ff7de0 35%,#ff6b6b 42%);
+ background-size:100% 100%,400% 400%;
+ background-position:0 0,calc(var(--px) * 100%) calc(var(--py) * 100%);
+ mix-blend-mode:color-dodge}
+.about-card__holo{border-radius:inherit;filter:saturate(1.1) brightness(.55) contrast(1.6);opacity:calc(.32 + var(--lit) * .38);
+ -webkit-mask-image:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 100%),#000 0%,rgba(0,0,0,.45) 70%);mask-image:radial-gradient(circle at calc(var(--px) * 100%) calc(var(--py) * 100%),#000 0%,rgba(0,0,0,.45) 70%)}
+.about-card__foil{position:absolute;inset:0;mix-blend-mode:soft-light;filter:saturate(1.2);opacity:calc(.12 + var(--lit) * .3)}
+@media(prefers-reduced-motion:reduce){.about-card__holo{opacity:.3}}

@@ -21,9 +21,9 @@ export default function AboutCard() {
     let raf = 0;
     let last = performance.now();
     const paint = () => {
-      photo.style.setProperty('--px', now.x.toFixed(4));
-      photo.style.setProperty('--py', now.y.toFixed(4));
-      photo.style.setProperty('--lit', now.lit.toFixed(4));
+      card.style.setProperty('--px', now.x.toFixed(4));
+      card.style.setProperty('--py', now.y.toFixed(4));
+      card.style.setProperty('--lit', now.lit.toFixed(4));
     };
     const step = t => {
       const dt = Math.max(0, t - last);
@@ -76,6 +76,7 @@ export default function AboutCard() {
 
   return (
     <ReflectiveCard className="about-card" theme="dark" tint="#ffffff" metalness={1} roughness={0.3} blurStrength={6} shine={1} glare={0.5} radius={22} statusColor="#ff4a14">
+      <span className="about-card__holo" aria-hidden="true" />
       <div className="reflective-card__header">
         <span className="reflective-card__badge">
           <HugeiconsIcon icon={CheckmarkBadge01Icon} size={16} strokeWidth={1.8} />
@@ -90,6 +91,7 @@ export default function AboutCard() {
         <img src="/img/portrait.webp" alt="Nate smiling, in a cream trucker cap and a black tee" />
         <span className="about-card__shade" aria-hidden="true" />
         <span className="about-card__sheen" aria-hidden="true" />
+        <span className="about-card__foil" aria-hidden="true" />
         <span className="about-card__glare" aria-hidden="true" />
       </div>
       <div className="reflective-card__identity">
