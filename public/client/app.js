@@ -108,6 +108,8 @@ const logoHtml = (c) => c?.logo ? `<img src="${fileUrl(c.logo)}" alt="">` : h(in
 const slug = decodeURIComponent(location.pathname.split('/client/')[1] || '').replace(/\/.*/, '');
 const params = new URLSearchParams(location.search);
 let me = null, cid = null, B = { cards: [], client: null, kit: {} }, OV = null, openId = null, polling;
+let NOTES = { items: [], unread: 0, prefs: { email: true, push: true }, key: '' }, pushState = 'off';
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent), standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 let view = (location.hash.slice(1) || 'home'), F = { q: '', s: 'all', t: 'all', layout: store.get('layout', 'tiles'), files: 'all' };
 const seen = () => store.get('seen:' + cid, {});
 const markSeen = k => { const s = seen(); s[k.id] = Date.now(); store.set('seen:' + cid, s) };
@@ -141,9 +143,12 @@ async function boot() {
   if (me.role === 'admin') { const pick = me.clients.find(c => c.slug === slug) || me.clients.find(c => c.id === store.get('last')) || me.clients[0]; cid = pick?.id || null; if (!cid) view = 'overview' }
   else { cid = me.client.id; if (slug !== me.client.slug) history.replaceState(null, '', '/client/' + me.client.slug + location.hash) }
   if (me.role !== 'admin' && view === 'overview') view = 'home';
+  await loadNotes(); await checkPush();
   shell(); if (cid) await load(true); else render(true);
   if (me.role === 'client' && !me.onboarded) tour();
-  clearInterval(polling); polling = setInterval(() => { if (!document.hidden && cid && !$('.sheet')) load() }, 20000);
+  if (params.get('open') || params.get('people')) { const u = location.href; params.delete('open'); params.delete('people'); history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => openFromLink(u), 350) }
+  clearInterval(polling); polling = setInterval(() => { if (document.hidden) return; loadNotes(); if (cid && !$('.sheet')) load() }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && me) loadNotes() });
 }
 addEventListener('visibilitychange', () => { if (!document.hidden && cid && me) load() });
 addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'home'; if (v !== view) { view = v; render(true); scrollTo(0, 0) } });
@@ -187,7 +192,7 @@ function shell() {
   $$('[data-clients]').forEach(b => b.onclick = () => openClients());
 }
 function badges() {
-  const n = cid ? inboxCount() : 0;
+  const n = NOTES.unread || 0;
   $$('[data-v=inbox]').forEach(b => { b.querySelector('em')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em>${n > 9 ? '9+' : n}</em>`) });
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const c = B.client; $$('.brandrow').forEach(r => { $('.logo', r).innerHTML = c ? logoHtml(c) : ic('layout'); $('b', r).textContent = c ? c.name : 'All clients'; $('small', r).textContent = me.role === 'admin' ? 'Switch client' : 'with Nate Goyco' });
@@ -195,8 +200,9 @@ function badges() {
 // pages animate in only when you open them; saving, ticking boxes and refreshes swap things in place
 function render(animate) {
   const m = $('main'); if (!m) return; m.classList.toggle('anim', !!animate);
-  if (!cid && view !== 'overview' && view !== 'settings') view = 'overview';
+  if (!cid && view !== 'overview' && view !== 'settings' && view !== 'inbox') view = 'overview';
   ({ home, projects, files: filesView, inbox, brand: brandView, overview, settings: settingsView }[view] || home)(m);
+  if (view === 'home' && pushState !== 'on' && pushState !== 'none' && pushState !== 'denied' && !store.get('pushNo')) { m.insertAdjacentHTML('afterbegin', pushCard(true)); $('[data-pushon]', m) && ($('[data-pushon]', m).onclick = enablePush); $('[data-pushno]', m).onclick = () => { store.set('pushNo', 1); $('.notice', m)?.remove() } }
   badges();
 }
 
@@ -312,11 +318,68 @@ function filesView(m) {
   draw();
 }
 
+// ---------- notifications, like Asana: an inbox on the server, plus push to this phone or computer
+async function loadNotes() { try { const r = await api('notes'); NOTES = r; badges(); if (navigator.setAppBadge) navigator.setAppBadge(r.unread).catch(() => {}); if (view === 'inbox' && !$('main')?.contains(document.activeElement)) render() } catch {} }
+const b64u = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)) };
+async function checkPush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { pushState = isIOS && !standalone() ? 'ios' : 'none'; return }
+  try { const reg = await navigator.serviceWorker.register('/client/sw.js', { scope: '/client/' }); const sub = await reg.pushManager.getSubscription();
+    pushState = Notification.permission === 'denied' ? 'denied' : sub && NOTES.prefs?.push !== false ? 'on' : 'off';
+    if (sub && pushState === 'on') api('subscribe', { sub: sub.toJSON() }).catch(() => {}); // keeps this device on file
+  } catch { pushState = 'none' }
+}
+async function enablePush() {
+  if (pushState === 'ios') return toast('On iPhone, add the portal to your Home Screen first, then open it from there.');
+  if (pushState === 'none') return toast('This browser can’t show notifications.');
+  try {
+    const reg = await navigator.serviceWorker.register('/client/sw.js', { scope: '/client/' }); await navigator.serviceWorker.ready;
+    if (await Notification.requestPermission() !== 'granted') { pushState = 'denied'; render(); return toast('Notifications are blocked. Allow them for this site in your settings.') }
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(NOTES.key) });
+    await api('subscribe', { sub: sub.toJSON() }); NOTES.prefs.push = true; pushState = 'on'; toast('Notifications are on'); buzz(10); render(); api('testPush').catch(() => {});
+  } catch (e) { toast('Couldn’t turn on notifications. ' + (e.message || '')) }
+}
+async function disablePush() {
+  try { const reg = await navigator.serviceWorker.getRegistration('/client/'), sub = await reg?.pushManager.getSubscription(); if (sub) { await api('unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe() } } catch {}
+  pushState = 'off'; render(); toast('Notifications off on this device');
+}
+const pushCard = (dismiss) => pushState === 'on' || pushState === 'none' ? '' : `<div class="notice">${ic('chat')}<span><b>${pushState === 'denied' ? 'Notifications are blocked' : 'Get notified on this device'}</b><small>${pushState === 'ios' ? 'On iPhone, tap Share in Safari, then Add to Home Screen. Open the portal from there to turn on notifications.' : pushState === 'denied' ? 'Allow notifications for this site in your browser or phone settings, then come back.' : 'New requests, messages, mentions and approvals, even when the portal is closed.'}</small></span>${pushState === 'off' ? `<button class="btn sm brand" data-pushon>Turn on</button>` : ''}${dismiss ? `<button class="ic" data-pushno aria-label="Not now">${ic('x')}</button>` : ''}</div>`;
+const NOTE_IC = { mention: 'user', request: 'pluscirc', comment: 'chat', version: 'clip', review: 'star', approved: 'check', status: 'round', reaction: 'smile', join: 'users', test: 'check' };
+const NOTE_S = { request: 'req', review: 'review', approved: 'done', status: 'doing', version: 'doing', join: 'done' };
+async function openNote(n) {
+  if (!n.read) { n.read = true; NOTES.unread = Math.max(0, NOTES.unread - 1); badges(); if (navigator.setAppBadge) navigator.setAppBadge(NOTES.unread).catch(() => {}); api('readNotes', { ids: [n.id] }).catch(() => {}) }
+  if (me.role === 'admin' && n.cid !== cid) { cid = n.cid; history.replaceState(null, '', '/client/' + n.slug + location.hash); await load(false) }
+  if (n.type === 'join') return me.role === 'admin' && peopleSheet();
+  if (n.card) { if (!B.cards.some(k => k.id === n.card)) return toast('That project was removed.'); openCard(n.card) }
+}
+// open a project (or the people list) straight from a notification link
+function openFromLink(url) {
+  const u = new URL(url, location.href), op = u.searchParams.get('open'), pe = u.searchParams.get('people'), sl = decodeURIComponent(u.pathname.split('/client/')[1] || '').replace(/\/.*/, '');
+  const go = async () => { if (me.role === 'admin' && sl && B.client?.slug !== sl) { const c = me.clients.find(c => c.slug === sl); if (c) { cid = c.id; history.replaceState(null, '', '/client/' + sl + location.hash); await load(false) } } if (op && B.cards.some(k => k.id === op)) openCard(op); else if (pe && me.role === 'admin') peopleSheet() };
+  if (op || pe) go();
+}
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.open && me) { openFromLink(e.data.open); loadNotes() } });
+
 // ---------- inbox
 function events() {
   return B.cards.flatMap(k => [{ k, by: k.by, at: k.created, kind: 'new' }, ...k.comments.map(c => ({ k, by: c.by, at: c.at, kind: c.sys ? 'sys' : 'msg', c }))]).sort((a, b) => b.at - a.at).slice(0, 120);
 }
 function inbox(m) {
+  const admin = me.role === 'admin', f = store.get('nf', 'all'); let day = '';
+  const list = NOTES.items.filter(n => f === 'unread' ? !n.read : f === 'mentions' ? n.type === 'mention' : true);
+  m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${admin ? 'All clients' : h(B.client?.name || '')}</p><h1 class="big"><span class="bl">Inbox</span></h1><p class="lead">New requests, messages, mentions and approvals.</p></div>${NOTES.unread ? `<button class="btn sm" data-readall>${ic('check')}Mark all read</button>` : ''}</div>
+  ${pushCard()}<div class="seg nf">${[['all', 'All'], ['unread', `Unread${NOTES.unread ? ' ' + NOTES.unread : ''}`], ['mentions', 'Mentions']].map(([v, l]) => `<button data-nf="${v}" class="${f === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div class="feed">${list.map(n => {
+    const d = new Date(n.at), dk = d.toDateString(), lbl = dk === new Date().toDateString() ? 'Today' : dk === new Date(Date.now() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    const head = dk !== day ? (day = dk, `<div class="day">${lbl}</div>`) : '';
+    return head + `<button class="ev ${n.read ? '' : 'new'} ${n.type === 'mention' ? 'men' : ''}" data-note="${n.id}"><span class="av sys" data-s="${NOTE_S[n.type] || 'req'}">${ic(NOTE_IC[n.type] || 'chat')}</span><span class="tx"><p>${h(n.head)}</p>${n.text ? `<q>${atify(h(n.text))}</q>` : ''}<small>${admin ? h(n.cname) + ' · ' : ''}${ago(n.at)}</small></span></button>`;
+  }).join('') || `<div class="empty">${f === 'unread' ? 'You’re all caught up.' : f === 'mentions' ? 'When someone @mentions you, it shows up here.' : 'Nothing yet. New requests, messages and approvals land here.'}</div>`}</div>`;
+  $$('[data-note]', m).forEach(b => b.onclick = () => openNote(NOTES.items.find(n => n.id === b.dataset.note)));
+  $$('[data-nf]', m).forEach(b => b.onclick = () => { store.set('nf', b.dataset.nf); render() });
+  $('[data-readall]', m) && ($('[data-readall]', m).onclick = async () => { NOTES.items.forEach(n => n.read = true); NOTES.unread = 0; render(); if (navigator.setAppBadge) navigator.setAppBadge(0).catch(() => {}); api('readNotes', { all: true }).catch(() => {}) });
+  $('[data-pushon]', m) && ($('[data-pushon]', m).onclick = enablePush);
+  setTimeout(badges, 50);
+}
+function oldInbox(m) {
   const evs = events(), last = inboxSeen(); let day = '';
   m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${h(B.client.name)}</p><h1 class="big"><span class="bl">Inbox</span></h1><p class="lead">Every message, upload and status change, newest first.</p></div></div>
   <div class="feed">${evs.map(e => {
@@ -502,8 +565,8 @@ function openCard(id, opt = {}) {
   const s = sheet({ title: (TYPES[k.type] || 'Project') + (k.type && k.type !== 'other' ? ' project' : ''), full: true, body: '<div class="dt"></div>', foot: `<div class="attach-row files" hidden></div>${admin ? '<label class="work-toggle"><input type="checkbox" checked> Files I attach here are finished work</label>' : ''}<form class="composer"><button type="button" class="ic att" aria-label="Attach files">${ic('clip')}</button><textarea rows="1" placeholder="${admin ? 'Reply, or attach work' : 'Message Nate'}" aria-label="Message" enterkeyhint="send"></textarea><button class="ic send" aria-label="Send" disabled>${ic('send')}</button></form>`, onClose: () => { openId = null; detail = null; render() } });
   detail = s; const box = $('.attach-row', s.el), q = queue(box), ta = $('textarea', s.el), sendB = $('.send', s.el);
   const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; sendB.disabled = !ta.value.trim() && !q.busy() };
-  ta.oninput = fit; box.addEventListener('change', fit); $('.att', s.el).onclick = async () => q.add(await picker()); dropFiles(s.el, fs => q.add(fs));
-  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && innerWidth >= 900) { e.preventDefault(); $('form', s.el).requestSubmit() } };
+  ta.oninput = () => { fit(); mentionPop(ta, s.el) }; box.addEventListener('change', fit); $('.att', s.el).onclick = async () => q.add(await picker()); dropFiles(s.el, fs => q.add(fs));
+  ta.onkeydown = e => { const pop = $('.mpop', s.el); if (pop && !pop.hidden && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); $('button', pop)?.click(); return } if (pop && e.key === 'Escape') { pop.hidden = true; return } if (e.key === 'Enter' && !e.shiftKey && innerWidth >= 900) { e.preventDefault(); $('form', s.el).requestSubmit() } };
   $('form', s.el).onsubmit = async e => {
     e.preventDefault(); const text = ta.value.trim(); if (!text && !q.busy()) return; sendB.disabled = true;
     try { const files = await q.all(); const work = $('.work-toggle input', s.el)?.checked; const r = await api('comment', { client: cid, id, text, files, work }); ta.value = ''; q.clear(); fit(); markSeen(r.card); swap(r.card); buzz(8); const b = $('.sh-body', s.el); b.scrollTo({ top: b.scrollHeight, behavior: motion() ? 'smooth' : 'auto' }) }
@@ -567,13 +630,26 @@ const EMO = ['🔥', '❤️', '👍', '🙏', '😂', '👀'];
 function drawThread(k) {
   const t = $('.thread', detail?.el); if (!t) return; const mine = myName();
   t.innerHTML = k.comments.length ? k.comments.map(c => c.sys ? `<div class="sys"><b>${h(c.by === mine ? 'You' : c.by)}</b> ${h(c.text)} · ${ago(c.at)}</div>`
-    : `<div class="msg ${c.by === mine ? 'me' : ''}">${avatar(c.by)}<div class="who2"><div class="bub"><small>${c.by === mine ? 'You' : h(c.by)} · ${ago(c.at)}</small>${c.text ? `<p>${linkify(h(c.text))}</p>` : ''}${c.files?.length ? `<div class="files">${c.files.map(p => k.files.find(f => f.p === p)).filter(Boolean).map(f => fileHtml(f, { small: true })).join('')}</div>` : ''}</div>
+    : `<div class="msg ${c.by === mine ? 'me' : ''}">${avatar(c.by)}<div class="who2"><div class="bub"><small>${c.by === mine ? 'You' : h(c.by)} · ${ago(c.at)}</small>${c.text ? `<p>${atify(linkify(h(c.text)))}</p>` : ''}${c.files?.length ? `<div class="files">${c.files.map(p => k.files.find(f => f.p === p)).filter(Boolean).map(f => fileHtml(f, { small: true })).join('')}</div>` : ''}</div>
       <div class="res">${Object.entries(c.re || {}).map(([e, who]) => `<button data-re="${e}" data-cm="${c.id}" class="${who.includes(mine) ? 'mine' : ''}" title="${h(who.join(', '))}">${e} ${who.length}</button>`).join('')}<button class="addr" data-addr="${c.id}" aria-label="React">${ic('smile')}</button></div></div></div>`).join('')
     : `<p class="sys">No messages yet. Questions and updates go here.</p>`;
   wireFiles(t, k);
   const react = async (cm, e) => { try { const r = await api('react', { client: cid, id: k.id, comment: cm, emoji: e }); const i = B.cards.findIndex(c => c.id === k.id); B.cards[i] = r.card; drawThread(r.card); buzz(5) } catch (err) { toast(err.message) } };
   $$('[data-re]', t).forEach(b => b.onclick = () => react(b.dataset.cm, b.dataset.re));
   $$('[data-addr]', t).forEach(b => b.onclick = e => menu(e.currentTarget, EMO.map(x => ['', x, () => react(b.dataset.addr, x)]), 'emoji'));
+}
+// @names: suggest people on this client while typing, and highlight them in messages
+const teamNames = () => (B.team || []).map(p => p.name).filter(Boolean).sort((a, b) => b.length - a.length);
+const atify = s => { const names = teamNames(); if (!names.length) return s; const firsts = names.map(n => n.split(' ')[0]); const all = [...new Set([...names, ...firsts])].map(n => h(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return s.replace(new RegExp('(^|[\\s(])@(' + all.join('|') + ')(?![\\w])', 'gi'), (m, a, n) => `${a}<b class="at">@${n}</b>`) };
+function mentionPop(ta, root) {
+  let pop = $('.mpop', root); const before = ta.value.slice(0, ta.selectionStart), m = before.match(/(?:^|\s)@([\w’'-]*)$/);
+  if (!m) { if (pop) pop.hidden = true; return }
+  const q = m[1].toLowerCase(), list = (B.team || []).filter(p => !p.me && p.name && p.name.toLowerCase().split(/\s+/).some(w => w.startsWith(q)) || (!p.me && p.name?.toLowerCase().startsWith(q))).slice(0, 6);
+  if (!pop) { pop = document.createElement('div'); pop.className = 'mpop'; pop.setAttribute('role', 'listbox'); $('.composer', root).before(pop) }
+  if (!list.length) { pop.hidden = true; return }
+  pop.hidden = false; pop.innerHTML = list.map(p => `<button type="button" role="option">${avatar(p.name)}<span>${h(p.name)}</span></button>`).join('');
+  $$('button', pop).forEach((b, i) => b.onmousedown = b.onclick = e => { e.preventDefault(); const name = list[i].name, start = before.length - m[1].length - 1; ta.value = ta.value.slice(0, start) + '@' + name + ' ' + ta.value.slice(ta.selectionStart); const pos = start + name.length + 2; ta.setSelectionRange(pos, pos); ta.focus(); pop.hidden = true; ta.dispatchEvent(new Event('input')) });
 }
 const linkify = s => s.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 function fileHtml(f, o = {}) {
@@ -846,6 +922,10 @@ function settingsView(m) {
   const seg = (k, opts) => `<div class="seg" data-pref="${k}">${opts.map(([v, l, i]) => `<button data-val="${v}" class="${String(p[k]) === String(v) ? 'on' : ''}">${i ? ic(i) : ''}${l}</button>`).join('')}</div>`;
   m.innerHTML = `<div class="pagehead"><div><p class="eyebrow">${admin ? 'Nate Goyco studio' : h(B.client?.name || '')}</p><h1 class="big"><span class="bl">Settings</span></h1></div></div>
   <div class="setgrid">
+  <section class="panel"><h3>${ic('chat')}Notifications</h3><p class="muted">${admin ? 'You hear about everything on every client: new requests, messages, mentions, new versions, approvals, reactions and people joining.' : 'New requests, messages, mentions, new versions and approvals.'}</p>
+    <div class="srow"><span><b>On this device</b><small>${pushState === 'ios' ? 'Add the portal to your Home Screen first, then turn this on from there.' : pushState === 'denied' ? 'Blocked. Allow notifications for this site in your settings.' : pushState === 'none' ? 'This browser can’t show notifications.' : 'Pop-up alerts on this phone or computer.'}</small></span>${pushState === 'on' || pushState === 'off' ? `<button class="tog" data-push aria-pressed="${pushState === 'on'}"><i></i></button>` : ''}</div>
+    ${NOTES.emailReady || admin ? `<div class="srow"><span><b>Email</b><small>${NOTES.emailReady ? `A short email for each one, to ${h(admin ? 'hello@nategoyco.com' : me.email)}.` : 'Needs an email sending key in Vercel. Ask Claude to set it up.'}</small></span>${NOTES.emailReady ? `<button class="tog" data-mailn aria-pressed="${NOTES.prefs.email}"><i></i></button>` : ''}</div>` : ''}
+    ${pushState === 'on' ? `<div class="sact"><button class="btn sm ghost" data-testpush>Send a test</button></div>` : ''}</section>
   <section class="panel"><h3>${ic('sun')}Appearance</h3><p class="muted">Saved on this device.</p>${seg('theme', [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Match device', '']])}
     <div class="srow"><span><b>Motion</b><small>Calm turns off the blur and slide animations.</small></span>${seg('motion', [['full', 'Full'], ['calm', 'Calm']])}</div>
     <div class="srow"><span><b>Vibration</b><small>Little taps on your phone when things happen.</small></span><button class="tog" data-tog="haptics" aria-pressed="${p.haptics}"><i></i></button></div></section>
@@ -861,6 +941,9 @@ function settingsView(m) {
   <section class="panel"><h3>${ic('out')}Account</h3><p class="muted">${admin ? 'Signed in as the studio.' : `Signed in as ${h(me.email)}.`}</p><button class="btn sm" data-signout>${ic('out')}Sign out</button></section></div>`;
   $$('[data-pref]', m).forEach(g => $$('button', g).forEach(b => b.onclick = () => { setPref(g.dataset.pref, b.dataset.val); $$('button', g).forEach(x => x.classList.toggle('on', x === b)); buzz(5) }));
   $$('[data-tog]', m).forEach(b => b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); setPref(b.dataset.tog, v); buzz(8) });
+  $('[data-push]', m) && ($('[data-push]', m).onclick = () => pushState === 'on' ? disablePush() : enablePush());
+  $('[data-mailn]', m) && ($('[data-mailn]', m).onclick = async e => { const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); try { const r = await api('notePrefs', { email: v }); NOTES.prefs = { ...NOTES.prefs, ...r.prefs }; toast(v ? 'Emails on' : 'Emails off') } catch (err) { toast(err.message); b.setAttribute('aria-pressed', !v) } });
+  $('[data-testpush]', m) && ($('[data-testpush]', m).onclick = async () => { try { await api('testPush'); toast('Sent. It should pop up in a moment.') } catch (err) { toast(err.message) } });
   $('[data-signout]', m).onclick = async () => { await api('logout').catch(() => {}); me = null; location.hash = ''; showGate() };
   if (admin) {
     $('[data-defaults]', m).onclick = () => { $('#sim', m).value = DEF_INVITE; $('#srm', m).value = DEF_RESET };
