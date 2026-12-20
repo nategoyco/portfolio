@@ -728,7 +728,7 @@ rollAll(document.body);
 
 // ---------- the invite link: a short welcome, then a password
 function welcome(g, info, inv) {
-  const c = info.client, name = first(info.name);
+  const c = info.client, name = first(info.name), ask = !info.name || !info.email;
   const logo = c.logo ? `<img src="${fileUrl(c.logo)}" alt="${h(c.name)}">` : `<b style="color:var(--client)">${h(initials(c.name))}</b>`;
   g.classList.add('stage'); if (!$('.glow', document.body)) document.body.insertAdjacentHTML('afterbegin', '<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>');
   const step = n => {
@@ -739,16 +739,16 @@ function welcome(g, info, inv) {
       <p class="sub">One place for every project, file and conversation with Nate. No more digging through texts and email threads.</p>
       <ul class="perks"><li>${ic('pluscirc')}<span><b>Send requests</b> in a minute, from your phone</span></li><li>${ic('eye')}<span><b>See what’s being worked on</b> right now</span></li><li>${ic('check')}<span><b>Approve designs</b> or ask for changes in one tap</span></li></ul>
       <button class="btn brand go">Get started</button><p class="help">Takes about 30 seconds.</p></div>`
-      : `<div class="gbox wel"><div class="pair"><span class="mark">${logo}</span></div><p class="eyebrow">Step 1 of 2</p><h1>Pick a <span class="bl">password</span></h1><p class="sub">You’ll sign in with your email and this password.</p>
-      <form><input class="f" type="email" value="${h(info.email)}" autocomplete="username" readonly aria-label="Email"><input class="f" type="password" name="pw" placeholder="Password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password">
+      : `<div class="gbox wel"><div class="pair"><span class="mark">${logo}</span></div><p class="eyebrow">Step 1 of 2</p><h1>${ask ? 'Set up your <span class="bl">login</span>' : 'Pick a <span class="bl">password</span>'}</h1><p class="sub">${ask ? 'Tell Nate who you are, then pick a password. You’ll sign in with your email and this password.' : 'You’ll sign in with your email and this password.'}</p>
+      <form>${!info.name ? `<input class="f" name="nm" placeholder="Your name" autocomplete="name" required aria-label="Your name">` : ''}<input class="f" type="email" name="em" value="${h(info.email)}" placeholder="Your email" autocomplete="username" inputmode="email" ${info.email ? 'readonly' : 'required'} aria-label="Email"><input class="f" type="password" name="pw" placeholder="Password, 8 characters or more" autocomplete="new-password" minlength="8" required aria-label="New password">
       <label class="show"><input type="checkbox"> Show password</label><button class="btn brand">Continue</button><p class="err" aria-live="polite"></p></form>
       <button class="btn ghost sm back">${ic('left')}Back</button></div>`;
     words($('h1', g)); g.querySelector('.gbox').classList.add(n ? 'two' : 'one');
     if (n === 0) { $('.go', g).onclick = () => { g.querySelector('.gbox').classList.add('leave'); setTimeout(() => step(1), 420) }; return }
     $('.back', g).onclick = () => step(0);
     $('.show input', g).onchange = e => $('[name=pw]', g).type = e.target.checked ? 'text' : 'password';
-    $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('form .btn', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value }); params.delete('invite'); history.replaceState(null, '', location.pathname); g.querySelector('.gbox').classList.add('leave'); await new Promise(y => setTimeout(y, 450)); g.classList.remove('stage'); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false; buzz(30) } };
-    setTimeout(() => $('[name=pw]', g)?.focus(), 400);
+    $('form', g).onsubmit = async e => { e.preventDefault(); const b = $('form .btn', g); b.disabled = true; try { await api('setPassword', { token: inv, password: e.target.pw.value, name: e.target.nm?.value || '', email: e.target.em?.value || '' }); params.delete('invite'); history.replaceState(null, '', location.pathname); g.querySelector('.gbox').classList.add('leave'); await new Promise(y => setTimeout(y, 450)); g.classList.remove('stage'); boot() } catch (err) { $('.err', g).textContent = err.message; b.disabled = false; buzz(30) } };
+    setTimeout(() => $(ask ? '.gbox form .f:not([readonly])' : '[name=pw]', g)?.focus(), 400);
   };
   step(0);
 }
@@ -786,27 +786,28 @@ function tour() {
 
 // ---------- Nate: send someone their way in
 function inviteSheet(c, p, o = {}) {
-  const name = first(p.name) || 'there', reset = p.ready;
-  const s = sheet({ onClose: o.after, title: reset ? 'Send a new sign in link' : o.of ? `Invite ${o.of[0]} of ${o.of[1]}` : `Send ${first(p.name) || 'them'} their invite`, body: `<div class="inv-card">
+  const open = !!o.open, name = first(p.name) || 'there', reset = p.ready;
+  const s = sheet({ onClose: o.after, title: open ? 'Invite with a link' : reset ? 'Send a new sign in link' : o.of ? `Invite ${o.of[0]} of ${o.of[1]}` : `Send ${first(p.name) || 'them'} their invite`, body: `<div class="inv-card">
     <div class="pair sm"><span class="mark">${logoHtml(c)}</span></div>
-    <b>${h(p.name || p.email)}</b><small>${h(p.email)} · ${reset ? 'Already joined. This link lets them set a new password.' : p.invited ? 'Invited ' + ago(p.invited) + ', not joined yet' : 'Not invited yet'}</small></div>
+    <b>${h(p.name || (open ? 'Anyone you send it to' : p.email))}</b><small>${open ? 'They’ll add their name and email when they open it' : `${h(p.email)} · ${reset ? 'Already joined. This link lets them set a new password.' : p.invited ? 'Invited ' + ago(p.invited) + ', not joined yet' : 'Not invited yet'}`}</small></div>
     <label class="l" for="im">Message</label><textarea class="f" id="im" rows="5"></textarea>
     <div class="sendrow"><a class="btn brand" data-sms>${ic('chat')}Text it</a><a class="btn" data-mail>${ic('inbox')}Email it</a><button class="btn" data-share hidden>${ic('right')}Share</button></div>
     <div class="linkrow"><input class="f" readonly value="Making a link…" aria-label="Invite link"><button class="btn sm" data-copy disabled>Copy link</button></div>
-    <p class="muted">The link works once and lasts 14 days. They land on a welcome page with your logo, pick a password and get a quick tour.</p>` });
+    <p class="muted">The link works once and lasts 14 days. They land on a welcome page with your logo${open ? ', add their name and email,' : ','} pick a password and get a quick tour.</p>` });
   const ta = $('#im', s.el); let link = '';
   const msg = () => ta.value;
   const tpl = reset ? me.settings?.resetMsg : me.settings?.inviteMsg;
   ta.value = tpl ? tpl.replaceAll('{name}', name).replaceAll('{client}', c.name) + (tpl.includes('{link}') ? '' : '\n\n{link}') : reset ? `Hi ${name}, here’s a fresh link to get back into the ${c.name} portal. Pick a new password and you’re in:\n\n{link}` : `Hi ${name}! I set up a portal for ${c.name}. It’s where you can send me requests, see what I’m working on and approve designs, all in one place. Tap here to get in:\n\n{link}`;
   const wire = () => {
     $('[data-sms]', s.el).href = `sms:${/iP(hone|ad)/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(msg())}`;
-    $('[data-mail]', s.el).href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(`Your ${c.name} portal`)}&body=${encodeURIComponent(msg())}`;
+    $('[data-mail]', s.el).href = `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent(`Your ${c.name} portal`)}&body=${encodeURIComponent(msg())}`;
   };
   ta.oninput = wire;
-  api('inviteLink', { client: c.id, email: p.email }).then(r => {
+  (open ? api('openInvite', { client: c.id, name: p.name || '' }) : api('inviteLink', { client: c.id, email: p.email })).then(r => {
+    if (open) { c.invites = [...(c.invites || []), r.invite]; o.made?.() }
     link = r.link; ta.value = ta.value.replace('{link}', link); $('.linkrow input', s.el).value = link; $('[data-copy]', s.el).disabled = false; wire();
     if (navigator.share) { const sh = $('[data-share]', s.el); sh.hidden = false; sh.onclick = () => navigator.share({ text: msg() }).catch(() => {}) }
-    const pp = c.people.find(x => x.email === p.email); if (pp) pp.invited = Date.now();
+    const pp = !open && c.people.find(x => x.email === p.email); if (pp) pp.invited = Date.now();
   }).catch(e => { toast(e.message); s.close() });
   $('[data-copy]', s.el).onclick = async () => { try { await navigator.clipboard.writeText(link) } catch { $('.linkrow input', s.el).select() } toast('Link copied'); buzz(6) };
   $$('[data-sms],[data-mail]', s.el).forEach(a => a.addEventListener('click', () => toast('Opening…')));
@@ -814,9 +815,12 @@ function inviteSheet(c, p, o = {}) {
 // a quick way in from a client's home: everyone who can sign in, and who hasn't yet
 function peopleSheet() {
   const c = me.clients.find(x => x.id === cid); if (!c) return;
-  const s = sheet({ title: 'People', body: `<p class="muted" style="margin:0 0 14px">Everyone here can sign in to the ${h(c.name)} portal.</p><div class="plist">${c.people.map(p => `<div class="prow">${avatar(p.name || p.email)}<span><b>${h(p.name || p.email)}</b><small>${h(p.email)}</small></span>${p.ready ? `<span class="pill" data-s="done"><i></i>Joined</span>` : `<button class="btn sm brand" data-e="${h(p.email)}">Invite</button>`}</div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div>
+  const s = sheet({ title: 'People', body: `<p class="muted" style="margin:0 0 14px">Everyone here can sign in to the ${h(c.name)} portal.</p><div class="plist">${c.people.map(p => `<div class="prow">${avatar(p.name || p.email)}<span><b>${h(p.name || p.email)}</b><small>${h(p.email)}</small></span>${p.ready ? `<span class="pill" data-s="done"><i></i>Joined</span>` : `<button class="btn sm brand" data-e="${h(p.email)}">Invite</button>`}</div>`).join('')}${(c.invites || []).map(j => `<div class="prow">${avatar(j.name || '?')}<span><b>${h(j.name || 'Invite link')}</b><small>Link sent ${ago(j.invited)}, not joined yet</small></span><button class="btn sm ghost" data-cancel="${h(j.id)}">Cancel</button></div>`).join('')}${!c.people.length && !(c.invites || []).length ? '<p class="muted">Nobody yet.</p>' : ''}</div>
+  <form class="openinv"><label class="l">Invite with a link</label><p class="muted" style="margin:0 0 8px">No email needed. They fill in their name and email when they open it.</p><div class="row2x"><input class="f" name="n" placeholder="Name (optional)" autocomplete="off"><button class="btn brand" style="width:100%">${ic('link')}Make invite link</button></div></form>
   <form class="addp2"><label class="l">Add someone</label><div class="row2x"><input class="f" name="n" placeholder="Name" autocomplete="off"><input class="f" name="e" type="email" placeholder="Email" inputmode="email" autocomplete="off"></div><button class="btn solid" style="width:100%;margin-top:8px">${ic('plus')}Add and invite</button></form>` });
   $$('[data-e]', s.el).forEach(b => b.onclick = () => inviteSheet(c, c.people.find(p => p.email === b.dataset.e)));
+  $$('[data-cancel]', s.el).forEach(b => b.onclick = async () => { if (!confirm('Cancel this invite link? It will stop working.')) return; b.disabled = true; try { const r = await api('cancelInvite', { client: c.id, id: b.dataset.cancel }); c.invites = r.invites; s.close(); peopleSheet(); toast('Invite cancelled') } catch (err) { toast(err.message); b.disabled = false } });
+  $('.openinv', s.el).onsubmit = e => { e.preventDefault(); const n = e.target.n.value.trim(); s.close(); inviteSheet(c, { name: n }, { open: true }) };
   $('.addp2', s.el).onsubmit = async e => {
     e.preventDefault(); const n = e.target.n.value.trim(), em = e.target.e.value.trim().toLowerCase(); if (!/.+@.+\..+/.test(em)) { toast('Add their email'); return }
     try { const r = await api('saveClient', { client: { id: c.id, people: [...c.people.map(p => ({ name: p.name, email: p.email })), { name: n, email: em }] } }); Object.assign(c, r.client); const i = me.clients.findIndex(x => x.id === c.id); me.clients[i] = r.client; s.close(); inviteSheet(r.client, r.client.people.find(p => p.email === em)) } catch (err) { toast(err.message) }
