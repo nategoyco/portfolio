@@ -222,4 +222,9 @@ html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
 .pw-wait{position:absolute;inset:0;background:linear-gradient(100deg,#f4f4f1 30%,#fafaf8 50%,#f4f4f1 70%) 0 0/300% 100%;animation:pwshim 1.4s linear infinite}
 @keyframes pwshim{to{background-position:-150% 0}}
 @media(prefers-reduced-motion:reduce){.pw-wait{animation:none}}
-@media(max-width:899px){.pw-panel{justify-content:flex-end}.pw-panel .pw-grow{flex:0}.pw-cal{flex:0 0 auto;height:min(60svh,520px)}}
+@media(max-width:899px){.pw-panel>.pw-head{margin-top:auto}.pw-panel .pw-grow{flex:0}.pw-cal{flex:0 0 auto;height:min(60svh,520px)}}
+/* nothing in the card gets squeezed: the card scrolls instead, and Back stays pinned at its bottom edge */
+.pw-panel>*{flex-shrink:0}
+.pw-panel .pw-cal{flex-shrink:1}
+.pw-foot{position:sticky;bottom:calc(-1 * clamp(18px,1.8vw,26px));z-index:2;margin-inline:calc(-1 * clamp(18px,1.8vw,26px));margin-bottom:calc(-1 * clamp(18px,1.8vw,26px));padding:12px clamp(18px,1.8vw,26px) clamp(18px,1.8vw,26px);background:linear-gradient(to bottom,color-mix(in srgb,var(--chip) 0%,transparent),var(--chip) 14px)}
+.pw-tally iframe{display:block}
