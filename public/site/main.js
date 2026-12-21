@@ -15,7 +15,7 @@ const behavior=()=>still.matches?'auto':'smooth';
 const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M20 12H4m6-6-6 6 6 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`;
 // the hand of covers on the first screen
 const FAN=WORK.fan.map(PIECE).filter(Boolean),MID=(FAN.length-1)/2;
-$('#fan').innerHTML=FAN.map((q,n)=>`<button style="--k:${n-MID};--n:${Math.abs(n-MID)}" data-k="${n}" aria-label="Enlarge ${q[1]}"><img src="${q[4]=="here"?`img/${q[0]}-l.webp`:`${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w`}" onerror="this.onerror=null;this.src='img/${q[0]}.webp'" alt=""></button>`).join('');
+$('#fan').innerHTML=FAN.map((q,n)=>`<button style="--k:${n-MID};--n:${Math.abs(n-MID)}" data-k="${n}" aria-label="Enlarge ${q[1]}"><img src="${q[4]=="here"?`/img/${q[0]}.webp`:`${CDN+q[4]}?format=${q[3]>1.2?1500:1000}w`}" fetchpriority="${Math.abs(n-MID)<3?'high':'auto'}" decoding="async" onerror="this.onerror=null;this.src='/img/${q[0]}.webp'" alt=""></button>`).join('');
 
 // on shorter screens the covers sit lower, so they never run into the logos
 const clearFan=()=>{const w=$('.with'),f=$('#fan');f.style.translate=`0 ${Math.max(0,w.offsetTop+w.offsetHeight+14-f.offsetTop)}px`};addEventListener('resize',clearFan);__ready(clearFan);document.fonts?.ready.then(clearFan);

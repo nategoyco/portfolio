@@ -1,10 +1,20 @@
 import './globals.css';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// The hero's covers, read from work.js when the site builds (every /admin publish rebuilds),
+// so the browser starts downloading them before any script runs.
+function fanCovers() {
+  try { const w = {}; new Function('window', fs.readFileSync(path.join(process.cwd(), 'public/work.js'), 'utf8'))(w); const W = w.WORK || {}, all = (W.groups || []).flatMap(g => g.items);
+    return (W.fan || []).filter(k => all.find(i => i.key === k)?.src === 'here').slice(0, 9) } catch { return [] }
+}
 
 // The page shell. Head tags are the same ones the old index.html had.
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="light home" suppressHydrationWarning>
       <head>
+        {fanCovers().map(k => <link key={k} rel="preload" as="image" href={`/img/${k}.webp`} fetchPriority="high"/>)}
                 <meta name="theme-color" content="#ffffff"/>
         <meta name="color-scheme" content="only light"/>
         <title>{"Nate Goyco, creative director for artists and churches"}</title>

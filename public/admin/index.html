@@ -182,7 +182,7 @@ const fit=(img,W,H,type)=>new Promise(r=>{const k=Math.min(1,W/img.width,H/img.h
 async function add(files){const t=TABS()[tab],feat=!!t.feat,g=feat?work.groups[+($('#into')?.value||0)]:t.g;let n=0;
  for(const f of files.filter(f=>f.type.startsWith('image/'))){say('Getting '+f.name+' ready…');
   try{const bmp=await createImageBitmap(f),title=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();let k=(g.name=='Merch'?'t_':'')+slug(title),i=2;while(find(k)||k.length>40)k=(g.name=='Merch'?'t_':'')+slug(title).slice(0,26)+'_'+i++;
-   const small=await fit(bmp,800,1000,.86),large=await fit(bmp,2400,2400,.88);
+   const small=await fit(bmp,800,1000,.86),large=await fit(bmp,2000,2000,.82);
    blobs[k]={small:small.b,large:large.b,url:URL.createObjectURL(small.b)};g.items.unshift({key:k,title,caption:'',ratio:Math.round(bmp.width/bmp.height*1e5)/1e5,src:'here',lw:large.w});if(feat)work.featured.unshift(k);n++}
   catch{toast('Could not read '+f.name)}}
  if(n){change();drawTabs();drawGrid();toast(n==1?'Added. Give it a title, then publish':`Added ${n} pieces. Give them titles, then publish`)}else say(dirty?'Changes not published yet':'Everything is published')}
@@ -191,7 +191,7 @@ $('#movego').onclick=async()=>{if(busy)return;if(dirty&&!confirm('This will also
  const l=all().filter(q=>q.src!='here'),files=[],done=[];let i=0,bad=0,why='';
  for(const q of l){say(`Moving images ${++i} of ${l.length}…`);
   try{const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json','x-cms-key':key},body:JSON.stringify({action:'pull',src:q.src})});
-   if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Squarespace did not send it');const bmp=await createImageBitmap(await r.blob()),big=await fit(bmp,2400,2400,.88);
+   if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Squarespace did not send it');const bmp=await createImageBitmap(await r.blob()),big=await fit(bmp,2000,2000,.82);
    files.push(await api('image',{path:`img/${q.key}-l.webp`,data:await b64(big.b)}));done.push([q,big.w,q.src,q.lw])}catch(e){bad++;why=why||e.message;if(!done.length&&bad>=2)break}}
  try{if(!done.length)throw new Error('Nothing moved: '+why);
   for(const[q,w]of done){q.src='here';q.lw=w}
