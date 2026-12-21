@@ -9,7 +9,7 @@ const nextConfig = {
     ];
   },
   async headers() {
-    return [{ source: '/client/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Referrer-Policy', value: 'same-origin' }] }];
+    return [{ source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] }, { source: '/client/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Referrer-Policy', value: 'same-origin' }] }];
   }
 };
 export default nextConfig;
