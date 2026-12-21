@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: { '/api/client-page': ['./public/client/index.html'], '/og/portal': ['./lib/og/**'] },
   // the client portal and /admin are their own small apps in public/
   async rewrites() {
     return [
       { source: '/admin', destination: '/admin/index.html' },
-      { source: '/client', destination: '/client/index.html' },
-      { source: '/client/:slug', destination: '/client/index.html' }
+      { source: '/client', destination: '/api/client-page' },
+      { source: '/client/:slug', destination: '/api/client-page?slug=:slug' }
     ];
   },
   async headers() {

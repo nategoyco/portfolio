@@ -21,8 +21,8 @@ export default function RootLayout({ children }) {
         <meta property="og:title" content="Nate Goyco"/>
         <meta property="og:description" content="Creative director for artists and churches. One project or every month."/>
         <meta property="og:type" content="website"/>
-        <meta property="og:url" content="https://nategoyco-site.vercel.app/"/>
-        <meta property="og:image" content="https://nategoyco-site.vercel.app/og.jpg"/>
+        <meta property="og:url" content="https://nategoyco.com/"/>
+        <meta property="og:image" content="https://nategoyco.com/og.jpg"/>
         <meta property="og:image:width" content="1200"/>
         <meta property="og:image:height" content="630"/>
         <meta name="twitter:card" content="summary_large_image"/>
