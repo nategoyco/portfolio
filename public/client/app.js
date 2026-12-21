@@ -803,10 +803,16 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType 
 rollAll(document.body);
 
 // ---------- the invite link: a short welcome, then a password
+// the dark welcome and tour run edge to edge: the page behind Safari's bars and the bar tint go dark too
+function darkStage(on) {
+  document.documentElement.classList.toggle('stage-on', on);
+  let m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.append(m) }
+  if (on) { m.dataset.was ??= m.content; m.content = '#000000' } else if (m.dataset.was) { m.content = m.dataset.was; delete m.dataset.was }
+}
 function welcome(g, info, inv) {
   const c = info.client, name = first(info.name), ask = !info.name || !info.email;
   const logo = c.logo ? `<img src="${fileUrl(c.logo)}" alt="${h(c.name)}">` : `<b style="color:var(--client)">${h(initials(c.name))}</b>`;
-  g.classList.add('stage'); if (!$('.glow', document.body)) document.body.insertAdjacentHTML('afterbegin', '<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>');
+  g.classList.add('stage'); darkStage(true); if (!$('.glow', document.body)) document.body.insertAdjacentHTML('afterbegin', '<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>');
   const step = n => {
     g.innerHTML = n === 0 ? `<div class="gbox wel">
       <div class="pair"><span class="mark">${logo}</span><span class="x">${ic('plus')}</span><span class="mark"><img class="face" src="/img/face.webp" alt="Nate Goyco"></span></div>
@@ -852,7 +858,7 @@ function tour() {
     const nb = $('.next', o); nb.innerHTML = slides[i].last ? `${ic('plus')}Send my first request` : 'Next'; buzz(5);
     $('.tfoot .look')?.remove(); if (slides[i].last) $('.tfoot', o).insertAdjacentHTML('afterbegin', '<button class="btn look">Look around</button>'), $('.tfoot .look', o).onclick = () => finish(false);
   };
-  const finish = req => { api('onboarded').catch(() => {}); me.onboarded = true; o.classList.add('out'); document.documentElement.style.overflow = ''; $$('body > .glow, body > .grain').forEach(x => x.remove()); setTimeout(() => o.remove(), 900); render(true); if (req) setTimeout(newRequest, 450) };
+  const finish = req => { api('onboarded').catch(() => {}); me.onboarded = true; o.classList.add('out'); document.documentElement.style.overflow = ''; $$('body > .glow, body > .grain').forEach(x => x.remove()); darkStage(false); setTimeout(() => o.remove(), 900); render(true); if (req) setTimeout(newRequest, 450) };
   $('.next', o).onclick = () => slides[i].last ? finish(true) : go(i + 1); $('.prev', o).onclick = () => go(i - 1); $('.skip', o).onclick = () => go(slides.length - 1);
   let x0 = null; tr.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
   tr.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)) });

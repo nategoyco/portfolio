@@ -705,3 +705,7 @@ html[data-theme=dark] .newbig{box-shadow:0 8px 30px #ffffff14}
 .mpop .av{width:28px;height:28px;font-size:11px}
 @media(max-width:640px){.notice{align-items:flex-start}.notice .btn{align-self:center}}
 .seg.nf button{white-space:nowrap}
+/* welcome and tour: dark all the way under Safari's bars and the notch */
+html.stage-on,html.stage-on body{background:#000;color-scheme:dark}
+html.stage-on .glow{top:calc(-1 * env(safe-area-inset-top) - 80px);bottom:-160px}
+html.stage-on .grain{top:calc(-1 * env(safe-area-inset-top) - 80px);bottom:-160px}
