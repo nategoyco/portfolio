@@ -196,25 +196,30 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 @media (pointer:coarse){html{scroll-snap-type:y mandatory}.stop{scroll-snap-align:start}@media (prefers-reduced-motion:reduce){html{scroll-snap-type:y proximity}}.stop:not(#home){height:auto!important;min-height:100svh;overflow-y:visible!important}.stop .page{will-change:auto}#home .tone{height:100%!important}}
 /* nothing may stick out sideways, or phones zoom out and the page wobbles */
 html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
-/* pricing → booking: the view the wave leaves behind (components/PricingWave.jsx) */
-.pricewave{position:relative;margin-top:clamp(20px,3.4svh,38px)}
-.pricewave .plans{margin-top:0}
-.bookwave{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:14px;background:var(--bg)}
-.bw-copy{display:flex;flex-direction:column;padding:clamp(22px,2.4vw,34px);border-radius:24px;background:var(--chip)}
-.bw-eyebrow{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ff4a14}
-.bookwave h3{margin:0;font-size:clamp(32px,3.4vw,48px);font-weight:500;letter-spacing:-.04em;line-height:1.02}
-.bw-lead{margin:16px 0 0;color:var(--dim);font-size:16px;line-height:1.5}
-.bookwave ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
-.bookwave li{display:flex;gap:10px;align-items:center;font-size:15px}
-.bookwave li::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4a14;flex:none}
-.bw-back{margin-top:auto;align-self:flex-start;transform:translateY(0)}
-.bw-copy .bw-back{margin-top:28px}
-@media(min-width:900px){.bw-copy .bw-back{margin-top:auto}}
-.bw-cal{position:relative;min-height:540px;border-radius:24px;overflow:hidden;background:#fff}
-.bw-cal iframe{width:100%!important;min-height:540px}
-.bw-wait{position:absolute;inset:0;background:linear-gradient(100deg,#f4f4f1 30%,#fafaf8 50%,#f4f4f1 70%) 0 0/300% 100%;animation:bwshim 1.4s linear infinite}
-@keyframes bwshim{to{background-position:-150% 0}}
-@media(max-width:899px){.bookwave{grid-template-columns:minmax(0,1fr)}.bw-cal{min-height:620px}}
-@media(prefers-reduced-motion:reduce){.bw-wait{animation:none}}
-.bookwave{align-content:start}
-@media(max-width:899px){.bookwave{height:auto}}
+
+/* pricing cards that turn into the project form or the calendar (components/PlanWave.jsx) */
+.planwave{position:relative;min-width:0;display:flex;flex-direction:column}
+.planwave .pw-card{height:100%;display:flex;flex-direction:column}.planwave .pw-card>.plan{flex:1}
+.pw-panel{box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(18px,1.8vw,26px);border-radius:24px;background:var(--chip);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pw-head{position:relative}
+.pw-grow{flex:1;min-height:16px}
+.pw-foot{display:flex;gap:8px;margin-top:16px}.pw-foot .btn{flex:1;min-width:0}
+.pw-back{display:inline-flex;align-items:center;justify-content:center;gap:4px}.pw-foot .pw-back{flex:0 0 auto;padding-inline:18px 22px}
+.pw-foot .pw-back:only-child{flex:1}
+.pw-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw-eyebrow{margin:0 0 6px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#ff4a14}
+.pw-panel h3{margin:0;font-size:clamp(28px,2.6vw,38px);font-weight:500;letter-spacing:-.04em;line-height:1.02}
+.pw-lead{margin:10px 0 0;color:var(--dim);font-size:15px;line-height:1.45}
+.pw-lead a{color:inherit}
+.pw-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.pw-chips label{cursor:pointer}.pw-chips input{position:absolute;opacity:0;pointer-events:none}
+.pw-chips span{display:block;padding:9px 14px;border-radius:99px;font-size:14.5px;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:background .25s,color .25s}
+.pw-chips input:checked+span{background:var(--ink);color:var(--bg)}
+.pw-chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.pw-cal{position:relative;flex:1;min-height:0;margin-top:14px;border-radius:18px;overflow:auto;overscroll-behavior:contain;background:#fff}
+.pw-cal iframe{width:100%!important}
+.pw-tally{margin:10px -4px 0;min-height:200px}
+.pw-wait{position:absolute;inset:0;background:linear-gradient(100deg,#f4f4f1 30%,#fafaf8 50%,#f4f4f1 70%) 0 0/300% 100%;animation:pwshim 1.4s linear infinite}
+@keyframes pwshim{to{background-position:-150% 0}}
+@media(prefers-reduced-motion:reduce){.pw-wait{animation:none}}
+@media(max-width:899px){.pw-panel{justify-content:flex-end}.pw-panel .pw-grow{flex:0}.pw-cal{flex:0 0 auto;height:min(60svh,520px)}}
