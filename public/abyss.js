@@ -12,7 +12,7 @@ let seed = 11; const rnd = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147
 
 const ART = ['hfh', 'mav', 'igaf', 'raine', 'bl_bf', 'welcome', 'ptlf', 'rts', 'stories', 'next', 'worthy', 'noche', 'jesus2', 'nueva'];
 const pics = {};
-const load = () => load.p ||= Promise.all([...ART, 'portrait'].map(k => new Promise(done => { const i = new Image(); i.onload = () => { pics[k] = i; done() }; i.onerror = done; i.src = `img/${k}.webp` })).concat(document.fonts?.load('60px Goth', 'abyss').catch(() => {})));
+const load = () => load.p ||= Promise.all([...ART, 'portrait', 'family'].map(k => new Promise(done => { const i = new Image(); i.onload = () => { pics[k] = i; done() }; i.onerror = done; i.src = `img/${k}.webp` })).concat(document.fonts?.load('60px Goth', 'abyss').catch(() => {})));
 function cover(x, img, dx, dy, w, h) { const r = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / r, sh = h / r; x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, dx, dy, w, h) }
 
 const CSS = `
@@ -37,6 +37,7 @@ const CSS = `
 #abyss .pad button{width:68px;height:68px;border-radius:50%;background:#ffffff26;box-shadow:inset 0 0 0 1.5px #ffffff59;display:grid;place-items:center;touch-action:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#abyss.lit .pad button{background:#0000001a;box-shadow:inset 0 0 0 1.5px #00000040}#abyss .pad .down{background:#ff4a14;transform:scale(.9);box-shadow:0 0 0 7px #ff4a1430}#abyss .pad.r button{width:84px;height:84px}
 #abyss .pad svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #abyss.lit{color:#14110f}
+#abyss .fam{position:absolute;object-fit:cover;pointer-events:none;image-rendering:auto}
 #abyss .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #abyss .egg{position:absolute;left:50%;top:24%;translate:-50% 0;width:min(400px,86vw);padding:18px 22px;border-radius:10px;background:#f4efe2;color:#14110f;font-size:17px;line-height:1.45;text-align:center;box-shadow:0 12px 40px #0008;opacity:0;scale:.96;transition:opacity .45s,scale .45s;pointer-events:none}#abyss .egg.on{opacity:1;scale:1}#abyss .egg b{display:block;margin-bottom:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a3201c}
 #abyss .end{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;padding:24px;background:#fff;color:#0d0d0c;gap:0}#abyss.won .end{display:grid;animation:abin 1.1s cubic-bezier(.16,1,.3,1)}@keyframes abin{from{opacity:0;filter:blur(18px)}}
@@ -149,7 +150,7 @@ function build() {
   const flag = (p, z) => F.push({ x: p.x + 14, y: p.y, z, p }), foe = (p, kind) => E.push({ kind, p, x: p.x + p.w * .7, y: p.y, d: -1, t: rnd() * 9 }), fly = (dx, dy, r) => E.push({ kind: 'spin', x: x + dx, y: y - dy, x0: x + dx, y0: y - dy, r, t: rnd() * 9 }), spring = p => { G.push({ p, dx: p.w / 2, t: 0 }) };
   let p;
   // Abyss: rock, and files nobody ever found again
-  p = add(-190, 0, 470, { kind: 'rock', h: 90 }); flag({ x: -60, y: 0 }, 0); D.push({ k: 'sign', x: 52, y: 0, t: ['TOLD YOU'] }, { k: 'file', x: 120, y: 0, t: 'FINAL' }, { k: 'file', x: 138, y: 0, t: 'FINAL2' }, { k: 'sign', x: 214, y: 0, t: ['THE WAY OUT', 'IS UP'] }); arc(150, 260, -18, 4);
+  p = add(-190, 0, 470, { kind: 'rock', h: 90 }); flag({ x: -60, y: 0 }, 0); D.push({ k: 'sign', x: 52, y: 0, t: ['TOLD YOU'] }, { k: 'pic', x: -168, y: 0 }, { k: 'file', x: 120, y: 0, t: 'FINAL' }, { k: 'file', x: 138, y: 0, t: 'FINAL2' }, { k: 'sign', x: 214, y: 0, t: ['THE WAY OUT', 'IS UP'] }); arc(150, 260, -18, 4);
   p = add(34, 26, 66, { kind: 'rock', h: 70 }); p = add(38, 28, 60, { kind: 'rock', h: 50 }); dots(p); p = add(42, 30, 92, { kind: 'rock', h: 60 }); foe(p, 'font'); p = add(40, 34, 56, { kind: 'rock', h: 34 }); dots(p, 2); p = add(44, 32, 60, { kind: 'rock', h: 26 });
   // Contact: the buttons on the page
   p = add(46, 34, 124, { kind: 'pill', t: 'START A PROJECT', solid: 1, h: 18 }); flag(p, 1); dots(p, 4); p = add(44, 30, 66, { kind: 'pill', t: 'INSTAGRAM', h: 18 }); p = add(42, 32, 84, { kind: 'pill', t: 'KEEP ME POSTED', h: 18, ax: 26, sp: 1.2 }); dots(p); p = add(58, 24, 74, { kind: 'mail', h: 44 }); spring(p); p = add(34, 92, 92, { kind: 'pill', t: 'HELLO', solid: 1, h: 18 }); arc(p.x - 34, p.x + 20, p.y - 2, 4); fly(16, 40, 18);
@@ -206,7 +207,7 @@ const snd = (() => {
 })();
 
 function play(host, opts) {
-  const L = build(), c = el('canvas', 'game'); host.prepend(c); const x = c.getContext('2d', { alpha: false }), au = snd, $ = s => host.querySelector(s);
+  const L = build(), c = el('canvas', 'game'); host.prepend(c); const fam = el('img', 'fam'); fam.src = 'img/family.webp'; fam.alt = ''; fam.style.display = 'none'; c.after(fam); const x = c.getContext('2d', { alpha: false }), au = snd, $ = s => host.querySelector(s);
   let W = 0, H = 0, sky, noise;
   const size = () => { const w = innerWidth, h = innerHeight; if (w >= h) { H = clamp(Math.round(h / 3.4), 190, 270); W = Math.round(H * w / h) } else { W = 208; H = Math.round(W * h / w) } c.width = W; c.height = H; x.imageSmoothingEnabled = false };
   size(); addEventListener('resize', size);
@@ -322,11 +323,14 @@ function play(host, opts) {
     L.F.forEach(f => { const w = words[f.z], px = Math.round((f.x + 20 - cam.x) * .55 + W * .16), py = Math.round((f.y - cam.y) * .55 - 52 + H * .06); if (px > W || px + w.width < 0) return; const col = f.z > 4 ? '#ff4a14' : '#fff'; x.globalAlpha = f.z > 4 ? .3 : .13; x.drawImage(tinted[f.z] ||= tint(w, col), px, py); x.globalAlpha = 1 });
     for (const e of embers) { const ex = ((e.x * W * 1.4 - cx * .4 * e.s + Math.sin(clock * e.s + e.p) * 8) % (W + 10) + W + 10) % (W + 10), ey = ((e.y * H - clock * 22 * e.s - cy * .5 * e.s) % (H + 10) + H + 10) % (H + 10); x.fillStyle = lit ? '#ff4a14' : e.s > .8 ? '#ffb37a' : '#ff4a14'; x.globalAlpha = .35 + .5 * Math.abs(Math.sin(clock * 2 * e.s + e.p)); x.fillRect(ex | 0, ey | 0, e.s > 1 ? 2 : 1, e.s > 1 ? 2 : 1) } x.globalAlpha = 1;
     const seen = (px, w, py, h = 90) => px - cx < W + 20 && px + w - cx > -20 && py - cy < H + 60 && py + h - cy > -70;
+    let famAt = null;
     for (const d of L.D) { const a = Math.round(d.x - cx), b = Math.round(d.y - cy); if (!seen(d.x - 60, 160, d.y - 90, 120)) continue;
       if (d.k == 'sign') { const w = Math.max(...d.t.map(wide)) + 8, h = d.t.length * 7 + 5; x.fillStyle = '#6d4a2c'; x.fillRect(a + w / 2 - 1 | 0, b - 12, 3, 12); round(a, b - 12 - h, w, h, 2, '#e9d9b8'); d.t.forEach((t, i) => type(x, t, a + (w - wide(t)) / 2 + .5, b - 12 - h + 3 + i * 7, '#3b1a10')) }
       if (d.k == 'file') { x.fillStyle = '#8d8478'; x.fillRect(a, b - 15, 12, 15); x.fillStyle = '#cfc6b6'; x.fillRect(a + 1, b - 14, 10, 13); x.fillStyle = '#8d8478'; x.fillRect(a + 8, b - 14, 3, 3); for (let i = 0; i < 3; i++) x.fillRect(a + 3, b - 9 + i * 3, 6 - i, 1) }
       if (d.k == 'photo') { x.fillStyle = '#fff'; x.fillRect(a, b - 70, 48, 58); x.drawImage(thumb('portrait', 42, 46), a + 3, b - 67); x.fillStyle = '#ff4a14'; const j = clock * 7 | 0; for (const [u, v] of [[-8, -72], [-11, -58], [-8, -44], [50, -74], [54, -60], [51, -46]]) x.fillRect(a + u + (j % 2), b + v, 6, 2); type(x, 'NATE', a + 17, b - 19, '#14110f'); x.fillStyle = '#f4efe6'; x.fillRect(a + 8, b - 12, 2, 12); x.fillRect(a + 38, b - 12, 2, 12) }
+      if (d.k == 'pic' && pics.family) { const fw = 64, fh = 50, t = b - 80; x.fillStyle = '#6d4a2c'; x.fillRect(a + fw / 2 - 1, t - 12, 2, 2); x.strokeStyle = '#a98a5a'; x.lineWidth = 1; x.beginPath(); x.moveTo(a + 8.5, t + .5); x.lineTo(a + fw / 2, t - 11); x.lineTo(a + fw - 8.5, t + .5); x.stroke(); x.fillStyle = '#b8862f'; x.fillRect(a - 3, t - 3, fw + 6, fh + 6); x.fillStyle = '#e2b54f'; x.fillRect(a - 2, t - 2, fw + 4, 1); x.fillStyle = '#14110f'; x.fillRect(a, t, fw, fh); famAt = [a + 2, t + 2, fw - 4, fh - 4] }
       if (d.k == 'door') { for (let i = 5; i--;) { x.globalAlpha = .12; x.fillStyle = '#ff7a45'; const o = i * 7 + Math.sin(clock * 2 + i) * 2; x.fillRect(a - 14 - o | 0, b - 56 - o | 0, 40 + o * 2 | 0, 56 + o | 0) } x.globalAlpha = 1; x.fillStyle = '#14110f'; x.fillRect(a - 12, b - 54, 36, 54); x.fillStyle = '#fff'; x.fillRect(a - 9, b - 51, 30, 51); type(x, 'HOME', a - 1, b - 64, '#14110f') } }
+    if (famAt) { const k = c.clientWidth / W; fam.style.cssText = `display:block;left:${famAt[0] * k}px;top:${famAt[1] * k}px;width:${famAt[2] * k}px;height:${famAt[3] * k}px` } else if (fam.style.display != 'none') fam.style.display = 'none';
     for (const p of L.P) if (seen(p.x, p.w, p.y, p.h)) { const high = p.y0 / L.top; plat(p, Math.round(p.x - cx), Math.round(p.y - cy) + (me.on == p ? 1 : 0), high > .72) }
     for (const g of L.G) { const a = Math.round(g.p.x + g.dx - cx), b = Math.round(g.p.y - cy), u = g.t > 0 ? 9 : 4; x.fillStyle = '#ff4a14'; x.fillRect(a - 9, b - u - 2, 18, 3); x.fillStyle = '#14110f'; for (let i = 0; i < u; i += 2) x.fillRect(a - 5 + (i / 2 % 2) * 2, b - i - 1, 8, 1) }
     for (const f of L.F) { if (!f.z || !seen(f.x, 30, f.y - 40, 50)) continue; const a = Math.round(f.x - cx), b = Math.round((f.p?.y ?? f.y) - cy), up = zone >= f.z, w = Math.sin(clock * 6) > 0 ? 1 : 0; x.fillStyle = f.z > 4 ? '#14110f' : '#f4efe6'; x.fillRect(a, b - 30, 2, 30); x.fillStyle = up ? '#ff4a14' : f.z > 4 ? '#14110f44' : '#f4efe655'; const t = up ? b - 30 : b - 13; x.fillRect(a + 2, t, 7, 9); x.fillRect(a + 9, t + w, 6, 9) }
