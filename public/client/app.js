@@ -947,6 +947,7 @@ function settingsView(m) {
     <label class="l" for="srm">New sign in link</label><textarea class="f" id="srm" rows="4">${h(me.settings?.resetMsg || DEF_RESET)}</textarea>
     <div class="sact"><button class="btn sm ghost" data-defaults>Use the defaults</button><button class="btn brand sm" data-savemsg>Save messages</button></div></section>
   <section class="panel"><h3>${ic('lock')}Sign in</h3><p class="muted">You sign in to the portal with your /admin password. Changing that password in Vercel signs every device out.</p></section>
+  <section class="panel" data-dbx><h3>${ic('folder')}Dropbox</h3><p class="muted">Checking…</p></section>
   <section class="panel"><h3>${ic('dl')}Backup</h3><p class="muted">Download everything in the portal (clients, people, projects, messages and the file list) as one file. Files themselves stay in your storage.</p><button class="btn sm" data-backup>${ic('dl')}Download backup</button></section>
   <section class="panel"><h3>${ic('users')}Clients</h3><p class="muted">Names, links, colours, logos and who can sign in.</p><button class="btn sm" data-clients2>Manage clients</button></section>`
   : `<section class="panel"><h3>${ic('user')}Your profile</h3><label class="l" for="sn" style="margin-top:0">Name</label><input class="f" id="sn" value="${h(me.name || '')}" autocomplete="name"><label class="l">Email</label><input class="f" value="${h(me.email)}" readonly><p class="muted" style="margin-top:8px">To change your email, ask Nate.</p><div class="sact"><button class="btn brand sm" data-saveme>Save</button></div></section>
@@ -964,10 +965,23 @@ function settingsView(m) {
     $('[data-savemsg]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('saveSettings', { settings: { inviteMsg: $('#sim', m).value === DEF_INVITE ? '' : $('#sim', m).value, resetMsg: $('#srm', m).value === DEF_RESET ? '' : $('#srm', m).value } }); me.settings = r.settings; toast('Messages saved') } catch (err) { toast(err.message) } b.disabled = false };
     $('[data-backup]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('backup'); const url = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `client-portal-backup-${r.at.slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Backup downloaded') } catch (err) { toast(err.message) } b.disabled = false };
     $('[data-clients2]', m).onclick = () => openClients();
+    api('dropbox').then(d => drawDropbox(m, d)).catch(e => drawDropbox(m, { state: 'err', error: e.message }));
   } else {
     $('[data-saveme]', m).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const r = await api('profile', { name: $('#sn', m).value }); me.name = r.name; shell(); render(); toast('Saved') } catch (err) { toast(err.message) } b.disabled = false };
     $('.pwf', m).onsubmit = async e => { e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; try { await api('changePassword', { current: f.cur.value, next: f.nw.value }); f.reset(); toast('Password changed') } catch (err) { toast(err.message); buzz(30) } b.disabled = false };
   }
+}
+
+// Nate's Dropbox: open it, allow the portal, paste the code back
+const gb = n => n > 1e12 ? (n / 1e12).toFixed(1) + ' TB' : n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB';
+function drawDropbox(m, d) {
+  const p = $('[data-dbx]', m); if (!p) return; const top = `<h3>${ic('folder')}Dropbox</h3>`;
+  if (d.state === 'on') { p.innerHTML = `${top}<p class="muted">Connected${d.name ? ` as ${h(d.name)}` : ''}${d.email ? `, ${h(d.email)}` : ''}. The portal can save and read files in its own folder, and nothing else in your Dropbox.${d.total ? ` You’re using ${gb(d.used)} of ${gb(d.total)}.` : ''}</p><button class="btn sm ghost" data-doff>Disconnect</button>`;
+    $('[data-doff]', p).onclick = async e => { if (!confirm('Disconnect Dropbox? The portal won’t be able to reach the files there until you connect it again. Nothing gets deleted.')) return; e.currentTarget.disabled = true; try { drawDropbox(m, await api('dropboxOff')) } catch (err) { toast(err.message); drawDropbox(m, d) } }; return }
+  if (d.state === 'keys') { p.innerHTML = `${top}<p class="muted">Add DROPBOX_APP_KEY and DROPBOX_APP_SECRET in Vercel, then redeploy. The connect button shows up here.</p>`; return }
+  if (d.state !== 'off') { p.innerHTML = `${top}<p class="muted">${h(d.error || 'Couldn’t check Dropbox.')}</p>`; return }
+  p.innerHTML = `${top}<p class="muted">${d.error ? h(d.error) : 'Open Dropbox, press Allow, then paste the code it gives you here.'}</p><a class="btn sm brand" href="${h(d.url)}" target="_blank" rel="noopener">${ic('link')}Open Dropbox</a><form class="dbf"><label class="l" for="dbc">Code from Dropbox</label><input class="f" id="dbc" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><div class="sact"><button class="btn brand sm">Connect</button></div></form>`;
+  $('.dbf', p).onsubmit = async e => { e.preventDefault(); const b = $('.dbf .btn', p); b.disabled = true; b.textContent = 'Connecting…'; try { drawDropbox(m, await api('dropboxConnect', { code: e.target.code.value })); toast('Dropbox is connected'); buzz(12) } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Connect' } };
 }
 
 // press N anywhere (outside a text box) to start a new request
