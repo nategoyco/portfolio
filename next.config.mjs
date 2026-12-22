@@ -6,6 +6,7 @@ const nextConfig = {
     return [
       { source: '/admin', destination: '/admin/index.html' },
       { source: '/client', destination: '/api/client-page' },
+      { source: '/client/demo', destination: '/client/demo/index.html' }, // the playable Spotlight version, with a made-up client
       { source: '/client/:slug', destination: '/api/client-page?slug=:slug' }
     ];
   },
