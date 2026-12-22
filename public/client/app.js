@@ -751,7 +751,7 @@ function editClient(c) {
   <label class="l" for="cs">Portal link</label><div style="display:flex;align-items:center;gap:6px"><span style="color:var(--dim);white-space:nowrap;font-size:14px">nategoyco.com/client/</span><input class="f" id="cs" name="slug" value="${h(c.slug || '')}" placeholder="brave" autocapitalize="off"></div>
   <label class="l">Brand colour <small>(the whole portal takes this on)</small></label><div class="swatches">${SW.map(x => `<button type="button" data-c="${x}" style="background:${x}" aria-label="${x}" class="${x === c.color ? 'on' : ''}"></button>`).join('')}<input type="color" value="${c.color}" aria-label="Custom colour"></div>
   <label class="l">People who can sign in</label><div class="people"></div><button type="button" class="btn sm ghost addp" style="margin-top:6px">${ic('plus')}Add a person</button>
-  <p class="muted" style="margin-top:14px">When you save, you can text or email each new person their invite right away.</p></form>`, foot: `<button class="btn brand" style="width:100%">${c.id ? 'Save' : 'Save and invite'}</button>` });
+  <p class="muted" style="margin-top:14px">When you save, you can text or email each new person their invite right away.</p>${c.id ? `<label class="l" style="margin-top:28px">Delete client</label><p class="muted">Removes their portal, sign-ins, requests, files and brand kit for good.</p><button type="button" class="btn sm ghost delc" style="margin-top:8px;color:#d0302a">Delete ${h(c.name)}</button>` : ''}</form>`, foot: `<button class="btn brand" style="width:100%">${c.id ? 'Save' : 'Save and invite'}</button>` });
   const f = $('form', s.el), pp = $('.people', s.el);
   const drawPeople = () => { pp.innerHTML = c.people.map((p, i) => `<div class="person" data-i="${i}"><input class="f" placeholder="Name" value="${h(p.name)}" data-k="name"><input class="f" type="email" placeholder="Email" value="${h(p.email)}" data-k="email" inputmode="email"><span class="row">${c.id && p.email && c.people0?.some(x => x.email === p.email) ? (p.ready ? `<button type="button" class="btn sm ghost inv" title="Send a new sign in link">${ic('check')}Joined</button>` : `<button type="button" class="btn sm inv" aria-label="Invite ${h(p.name || p.email)}">Invite</button>`) : ''}<button type="button" class="ic del" aria-label="Remove">${ic('trash')}</button></span></div>`).join('');
     $$('.person', pp).forEach(row => { const i = +row.dataset.i; $$('input', row).forEach(inp => inp.oninput = () => c.people[i][inp.dataset.k] = inp.value); $('.del', row).onclick = () => { c.people.splice(i, 1); drawPeople() }; const inv = $('.inv', row); if (inv) inv.onclick = () => inviteSheet(c, c.people[i]) }) };
@@ -765,6 +765,13 @@ function editClient(c) {
     const b = $('.up', s.el); b.disabled = true; b.textContent = 'Uploading…';
     try { const r = await send(file, 'brand', null, c.id); c.logo = r.p; $('.logo-pick .lg', s.el).innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; b.textContent = 'Change logo' } catch { toast('Couldn’t upload the logo'); b.textContent = 'Upload logo' } b.disabled = false;
   };
+  $('.delc', s.el) && ($('.delc', s.el).onclick = async e => {
+    const typed = prompt(`This deletes ${c.name}'s portal, sign-ins, requests, files and brand kit. It can't be undone.\n\nType the client's name to confirm:`); if (typed == null) return;
+    if (typed.trim().toLowerCase() !== c.name.trim().toLowerCase()) { toast('The name didn’t match, so nothing was deleted'); return }
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Deleting…';
+    try { await api('deleteClient', { client: c.id }); me.clients = me.clients.filter(x => x.id !== c.id); s.close(); toast(c.name + ' deleted');
+      if (cid === c.id) { const nx = me.clients[0]; if (nx) await go(nx.id); else { cid = null; view = 'overview'; history.replaceState(null, '', '/client'); render(true) } } else render() }
+    catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Delete ' + c.name } });
   $('.rm', s.el) && ($('.rm', s.el).onclick = () => { c.logo = null; $('.logo-pick .lg', s.el).textContent = initials(f.name.value) });
   // saving straight away offers to text or email everyone new on the list, one after another
   $('.sh-foot .btn', s.el).onclick = async () => {
