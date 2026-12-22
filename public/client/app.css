@@ -24,9 +24,8 @@ label.l small{font-weight:400;color:var(--faint)}
 .toast.on{opacity:1;translate:-50% 0}
 .eyebrow{font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
 h1.big{font-size:clamp(34px,6.4vw,60px);font-weight:500;letter-spacing:-.045em;line-height:1;margin:0}
-h1.big .bl{font-size:1.1em;line-height:.8}
 h2.sec{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em;margin:36px 0 14px}
-h2.sec .bl{font-size:1.15em}h2.sec small{font-size:14px;font-weight:500;color:var(--faint);letter-spacing:0}
+h2.sec small{font-size:14px;font-weight:500;color:var(--faint);letter-spacing:0}
 h2.sec .more{margin-left:auto;font-size:14px;font-weight:500;color:var(--brand)}
 .lead{color:var(--dim);font-size:16px;margin:12px 0 0;max-width:56ch}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -444,7 +443,7 @@ main,.tile,.ask,.stat,.ovc,.ev,.file,.fgroup .file{animation:none}
 main.anim>*{animation:rise .9s var(--ease) backwards}
 main.anim>*:nth-child(1){animation-delay:.02s}main.anim>*:nth-child(2){animation-delay:.08s}main.anim>*:nth-child(3){animation-delay:.14s}main.anim>*:nth-child(4){animation-delay:.2s}main.anim>*:nth-child(5){animation-delay:.26s}main.anim>*:nth-child(6){animation-delay:.32s}main.anim>*:nth-child(n+7){animation-delay:.38s}
 main.anim h1.big,.gbox h1{animation:focus 1.1s var(--ease) .05s backwards}
-main.anim h1.big .bl{display:inline-block;animation:focus 1.3s var(--ease) .25s backwards}
+main.anim h1.big .bl{display:inline-block;padding:0 .04em .14em;margin:0 -.04em -.14em;animation:focus 1.3s var(--ease) .25s backwards}
 main.anim :is(.tile,.ask,.stat,.ovc,.ev){animation:pop .8s var(--ease) backwards}
 main.anim :is(.tiles,.stats,.asks,.ov)>*:nth-child(2){animation-delay:.06s}main.anim :is(.tiles,.stats,.ov)>*:nth-child(3){animation-delay:.12s}main.anim :is(.tiles,.stats,.ov)>*:nth-child(4){animation-delay:.18s}main.anim :is(.tiles,.stats)>*:nth-child(5){animation-delay:.24s}main.anim .tiles>*:nth-child(n+6){animation-delay:.3s}
 main.anim .feed>*:nth-child(n+2){animation-delay:.05s}main.anim .feed>*:nth-child(n+4){animation-delay:.1s}main.anim .feed>*:nth-child(n+7){animation-delay:.15s}
@@ -490,7 +489,7 @@ l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:blur(4px)}
 #gate.stage .bl{color:#f4f4f1}
 #gate.stage .gbox{width:min(460px,100%);animation:none}
 #gate.stage .gbox h1{font-size:clamp(40px,11vw,62px);line-height:.98;letter-spacing:-.05em;font-weight:500;margin:0 0 16px;animation:none}
-#gate.stage .gbox h1 .bl{font-size:1.15em}
+
 #gate.stage .sub{color:#c9c9c2;font-size:16.5px;line-height:1.5;margin-bottom:26px}
 #gate.stage .btn.brand{background:#f4f4f1;color:#0d0d0c}#gate.stage .btn.brand:hover{background:#fff}
 #gate.stage .btn.ghost{color:#c9c9c2}#gate.stage .btn.ghost:hover{background:#ffffff14}
@@ -537,7 +536,7 @@ l-b s{opacity:0;transform:translateY(6px) rotateX(-80deg);filter:blur(4px)}
 .track{position:relative;z-index:2;flex:1;display:flex;transition:transform 1s var(--ease);touch-action:pan-y}
 .ts{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(24px,5svh,48px);padding:24px max(24px,var(--sar)) 0 max(24px,var(--sal));text-align:center}
 .ts .txt{max-width:460px}
-.ts h2{font-size:clamp(36px,9.5vw,56px);font-weight:500;letter-spacing:-.05em;line-height:1;margin:0 0 14px}.ts h2 .bl{color:#f4f4f1;font-size:1.15em}
+.ts h2{font-size:clamp(36px,9.5vw,56px);font-weight:500;letter-spacing:-.05em;line-height:1;margin:0 0 14px}.ts h2 .bl{color:#f4f4f1}
 .ts p{color:#c9c9c2;font-size:16.5px;line-height:1.5;margin:0}
 .ts:not(.on) .txt,.ts:not(.on) .vis{opacity:0;filter:blur(18px);transform:translateY(20px) scale(.96)}
 .ts .txt,.ts .vis{transition:opacity .8s var(--ease) .15s,filter .9s var(--ease) .15s,transform 1s var(--ease) .15s}
