@@ -28,7 +28,7 @@ export default async function handler(req, res) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(img)}">`;
   let html = fs.readFileSync(PAGE, 'utf8').replace('</title>', '</title>\n' + tags);
-  if (name) html = html.replace('<title>Client portal, Nate Goyco</title>', `<title>${esc(name)} · Client portal</title>`);
+  if (name) html = html.replace('<title>Client portal, Nate Goyco</title>', `<title>${esc(name)}, client portal</title>`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
   res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Referrer-Policy', 'same-origin');
