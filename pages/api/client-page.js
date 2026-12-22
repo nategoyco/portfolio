@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   const name = c?.name;
   const title = invite ? (name ? `You’re invited to the ${name} portal` : 'You’re invited to a client portal') : name ? `${name} client portal` : 'Client portal, Nate Goyco';
   const desc = invite ? 'Set up your login to see your projects, send requests and approve work with Nate Goyco.' : 'Projects, files, requests and approvals with Nate Goyco, all in one place.';
-  const img = `${base}/og/portal?${new URLSearchParams({ ...(slug && c ? { c: slug } : {}), ...(invite ? { i: '1' } : {}), v: String(c?.logo || '').slice(-12) || '1' })}`;
+  const img = `${base}/og/portal?${new URLSearchParams({ ...(slug && c ? { c: slug } : {}), ...(invite ? { i: '1' } : {}), v: 's2' + String(c?.logo || '').slice(-12) })}`;
   const tags = `<meta property="og:site_name" content="Nate Goyco">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
