@@ -23,7 +23,7 @@ export function morph(el, from, { d = 900, e = E.soft, spin = 0 } = {}) {
 export const buzz = p => { try { navigator.vibrate?.(p) } catch {} };
 
 // ---------- light: the artwork's own colours, drifting behind everything
-const amb = document.getElementById('amb'), ax = amb.getContext('2d'), pal = {};
+const amb = document.getElementById('amb'), ax = amb.getContext('2d'), pal = { gen: [[225, 95, 40], [150, 40, 25], [120, 30, 60], [180, 60, 30], [90, 25, 40], [70, 20, 60]] };
 const L = { cur: null, to: null, i: .1, it: .5, iv: 0, px: .5, py: .4, tx: .5, ty: .4, t: 0 };
 export async function palette(src) {
   if (pal[src]) return pal[src]; const im = new Image(); im.src = src; await im.decode().catch(() => {});
