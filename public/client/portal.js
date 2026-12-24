@@ -590,6 +590,7 @@ function openUrl(u) { const q = new URL(u, location.href), id = q.searchParams.g
 async function boot(fresh) {
   try { me = await api('me') } catch { return gate() } X.me = me; X.as = null; X.out = () => { if (me) { me = null; gate() } }; C = []; rank = {}; clients = [];
   try { await pull() } catch (e) { app.innerHTML = `<section class="gte"><h1>Hang tight.</h1><p>${h(e.message)}</p><button class="btn">Try again</button></section>`; $('.gte .btn').onclick = () => boot(); return }
+  if (qs.has('signin')) { qs.delete('signin'); history.replaceState(null, '', location.pathname + location.hash) }
   if (me.role !== 'admin') { seat = me.client.id; if (!location.pathname.endsWith('/' + me.client.slug)) history.replaceState(null, '', '/client/' + me.client.slug + location.search + location.hash) } else if (slug) { const c = clients.find(c => c.slug === slug); if (c) seat = c.id }
   const v = location.hash.slice(1); view = views().includes(v) ? v : 'home'; filter = 'all'; busy = false; Push.check(NOTES); const top = ready()[0]; if (top) await Promise.race([palette(hue(top)), wait(700)]); document.title = `${boss() ? 'Studio' : clients[0].name}, client portal`; frame(); draw();
   const u = location.href; if (/[?&](open|people)=/.test(u)) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => openUrl(u), 700) } else if (!boss() && !me.look) setTimeout(() => me && !me.look && newLook(), 1700);

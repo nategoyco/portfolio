@@ -3,14 +3,18 @@ const nextConfig = {
   outputFileTracingIncludes: { '/api/client-page': ['./public/client/index.html'], '/og/portal': ['./lib/og/**'] },
   // the client portal and /admin are their own small apps in public/
   async rewrites() {
+    // people without a portal yet see what it is. Anyone signed in, or following a link into it, goes straight there
+    const newHere = [{ type: 'cookie', key: 'np' }, ...['signin', 'invite', 'open', 'people'].map(key => ({ type: 'query', key }))];
     return [
+      { source: '/client/about', destination: '/portal/index.html' }, // always the public page, even for someone signed in
+      { source: '/client', missing: newHere, destination: '/portal/index.html' },
       { source: '/admin', destination: '/admin/index.html' },
       { source: '/client', destination: '/api/client-page' },
       { source: '/client/:slug', destination: '/api/client-page?slug=:slug' }
     ];
   },
   async headers() {
-    return [{ source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] }, { source: '/client/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Referrer-Policy', value: 'same-origin' }] }];
+    return [{ source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] }, { source: '/portal/:file(.*mp4|.*webp|.*jpg)', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] }, { source: '/client/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Referrer-Policy', value: 'same-origin' }] }];
   }
 };
 export default nextConfig;
