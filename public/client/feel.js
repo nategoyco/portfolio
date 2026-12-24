@@ -23,7 +23,8 @@ export function morph(el, from, { d = 900, e = E.soft, spin = 0 } = {}) {
 export const buzz = p => { try { navigator.vibrate?.(p) } catch {} };
 
 // ---------- light: the artwork's own colours, drifting behind everything
-const amb = document.getElementById('amb'), ax = amb.getContext('2d'), pal = { gen: [[225, 95, 40], [150, 40, 25], [120, 30, 60], [180, 60, 30], [90, 25, 40], [70, 20, 60]] };
+const amb = document.getElementById('amb'), ax = amb.getContext('2d'), pal = { gen: [[225, 95, 40], [150, 40, 25], [120, 30, 60], [180, 60, 30], [90, 25, 40], [70, 20, 60]],
+  't:gold': [[214, 150, 40], [150, 92, 22], [120, 64, 20], [180, 118, 30], [96, 58, 18], [80, 40, 16]], 't:forest': [[70, 140, 92], [30, 88, 64], [18, 62, 52], [50, 108, 74], [16, 50, 42], [12, 38, 36]], 't:ocean': [[70, 130, 214], [36, 78, 160], [26, 48, 116], [48, 100, 184], [22, 40, 92], [18, 30, 70]], 't:plum': [[170, 84, 190], [104, 44, 132], [70, 30, 100], [130, 60, 156], [56, 24, 80], [42, 18, 62]], 't:ink': [[92, 92, 88], [54, 54, 52], [36, 36, 35], [70, 70, 67], [30, 30, 29], [22, 22, 21]], 't:cream': [[196, 182, 156], [150, 134, 108], [112, 98, 76], [172, 156, 130], [92, 80, 62], [74, 64, 50]] };
 const L = { cur: null, to: null, i: .1, it: .5, iv: 0, px: .5, py: .4, tx: .5, ty: .4, t: 0 };
 export async function palette(src) {
   if (pal[src]) return pal[src]; const im = new Image(); im.src = src; await im.decode().catch(() => {});
