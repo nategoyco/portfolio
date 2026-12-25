@@ -4,7 +4,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test test/api.test.js",
+    "test:browser": "node --test test/browser.test.js",
+    "smoke": "node --test test/smoke.test.js"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
@@ -14,5 +17,15 @@
     "react-dom": "19.3.1",
     "sharp": "^0.35.6",
     "web-push": "^3.6.7"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

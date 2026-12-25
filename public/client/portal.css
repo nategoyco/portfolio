@@ -297,3 +297,9 @@ a.btn{text-decoration:none!important}.mini.d .ini{background:#fff}.mini.d .ini b
 .lsc{margin:0;padding:0;overflow:visible}.lin,.lin.n8{min-width:0}.lr.lhd{display:none}.lsec{margin:0 -8px 14px}.lr{display:flex;flex-wrap:wrap;gap:6px 4px;padding:12px 8px;min-height:0}.lr[data-id]:hover{background:none}.lr .nm{flex:1 1 0;order:1}.lr .cv{order:0;width:56px;height:44px}.lr .lo{order:2}.lr .car{display:none}
 .lr::after{content:"";order:3;flex-basis:100%}.lr .lc{order:4;padding:0 8px}.lr .cli{order:4;flex:none;max-width:100%}.lr .prg{flex:none}.prg .pb{display:none}.ls{margin:0 0 10px}}
 .lr .prg svg.i{width:18px;height:18px}
+
+/* sign in help, site health, and the first moment before the portal draws */
+.lnk{font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;color:var(--w)}.lgl{display:flex;gap:22px}.gte>p.lgl{margin-top:4px}.gte>p.lgl a{display:flex;align-items:center;min-height:44px;text-decoration:none}
+.box .lgn{margin-top:0;width:100%}.ers{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}.ers b,.ers span{display:block;overflow-wrap:anywhere}.dys{display:grid;gap:8px}.mdl .lgn{width:100%}.mdl .lgn .row{display:flex;gap:10px}.mdl .lgn .row .btn{flex:1}
+.boot{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px;color:var(--g2)}.boot img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 22%;animation:bt 1.4s ease-in-out infinite alternate}@keyframes bt{from{opacity:.35;transform:scale(.94)}}@media(prefers-reduced-motion:reduce){.boot img{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hold .fl::before{content:attr(data-t)}

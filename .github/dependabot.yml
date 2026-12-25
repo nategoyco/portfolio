@@ -1,0 +1,7 @@
+# Suggests updates once a week, grouped into one pull request
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups: { all: { patterns: ['*'] } }

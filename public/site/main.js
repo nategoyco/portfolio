@@ -63,7 +63,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
  const s=stops[near],n=stops[near+(R[near].top>0?-1:1)],f=n?Math.min(nd,1):0,goal=at(s)+(n?(at(n)-at(s))*f:0);
  if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.settle,.08))busy=true;rail=rl.y;
  bar.style.transform=`translateY(${-rail}px)`;
- marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.0,.6);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
+ marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.62,.7);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
  if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{if(!driving)raf||=requestAnimationFrame(frame)};

@@ -1,0 +1,20 @@
+# Checks the live site every hour. If it's down three times in a row, this fails and GitHub emails the repo owner.
+name: Uptime
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for url in https://nategoyco.com/ 'https://nategoyco.com/client?signin=1' https://nategoyco.com/api/health; do
+            ok=0
+            for i in 1 2 3; do curl -sSfL --max-time 20 -o /dev/null "$url" && ok=1 && break; sleep 20; done
+            [ $ok = 1 ] || { echo "DOWN: $url"; exit 1; }
+            echo "up: $url"
+          done

@@ -228,3 +228,10 @@ html,body{overflow-x:clip}.stop,#home{overflow-x:clip!important}
 .pw-panel .pw-cal{flex-shrink:1}
 .pw-foot{position:sticky;bottom:calc(-1 * clamp(18px,1.8vw,26px));z-index:2;margin-inline:calc(-1 * clamp(18px,1.8vw,26px));margin-bottom:calc(-1 * clamp(18px,1.8vw,26px));padding:12px clamp(18px,1.8vw,26px) clamp(18px,1.8vw,26px);background:linear-gradient(to bottom,color-mix(in srgb,var(--chip) 0%,transparent),var(--chip) 14px)}
 .pw-tally iframe{display:block}
+
+/* privacy, terms, page not found */
+html:has(.doc){scroll-snap-type:none!important}.doc{max-width:720px;margin:0 auto;padding:clamp(28px,6vh,64px) 24px 100px;text-wrap:pretty}.doc .who{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:500;margin-bottom:clamp(30px,8vh,80px)}.doc .who img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 22%}.doc .who .bl{font-size:21px;line-height:1}
+.doc h1{font-weight:500;font-size:clamp(42px,8vw,76px);line-height:1;letter-spacing:-.05em;margin-bottom:24px;text-wrap:balance}.doc h2{font-weight:500;font-size:22px;letter-spacing:-.02em;margin:38px 0 8px}.doc p+p{margin-top:12px}.doc p a:not(.btn){text-underline-offset:3px}
+.doc.mid{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center}.doc .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px!important}
+.legal{display:flex;gap:20px;margin-top:22px}.legal a{display:flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none}.legal a:hover{color:var(--ink)}
+.stop:focus-visible{outline-offset:-6px;border-radius:12px}.stop:focus:not(:focus-visible){outline:none}

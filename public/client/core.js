@@ -1,9 +1,13 @@
 // Talks to the server, and turns what's saved into what the screens draw. Nothing here changes how projects are stored.
 export const S = { me: null, as: null, out: () => {} };
-const READ = new Set(['me', 'board', 'boards', 'notes', 'finals', 'finalsThumbs', 'finalsLink', 'brand', 'invite', 'login', 'logout', 'dropbox', 'backup']);
+const READ = new Set(['me', 'board', 'boards', 'notes', 'finals', 'finalsThumbs', 'finalsLink', 'brand', 'invite', 'login', 'logout', 'dropbox', 'backup', 'health', 'forgot', 'confirm']);
+// anything that breaks is sent to Nate's site health, without who it was or what they typed
+let told = 0; export const oops = e => { const msg = String(e?.message || e || '').slice(0, 300); if (!msg || told++ > 4 || /ResizeObserver|AbortError|Script error|Load failed|Failed to fetch|NetworkError/i.test(msg + (e?.name || ''))) return; try { navigator.sendBeacon('/api/oops', new Blob([JSON.stringify({ msg, stack: String(e?.stack || '').slice(0, 1500), path: location.pathname })], { type: 'application/json' })) } catch {} };
+addEventListener('error', e => e.error && oops(e.error)); addEventListener('unhandledrejection', e => oops(e.reason));
 export async function api(a, body = {}) {
   if (S.as && !S.me?.sandbox && !READ.has(a)) throw new Error('You’re only looking, so nothing was sent');
-  const r = await fetch('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal': '1' }, credentials: 'same-origin', body: JSON.stringify({ a, ...body, ...(S.as && S.me?.sandbox ? { as: S.as } : {}) }) }).catch(() => null);
+  const once = () => fetch('/api/portal', { signal: AbortSignal.timeout?.(60000), method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal': '1' }, credentials: 'same-origin', body: JSON.stringify({ a, ...body, ...(S.as && S.me?.sandbox ? { as: S.as } : {}) }) }).catch(() => null);
+  let r = await once(); if (!r && READ.has(a) && !['login', 'forgot'].includes(a)) { await new Promise(y => setTimeout(y, 1200)); r = await once() } // a dropped connection gets a second try, but only for looking, never for saving
   const j = r ? await r.json().catch(() => null) : null; if (!j) throw new Error('Couldn’t reach the portal. Check your connection.');
   if (r.status === 401 && !['login', 'setPassword', 'invite', 'me'].includes(a)) { S.out(); throw new Error(j.error) } if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j;
 }
