@@ -303,3 +303,6 @@ a.btn{text-decoration:none!important}.mini.d .ini{background:#fff}.mini.d .ini b
 .box .lgn{margin-top:0;width:100%}.ers{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}.ers b,.ers span{display:block;overflow-wrap:anywhere}.dys{display:grid;gap:8px}.mdl .lgn{width:100%}.mdl .lgn .row{display:flex;gap:10px}.mdl .lgn .row .btn{flex:1}
 .boot{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px;color:var(--g2)}.boot img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 22%;animation:bt 1.4s ease-in-out infinite alternate}@keyframes bt{from{opacity:.35;transform:scale(.94)}}@media(prefers-reduced-motion:reduce){.boot img{animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hold .fl::before{content:attr(data-t)}
+.ccw .cc{padding-bottom:92px}.cca{position:absolute;left:24px;right:18px;bottom:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.cca>*{pointer-events:auto}.ccw .cca .sq{position:static}.cca .btn{height:48px;padding:0 18px 0 14px}.mdl.fil .lgn{margin-top:18px}
+.bp .adp{margin:-6px 0 22px}.adp[hidden]{display:none}
+@media(min-width:900px){.bp .adp{margin:0 0 22px 10px;vertical-align:top}}@media(max-width:899px){.w3 .btn svg.i{display:none}}
