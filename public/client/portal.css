@@ -306,3 +306,17 @@ a.btn{text-decoration:none!important}.mini.d .ini{background:#fff}.mini.d .ini b
 .ccw .cc{padding-bottom:92px}.cca{position:absolute;left:24px;right:18px;bottom:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.cca>*{pointer-events:auto}.ccw .cca .sq{position:static}.cca .btn{height:48px;padding:0 18px 0 14px}.mdl.fil .lgn{margin-top:18px}
 .bp .adp{margin:-6px 0 22px}.adp[hidden]{display:none}
 @media(min-width:900px){.bp .adp{margin:0 0 22px 10px;vertical-align:top}}@media(max-width:899px){.w3 .btn svg.i{display:none}}
+
+/* first client pass: simpler request form, home and messages */
+[hidden]{display:none!important}.act .apv{display:inline-flex}
+.st h1{text-wrap:balance}.rq input.big{width:100%;height:64px;border-radius:20px;background:var(--g1);padding:0 22px;font-size:var(--m);letter-spacing:-.02em}.rq input.big:focus{background:rgb(var(--ir)/.2)}.st h1+h3{margin-top:0}
+.rqb{padding-bottom:0}.st .nx{position:sticky;bottom:0;z-index:3;margin:0 -4px;padding:22px 4px calc(22px + var(--sab));background:linear-gradient(transparent,var(--k) 34%)}
+.clear.tight{padding:3vh 0 1vh}.clear p{max-width:34ch;text-wrap:balance}.clear.tight .fan{height:clamp(110px,18vh,170px);margin-bottom:26px}
+.lin:not(.n8){min-width:860px;--cols:36px 64px minmax(220px,1fr) 190px 170px 130px 120px 76px}
+@media(hover:hover){.msg .res:not(:has([data-e])){position:absolute;right:0;top:-6px;margin:0;opacity:0;transition:opacity .2s}.msg{position:relative}.msg:hover .res,.msg:focus-within .res{opacity:1!important}}
+@media(max-width:899px){.st h1{font-size:40px!important}.rqb{padding-top:22px}.lin:not(.n8){min-width:0}.clear.tight{min-height:0}.msg .res:not(:has([data-e])){position:absolute;right:0;top:-4px;margin:0}.msg{position:relative}}
+@media(max-width:899px){.home:has(.clear.tight){display:block;min-height:0}}
+
+.prg[disabled]{visibility:hidden}.clear.tight .btn{margin-bottom:34px}.it:has(>div.tk):hover,div.tk:hover{background:none!important}div.tk{cursor:default}.page p.dim{max-width:60ch}.fgr>p.dim,.grid>p.dim{grid-column:1/-1}
+@media(max-width:899px){.clear.tight h1{font-size:50px}.lin:not(.n8) :is(.st1,.prg[disabled],[data-f=tag],.lc:nth-last-child(2)){display:none}}
+@media(min-width:900px){.ask.cfm{right:auto!important;left:calc(50% - 232px)!important;width:464px!important;margin:0!important}}
