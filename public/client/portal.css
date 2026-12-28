@@ -321,3 +321,5 @@ a.btn{text-decoration:none!important}.mini.d .ini{background:#fff}.mini.d .ini b
 @media(max-width:899px){.clear.tight h1{font-size:50px}.lin:not(.n8) :is(.st1,.prg[disabled],[data-f=tag],.lc:nth-last-child(2)){display:none}}
 @media(min-width:900px){.ask.cfm{right:auto!important;left:calc(50% - 232px)!important;width:464px!important;margin:0!important}}
 .mdl .inn{margin-top:14px}.eto{margin-top:14px}
+.dc[data-ok]{background:#c9301f!important;color:#fff!important;padding:0 12px!important;font-weight:700;font-size:var(--s)}.res:has([data-ok]){opacity:1!important}.bub header .dc{margin:-6px -8px -6px auto;height:40px;min-width:40px;border-radius:12px;display:grid;place-items:center;color:var(--g2)}.bub header .dc:hover{color:var(--w);background:var(--g1)}.bub .dc svg{width:20px;height:20px}
+@media(max-width:899px){.res button{height:40px;min-width:40px}.msg .res:not(:has([data-e])){top:-9px;gap:0}}
