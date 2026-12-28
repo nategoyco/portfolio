@@ -14,6 +14,8 @@ export default function Privacy() {
       <p>The portal keeps your name, your email, a scrambled version of your password, and the requests, messages and files you add. If you turn on alerts, it also keeps an address for each device. Your team and I can see your projects.</p>
       <p>It uses one cookie, to keep you signed in. Your browser also remembers small choices like light or dark. Neither one follows you around the web, which is why there’s no cookie pop-up.</p>
       <p>To slow down password guessing, repeated wrong tries are counted for a short time using a scrambled version of the connection they came from.</p>
+      <h2>When I send you a proposal</h2>
+      <p>Your proposal, agreement and invoices live on a private page that only opens with your link. When you sign, it keeps the name you typed, the time, and the connection and browser you used, so we both have a record. Stripe handles card and bank payments. I never see your card number.</p>
       <h2>Who helps run it</h2>
       <p>Vercel hosts the site and stores portal files. Resend sends the emails. Dropbox may hold final files. Google Fonts supplies the lettering.</p>
       <h2>How long things stay</h2>
