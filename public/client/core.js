@@ -47,7 +47,7 @@ export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 // ---------- a saved project, ready to draw
 const DIM = new Map();
 export async function dims(L) { await Promise.all(L.filter(f => f.src && !DIM.has(f.src)).map(async f => { const i = new Image(); i.src = f.src; await i.decode().catch(() => {}); if (i.naturalWidth) DIM.set(f.src, [i.naturalWidth, i.naturalHeight]) })) }
-export const art = f => ({ p: f.p, raw: f, name: f.name, label: f.name.replace(/\.[^.]+$/, ''), src: thumbOf(f), size: f.size, get w() { return DIM.get(this.src)?.[0] || 1600 }, get h() { return DIM.get(this.src)?.[1] || 900 } });
+export const art = f => ({ p: f.p, raw: f, name: f.name, label: f.name.replace(/\.[^.]+$/, ''), src: thumbOf(f), size: f.size, get w() { return DIM.get(this.src || this.p)?.[0] || 1600 }, get h() { return DIM.get(this.src || this.p)?.[1] || 900 } }), sized = (f, w, h) => DIM.set(f.src || f.p, [w, h]);
 export function toCard(k, cl) {
   const versions = {}, F = k.files || []; F.filter(f => f.work && f.v).forEach(f => (versions[f.v] ||= []).push(art(f))); Object.values(versions).forEach(L => L.sort((a, b) => !!b.src - !!a.src));
   const said = new Set((k.comments || []).flatMap(m => m.files || [])), refs = F.filter(f => !(f.work && f.v) && !said.has(f.p)), ver = Math.max(0, ...Object.keys(versions).map(Number)); if (k.cover && versions[ver]) versions[ver].sort((a, b) => (b.p === k.cover) - (a.p === k.cover));
