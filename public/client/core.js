@@ -28,7 +28,9 @@ let PV, BL; export const pvLib = () => PV ||= import('/client/preview.js'); cons
 export async function send(file, folder, client, onP) {
   if (S.as && !S.me?.sandbox) throw new Error('You’re only looking, so nothing was sent');
   const { upload } = await lib(), safe = file.name.replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').slice(-80) || 'file';
-  const r = await upload(`portal/c/${client}/${folder}/${safe}`, file, { access: 'private', handleUploadUrl: '/api/portal?upload=1', contentType: file.type || undefined, multipart: file.size > 20e6, onUploadProgress: p => onP?.(p.percentage / 100) });
+  const ab = new AbortController(); let t, seen = 0; const alive = () => { clearTimeout(t); t = setTimeout(() => ab.abort(), S.stall || 60000) }; alive(); // a minute with nothing getting through means it's stuck
+  const go = upload(`portal/c/${client}/${folder}/${safe}`, file, { access: 'private', handleUploadUrl: '/api/portal?upload=1', contentType: file.type || undefined, multipart: file.size > 20e6, abortSignal: ab.signal, onUploadProgress: p => { if (p.loaded > seen) { seen = p.loaded; alive() } onP?.(p.percentage / 100) } });
+  const r = await Promise.race([go, new Promise((_, n) => ab.signal.addEventListener('abort', () => n(new Error('stalled'))))]).finally(() => clearTimeout(t)); go.catch(() => {});
   return { p: r.pathname, name: file.name, type: file.type, size: file.size };
 }
 const NEEDS = new Set(['pdf', 'ai', 'psd', 'video', 'heic', 'font', 'svg']);
@@ -36,9 +38,24 @@ export async function previewFor(file, client) {
   const k = kindOf(file); if (!NEEDS.has(k) && !(k === 'image' && file.size > 4e6)) return null;
   try { const { makePreview } = await pvLib(), blob = await makePreview(file); if (!blob) return null; return (await send(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.preview.webp', { type: 'image/webp' }), 'f', client)).p } catch { return null }
 }
-// start sending right away, and show it from this device while it goes
-export function upload(file, client, onP) { const u = { file, name: file.name, url: isImg(file) ? URL.createObjectURL(file) : null, pct: 0 }; u.done = Promise.all([send(file, 'f', client, p => { u.pct = p; onP?.(p) }), previewFor(file, client)]).then(([r, pv]) => pv ? { ...r, pv } : r); u.done.catch(() => {}); return u }
-export const pick = (accept = '', multiple = true) => new Promise(y => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = multiple; i.onchange = () => y([...i.files]); i.oncancel = () => y([]); i.click() });
+// start sending right away, and show it from this device while it goes. Phone videos are big and phone signal isn't great, so a dropped upload tries again by itself
+const MAX = 500 * 1048576, live = new Set(); let ids = 0, awake = null;
+const busyNow = async () => { if (live.size && !awake) { try { awake = await navigator.wakeLock?.request('screen') } catch {} } if (!live.size && awake) { awake.release().catch(() => {}); awake = null } }; // keep the phone from sleeping halfway through
+addEventListener('beforeunload', e => { if (live.size) { e.preventDefault(); e.returnValue = '' } }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { awake = null; busyNow() } });
+const mbs = n => Math.round(n / 1048576) + ' MB', nap = ms => new Promise(y => setTimeout(y, ms));
+// a phone chokes on ten big photos at once, so they go three at a time, and pictures of files are made one by one
+const line = max => { let on = 0; const Q = []; const next = () => { if (on >= max || !Q.length) return; on++; const [fn, y, x] = Q.shift(); fn().then(y, x).finally(() => { on--; next() }) }; return fn => new Promise((y, x) => { Q.push([fn, y, x]); next() }) }, sends = line(3), looks = line(1);
+export function upload(file, client, onP) {
+  const u = { id: ++ids, file, name: file.name, url: isImg(file) ? URL.createObjectURL(file) : null, pct: 0, state: 'go' }, show = () => document.querySelectorAll(`[data-u="${u.id}"]`).forEach(e => { e.hidden = u.state === 'ok'; e.textContent = u.state === 'bad' ? 'Failed' : Math.floor(u.pct * 100) + '%' });
+  const go = async () => {
+    if (S.as && !S.me?.sandbox) throw new Error('You’re only looking, so nothing was sent'); if (file.size > MAX) throw new Error(`${file.name} is ${mbs(file.size)}. The limit is ${mbs(MAX)}, so trim it or send a link.`); if (!file.size) throw new Error(`${file.name} came through empty. Pick it again.`);
+    for (let n = 0; ; n++) { try { return await sends(() => send(file, 'f', client, p => { u.pct = Math.max(u.pct, p * .99); show(); onP?.(p) })) } catch (e) { const no = /not allowed|sign in|access denied/i.test(e.message); if (no || n >= 2) { api('uploadTrouble', { client, type: file.type, size: file.size, message: String(e.message || e), tries: n + 1 }).catch(() => {}); throw new Error(no ? e.message : `${file.name} didn’t upload. Check your connection and try again.`) } u.pct = 0; show(); if (!navigator.onLine) await Promise.race([new Promise(y => addEventListener('online', y, { once: true })), nap(60000)]); await nap(1500 * (n + 1)) } }
+  };
+  live.add(u); busyNow(); u.done = Promise.all([go(), file.size > MAX ? null : looks(() => Promise.race([previewFor(file, client), nap(45000)]))]).then(([r, pv]) => { u.state = 'ok'; u.pct = 1; return pv ? { ...r, pv } : r }, e => { u.state = 'bad'; throw e }).finally(() => { live.delete(u); busyNow(); show() }); u.done.catch(() => {}); return u;
+}
+export const again = (L, client) => L.map(u => u.state === 'bad' ? upload(u.file, client) : u); // only the ones that failed
+// the picker stays on the page until it answers: an iPhone can take a while to get a video ready, and drops the pick otherwise
+export const pick = (accept = '', multiple = true) => new Promise(y => { document.querySelectorAll('.pickf').forEach(e => e.remove()); const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = multiple; i.className = 'pickf'; i.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; i.tabIndex = -1; const end = L => { i.remove(); y(L) }; i.onchange = () => end([...i.files]); i.oncancel = () => end([]); document.body.append(i); i.click() });
 
 // ---------- dates
 export const ago = t => { const s = (Date.now() - t) / 1e3, n = (v, w) => `${v} ${w}${v === 1 ? '' : 's'} ago`; if (s < 60) return 'Just now'; if (s < 3600) return n(Math.floor(s / 60), 'minute'); if (s < 86400 && new Date(t).getDate() === new Date().getDate()) return n(Math.floor(s / 3600), 'hour'); const d = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t).setHours(12, 0, 0, 0)) / 864e5); return d <= 1 ? 'Yesterday' : d < 7 ? `${d} days ago` : new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
@@ -47,7 +64,7 @@ export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 // ---------- a saved project, ready to draw
 const DIM = new Map();
 export async function dims(L) { await Promise.all(L.filter(f => f.src && !DIM.has(f.src)).map(async f => { const i = new Image(); i.src = f.src; await i.decode().catch(() => {}); if (i.naturalWidth) DIM.set(f.src, [i.naturalWidth, i.naturalHeight]) })) }
-export const art = f => ({ p: f.p, raw: f, name: f.name, label: f.name.replace(/\.[^.]+$/, ''), src: thumbOf(f), size: f.size, get w() { return DIM.get(this.src)?.[0] || 1600 }, get h() { return DIM.get(this.src)?.[1] || 900 } });
+export const art = f => ({ p: f.p, raw: f, name: f.name, label: f.name.replace(/\.[^.]+$/, ''), src: thumbOf(f), size: f.size, get w() { return DIM.get(this.src || this.p)?.[0] || 1600 }, get h() { return DIM.get(this.src || this.p)?.[1] || 900 } }), sized = (f, w, h) => DIM.set(f.src || f.p, [w, h]);
 export function toCard(k, cl) {
   const versions = {}, F = k.files || []; F.filter(f => f.work && f.v).forEach(f => (versions[f.v] ||= []).push(art(f))); Object.values(versions).forEach(L => L.sort((a, b) => !!b.src - !!a.src));
   const said = new Set((k.comments || []).flatMap(m => m.files || [])), refs = F.filter(f => !(f.work && f.v) && !said.has(f.p)), ver = Math.max(0, ...Object.keys(versions).map(Number)); if (k.cover && versions[ver]) versions[ver].sort((a, b) => (b.p === k.cover) - (a.p === k.cover));
