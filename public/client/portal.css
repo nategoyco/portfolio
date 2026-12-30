@@ -335,3 +335,7 @@ a.btn{text-decoration:none!important}.mini.d .ini{background:#fff}.mini.d .ini b
 .rfs button,.att button,.upt{position:relative}.upt{width:92px;height:70px;border-radius:14px;overflow:hidden;display:block}.upt img{width:100%;height:100%;object-fit:cover;display:block}.pc{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:rgb(0 0 0/.6);color:#fff;font-style:normal;font-weight:700}.pc[hidden]{display:none}.tst{white-space:normal;max-width:calc(100vw - 32px);width:max-content}
 .shr .fdr{margin:10px 0 0;width:100%}.shr .fdr span{flex:1;text-align:left;margin-left:14px}.shr .got{max-height:min(34svh,300px);overflow-y:auto;overscroll-behavior:contain}
 .vb.pkd .i{fill:none;stroke-width:3}
+/* comments and details, one tap apart */
+.ptp{padding:22px 22px 4px}.tbs{margin-top:16px;display:flex}.tbs button{flex:1}.tct{margin-left:7px;opacity:.6;font-weight:400}.tct:empty{display:none}.pcm[hidden],.pdt[hidden],.ms>[hidden],.ear[hidden],.nom[hidden]{display:none}.ear{margin:0 0 16px;min-height:44px}.pdt>.pt{margin-top:0}
+@media(max-width:899px){.ptp{padding:0 20px 16px}.pan{margin-top:20px}.pan:not(.dtl) .facts{display:none}.pan:not(.dtl) .tbs{margin-top:0}.pcm .ear{margin:0 0 6px}.pcm{margin:0}.ps .cmp{margin-top:18px}.pdt dl{margin-top:0}.pan.dtl .cmp{display:none}}
+.pcm:focus-visible,.pdt:focus-visible{outline-offset:-2px;border-radius:14px}
