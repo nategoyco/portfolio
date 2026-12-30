@@ -1,8 +1,9 @@
 {
   "name": "Client portal, Nate Goyco",
   "short_name": "Portal",
-  "start_url": "/client/",
-  "scope": "/client/",
+  "id": "/client/",
+  "start_url": "/client?signin=1",
+  "scope": "/client",
   "display": "standalone",
   "background_color": "#0b0b0a",
   "theme_color": "#0b0b0a",

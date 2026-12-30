@@ -9,7 +9,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL(e.notification.data?.url || '/client/', self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
-    const w = ws.find(w => w.url.includes('/client/'));
+    const w = ws.find(w => /^\/client(\/|$)/.test(new URL(w.url).pathname));
     if (w) return w.focus().then(f => (f || w).postMessage({ open: url })).catch(() => self.clients.openWindow(url));
     return self.clients.openWindow(url);
   }));
