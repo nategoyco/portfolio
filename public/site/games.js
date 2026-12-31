@@ -4,61 +4,33 @@
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // sizes of the real boxes, in millimetres, and the colour of the plastic
   const BOX = { 'Xbox 360': { w: 135, h: 190, d: 14, c: '#8cc63f', band: '#f2f4ef', ink: '#4f7d1c' }, 'Xbox One': { w: 135, h: 171, d: 14, c: '#107c10', band: '#107c10', ink: '#fff' }, PS4: { w: 135, h: 171, d: 14, c: '#1f4fa3', band: '#1f4fa3', ink: '#fff' }, PS5: { w: 135, h: 171, d: 14, c: '#2a5cc0', band: '#f3f4f6', ink: '#111' }, Switch: { w: 105, h: 170, d: 11, c: '#e9e9ea', band: '#d8232a', ink: '#fff', card: 1 } };
-  // stand-in art: a few flat shapes per game, until the real cover is in public/games
-  const DRAW = {
-    ring: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><circle cx="50" cy="66" r="34" fill="none" stroke="${b}" stroke-width="7"/><circle cx="50" cy="66" r="9" fill="${c}"/>`,
-    radar: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><g fill="none" stroke="${b}" stroke-width="1.6"><circle cx="50" cy="70" r="14"/><circle cx="50" cy="70" r="27"/><circle cx="50" cy="70" r="40"/></g><path d="M50 70L78 41A40 40 0 0 1 90 70z" fill="${b}" opacity=".7"/><circle cx="64" cy="52" r="3" fill="${c}"/>`,
-    blocks: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><rect y="84" width="100" height="36" fill="${c}"/><path d="M0 84V74h20V62h20v12h20V52h20v14h20v18z" fill="${b}"/><rect x="66" y="16" width="16" height="16" fill="#fff6c9"/>`,
-    towers: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><path d="M0 120V66h16v-16h16v28h12V38h18v34h12V56h14v18h12v46z" fill="${c}"/><circle cx="74" cy="32" r="13" fill="${b}"/>`,
-    hills: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><circle cx="68" cy="50" r="12" fill="#fff"/><path d="M0 88C22 56 38 62 56 82S88 74 100 66v54H0z" fill="${b}"/><path d="M0 104c26-22 46-10 62-4s28-2 38-8v28H0z" fill="${c}"/>`,
-    sun: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><circle cx="50" cy="76" r="28" fill="${b}"/><path d="M0 92h22l6-10h12l5 10h26l5-7h12l4 7h8v28H0z" fill="${c}"/>`,
-    track: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><path d="M-6 112C36 112 14 66 52 66s22-32 58-32" fill="none" stroke="${b}" stroke-width="17"/><path d="M-6 112C36 112 14 66 52 66s22-32 58-32" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="6 5"/>`,
-    arcs: ([a, b, c]) => `<rect width="100" height="120" fill="${a}"/><g fill="none" stroke-width="3.4"><circle cx="42" cy="66" r="24" stroke="${b}"/><circle cx="60" cy="66" r="24" stroke="${c}"/><path d="M51 28v78" stroke="${b}"/></g>`
-  };
-  const art = (g, fit = 'slice') => `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${DRAW[g.draw](g.art)}</svg>`;
   const spine = (g, b) => `<i style="background:${b.band};color:${b.ink}"><u>${g.on}</u></i><b>${esc(g.title)}</b>`;
 
   // ---- the shelf page
   const shelf = document.getElementById('shelf'); if (!shelf) return peek();
-  const G = JSON.parse(document.getElementById('games').textContent), $ = s => document.querySelector(s), [row, mir] = shelf.querySelectorAll('.row'), N = G.length;
-  const items = G.map((g, i) => {
-    const b = BOX[g.on] || BOX.PS4, make = real => {
-      const e = el('g'); e.style.cssText = `--w:${b.w};--h:${b.h};--d:${b.d};--c:${b.c};--a:${g.art[0]};--b:${g.art[1]}`;
-      e.innerHTML = `<div class="box"><div class="f back"><div class="blurb"><b>${esc(g.title)}</b>${art(g)}</div></div><div class="f spine">${spine(g, b)}</div><div class="f lip"></div><div class="f top"></div><div class="f bot"></div><div class="f tray"></div>${real ? `<div class="media ${b.card ? 'card' : 'disc'}"><div class="m1">${b.card ? `<div class="lab">${art(g)}<b>${esc(g.title)}</b></div>` : `${art(g)}<b>${esc(g.title)}</b><s></s>`}</div>${b.card ? '' : '<div class="m2"></div>'}</div>` : ''}<div class="lid"><div class="f cover"><i style="background:${b.band};color:${b.ink}">${g.on}</i><div class="pic">${art(g)}<b>${esc(g.title)}</b></div><s class="gl"></s></div><div class="f in"></div></div></div>`;
-      if (g.cover) { const im = new Image(); im.onload = () => { const u = `url("${im.src}")`, W = im.naturalWidth, H = im.naturalHeight, c = e.querySelector('.cover'), sp = e.querySelector('.spine'), bk = e.querySelector('.back');
-        // a sleeve scan is back, spine and front side by side. Anything narrower is just the front
-        const put = (f, from, to) => { const k = to - from; f.classList.add('scan'); f.style.backgroundImage = u; f.style.backgroundSize = `${100 / k}% 100%`; f.style.backgroundPosition = `${k >= 1 ? 0 : from / (1 - k) * 100}% 0` };
-        if (W > H * 1.15) { const t = 2 * b.w + b.d, a = b.w / t, z = (b.w + b.d) / t; put(bk, 0, a); put(sp, a, z); put(c, z, 1) } else put(c, 0, 1) }; im.src = '/games/' + encodeURIComponent(g.cover) }
-      return e };
-    const a = make(true), m = make(false); a.dataset.i = i; row.append(a); mir.append(m); const p = e => ({ e, box: e.querySelector('.box'), lid: e.querySelector('.lid'), med: e.querySelector('.media'), gl: e.querySelector('.gl') }); return { g, b, all: [p(a), p(m)] } });
+  const G = JSON.parse(document.getElementById('games').textContent), $ = s => document.querySelector(s), N = G.length;
+  const card = i => G[i].on === 'Switch';
   // springs: where the shelf is, how open the case is, and which side is facing
   const sp = v => ({ v, s: 0, to: v }), pos = sp(3), open = sp(0), turn = sp(0), tx = sp(0), ty = sp(0), spin = { v: 0, s: 0 };
   const move = (o, k, c, dt) => { const n = Math.ceil(dt / .008); for (let i = 0; i < n; i++) { o.s += ((o.to - o.v) * k - o.s * c) * dt / n; o.v += o.s * dt / n } if (still) { o.v = o.to; o.s = 0 } return Math.abs(o.to - o.v) > .0004 || Math.abs(o.s) > .004 };
   let now = 3, raf = 0, last = 0;
-  function paint(dt) {
-    const o = clamp(open.v, 0, 1.1), wide = innerWidth > 700;
-    items.forEach((it, i) => { const d = i - pos.v, c = clamp(d, -1, 1), far = d - c, me = Math.max(0, 1 - Math.abs(d)), b = it.b;
-      for (const [k, q] of it.all.entries()) { const hide = Math.abs(d) > (wide ? k ? 3.2 : 5.2 : 1.75); q.e.style.visibility = hide ? 'hidden' : ''; if (hide) continue;
-        const ry = -c * 57 + me * (tx.v * 13 + turn.v * 180) - me * o * 4, rx = k ? 0 : me * -ty.v * 5;
-        q.e.style.transform = `translate3d(calc(var(--u)*${(c * ((wide ? 121 : 98) + o * (wide ? 34 : 80)) + far * 47 + me * o * (wide ? 58 : 66)).toFixed(2)}),0,calc(var(--u)*${(-Math.abs(c) * 62 - Math.abs(far) * 9 - me * o * (wide ? 0 : 95)).toFixed(2)}))`; q.e.style.opacity = clamp(wide ? 5.2 - Math.abs(d) : (1.75 - Math.abs(d)) * 2, 0, 1) * (wide ? 1 : 1 - Math.abs(c) * clamp(o, 0, 1));
-        q.box.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; const L = me * o * 152; q.lid.style.transform = `translateZ(calc(var(--d)*var(--u)/2)) rotateY(${(-L).toFixed(2)}deg)`; q.gl.style.transform = `translateX(${(ry * 1.7 + 20).toFixed(1)}%)`;
-        if (q.med) { const up = me * clamp(o * 1.5 - .5, 0, 1); q.med.style.visibility = me * o > .01 ? '' : 'hidden'; q.med.style.transform = `translate3d(calc(var(--u)*${(up * (wide ? 34 : 14)).toFixed(2)}),calc(var(--u)*${(-up * 10).toFixed(2)}),calc(var(--u)*${(2 + up * 46).toFixed(2)})) rotateY(${(up * (tx.v * 24 - 8) + flip.v * 180).toFixed(2)}deg) rotateX(${(-ty.v * 10 * up).toFixed(2)}deg)`; q.med.firstChild.style.transform = b.card ? '' : `rotate(${spin.v.toFixed(2)}deg)` } } }) }
+  let view = null; const paint = () => view && view.paint({ pos: pos.v, open: open.v, turn: turn.v, tx: tx.v, ty: ty.v, flip: flip.v, spin: spin.v });
   const flip = sp(0);
   function frame(t) { raf = 0; const dt = Math.min(.04, (t - last) / 1000 || .016); last = t; let on = false; for (const [o, k, c] of [[pos, 95, 17], [open, 80, 15], [turn, 70, 14], [tx, 60, 14], [ty, 60, 14], [flip, 90, 14]]) on = move(o, k, c, dt) || on;
     const want = open.to && !still ? 38 : 0; spin.s += (want - spin.s) * Math.min(1, dt * (spin.s > want ? .9 : 2)); spin.v += spin.s * dt; if (Math.abs(spin.s) > .3) on = true; paint(dt); if (on) wake() }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }, kick = () => { if (!raf) last = performance.now(); wake() };
-  function tell() { const g = G[now]; $('#g-name').textContent = g.title; $('#g-on').textContent = g.on + ', ' + g.year; $('#g-say').textContent = g.say || 'Nate’s note about this one goes here.'; $('#g-say').classList.toggle('dim', !g.say); $('#g-open').textContent = open.to ? 'Close the case' : 'Open the case'; $('#g-turn').hidden = !!open.to && !!items[now].b.card; $('#g-turn').textContent = open.to ? 'Flip the disc' : turn.to % 2 ? 'Show the front' : 'Turn it over'; $('#g-prev').disabled = !now; $('#g-next').disabled = now == N - 1 }
-  function go(i, quiet) { i = clamp(i, 0, N - 1); if (i !== now) { now = i; open.to = 0; turn.to = 0; flip.to = 0; if (!quiet) sfx('move', i) } pos.to = i; tell(); kick() }
+  function tell() { const g = G[now]; $('#g-name').textContent = g.title; $('#g-on').textContent = g.on + ', ' + g.year; $('#g-say').textContent = g.say || 'Nate’s note about this one goes here.'; $('#g-say').classList.toggle('dim', !g.say); $('#g-open').textContent = open.to ? 'Close the case' : 'Open the case'; $('#g-turn').hidden = !!open.to && !!card(now); $('#g-turn').textContent = open.to ? 'Flip the disc' : turn.to % 2 ? 'Show the front' : 'Turn it over'; $('#g-prev').disabled = !now; $('#g-next').disabled = now == N - 1 }
+  function go(i, quiet) { i = clamp(i, 0, N - 1); if (i !== now) { const w = i > now ? 'right' : 'left'; now = i; open.to = 0; turn.to = 0; flip.to = 0; if (!quiet) sfx(w, i) } pos.to = i; tell(); kick() }
   function toggle() { if (turn.to) { turn.to = 0; } open.to = open.to ? 0 : 1; if (!open.to) flip.to = 0; else if (!still) spin.s = 620; sfx(open.to ? 'open' : 'shut'); tell(); kick() }
   $('#g-open').onclick = toggle; $('#g-turn').onclick = () => { if (open.to) flip.to = flip.to ? 0 : 1; else turn.to = turn.to ? 0 : 1; sfx('turn'); tell(); kick() }; $('#g-prev').onclick = () => go(now - 1); $('#g-next').onclick = () => go(now + 1);
   shelf.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); go(now + k) } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } });
   // drag to browse. A press without a drag picks a case, or opens the one in front
-  let drag = null; const step = () => parseFloat(getComputedStyle(shelf).getPropertyValue('--px')) || 170;
-  shelf.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, from: pos.v, t: e.timeStamp, m: 0, v: 0, lx: e.clientX, lt: e.timeStamp, hit: document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.view:not(.refl .view) .g')).find(Boolean) } });
+  let drag = null, over = -1;
+  shelf.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, from: pos.v, t: e.timeStamp, m: 0, v: 0, lx: e.clientX, lt: e.timeStamp, hit: view ? view.pick(e.clientX, e.clientY) : -1 } });
   addEventListener('pointermove', e => { const r = shelf.getBoundingClientRect(); if (e.pointerType === 'mouse') { tx.to = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); ty.to = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); kick() }
-    if (!drag) return; const d = e.clientX - drag.x; if (!drag.m && Math.abs(d) > 7) { drag.m = 1; try { shelf.setPointerCapture(e.pointerId) } catch {} shelf.classList.add('held'); if (open.to) { open.to = 0; flip.to = 0; sfx('shut'); tell() } turn.to = 0 } if (!drag.m) return;
-    drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.lt); drag.lx = e.clientX; drag.lt = e.timeStamp; pos.to = clamp(drag.from - d / (innerWidth > 700 ? 210 : 120), -.4, N - .6); const n = clamp(Math.round(pos.to), 0, N - 1); if (n !== now) { now = n; sfx('move', n); tell() } kick() });
-  const drop = e => { if (!drag) return; const D = drag; drag = null; shelf.classList.remove('held'); if (D.m) go(Math.round(pos.to - D.v * .9)); else if (e.type === 'pointerup' && D.hit) { const i = +D.hit.dataset.i; i === now ? toggle() : go(i) } }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    if (!drag) { if (e.pointerType !== 'mouse' || !view) return; const k = e.target.closest?.('#shelf') ? view.pick(e.clientX, e.clientY) : -1; if (k !== over) { over = k; shelf.classList.toggle('over', k >= 0); if (k >= 0) sfx('hover', k) } return } const d = e.clientX - drag.x; if (!drag.m && Math.abs(d) > 7) { drag.m = 1; try { shelf.setPointerCapture(e.pointerId) } catch {} shelf.classList.add('held'); if (open.to) { open.to = 0; flip.to = 0; sfx('shut'); tell() } turn.to = 0 } if (!drag.m) return;
+    drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.lt); drag.lx = e.clientX; drag.lt = e.timeStamp; pos.to = clamp(drag.from - d / (innerWidth > 700 ? 210 : 120), -.4, N - .6); const n = clamp(Math.round(pos.to), 0, N - 1); if (n !== now) { sfx(n > now ? 'right' : 'left', n); now = n; tell() } kick() });
+  const drop = e => { if (!drag) return; const D = drag; drag = null; shelf.classList.remove('held'); if (D.m) go(Math.round(pos.to - D.v * .9)); else if (e.type === 'pointerup' && D.hit >= 0) { const i = D.hit; i === now ? toggle() : (go(i, true), sfx('select')) } }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   let acc = 0, at = 0; shelf.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); if (e.timeStamp - at > 260) acc = 0; at = e.timeStamp; acc += e.deltaX; if (Math.abs(acc) > 70) { go(now + Math.sign(acc)); acc = 0 } }, { passive: false });
 
   // ---- sound. An original tune and a few small noises, made here. It waits for a press, because browsers insist
@@ -67,7 +39,17 @@
   const setup = () => { if (!ac) wire(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume() }, hz = m => 440 * 2 ** ((m - 69) / 12);
   const osc = (type, f, t, g, a, d, to = bus, wet) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d); o.connect(v); v.connect(to); if (wet) v.connect(room); o.start(t); o.stop(t + a + d + .05); return o };
   const noise = (t, g, d, f, q) => { if (!noise.b || noise.b.sampleRate !== ac.sampleRate) { const n = ac.sampleRate, b = noise.b = ac.createBuffer(1, n, n), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1 } const s = ac.createBufferSource(), k = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise.b; k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(k); k.connect(v); v.connect(bus); s.start(t, Math.random() * .5, d + .02) };
-  function sfx(what, i = 0) { if (muted()) return; try { setup() } catch { return } const t = ac.currentTime + .005; if (what === 'move') osc('sine', hz(76 + [0, 2, 4, 7, 9, 12, 14, 16][i % 8]), t, .05, .003, .16, bus, 1); if (what === 'open') { noise(t, .35, .03, 2400, 1.4); noise(t + .045, .22, .05, 1300, 1.2); osc('sine', 190, t, .12, .002, .07) } if (what === 'shut') { noise(t + .16, .4, .035, 1700, 1.2); osc('sine', 130, t + .16, .16, .002, .09) } if (what === 'turn') noise(t, .1, .14, 900, .7) }
+  // small bright console noises, one for each thing you do. Put your own in public/games/sounds with the same name (hover, select, left, right, open, shut, turn) to use those instead
+  const own = {}; for (const f of JSON.parse(shelf.dataset.sounds || '[]')) own[f.replace(/\.\w+$/, '')] = f;
+  const slide = (type, a, b, t, d, g, wet) => { const o = osc(type, a, t, g, .006, d, bus, wet); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d * .7); return o };
+  function sfx(what, i = 0) { if (muted() || (what === 'hover' && !ac)) return; try { setup() } catch { return } const t = ac.currentTime + .004;
+    if (own[what]) { const play = b => { const n = ac.createBufferSource(); n.buffer = b; n.connect(bus); n.start() }; const c = own[what]; if (typeof c === 'string') own[what] = fetch('/games/sounds/' + encodeURIComponent(c)).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)); own[what].then(play).catch(() => { delete own[what] }); return }
+    if (what === 'hover') { osc('sine', 1568, t, .045, .002, .05); osc('sine', 2349, t + .018, .03, .002, .06, bus, 1) }
+    if (what === 'left' || what === 'right') { const u = what === 'right', n = hz(72 + [0, 2, 4, 7, 9, 12, 14, 16][i % 8]); slide('sine', n * (u ? .8 : 1.26), n, t, .13, .1, 1); osc('triangle', n * 2, t + .03, .025, .003, .1, bus, 1); noise(t, .035, .09, u ? 3600 : 2600, .8) }
+    if (what === 'select') { osc('sine', 1047, t, .1, .003, .1, bus, 1); osc('sine', 1568, t + .07, .11, .003, .24, bus, 1); osc('triangle', 3136, t + .07, .02, .002, .12, bus, 1) }
+    if (what === 'open') { noise(t, .32, .03, 2400, 1.4); noise(t + .045, .2, .05, 1300, 1.2); [784, 988, 1175, 1568].forEach((f, k) => osc('sine', f, t + .1 + k * .055, .075, .004, .3, bus, 1)) }
+    if (what === 'shut') { slide('sine', 988, 523, t, .16, .09, 1); noise(t + .18, .38, .035, 1700, 1.2); osc('sine', 130, t + .18, .16, .002, .09) }
+    if (what === 'turn') { slide('sine', 660, 1320, t, .12, .07, 1); noise(t, .06, .12, 1500, .7) } }
   // a soft electric piano: one tone gently bent by another, with a small bell on top as it is struck
   function keys(m, t, d, g) { const f = hz(m), o = ac.createOscillator(), md = ac.createOscillator(), mg = ac.createGain(), v = ac.createGain(); o.frequency.value = f; md.frequency.value = f; mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * .12, t + .5); md.connect(mg); mg.connect(o.frequency); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + .008); v.gain.exponentialRampToValueAtTime(g * .35, t + d * .6); v.gain.linearRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(bus); v.connect(room); osc('sine', f * 4, t, g * .16, .002, .12); for (const x of [o, md]) { x.start(t); x.stop(t + d + .05) } }
   const B = 60 / 84, CH = [[41, [57, 60, 64, 67]], [40, [55, 59, 62, 67]], [38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [41, [57, 60, 64, 67]], [40, [55, 59, 62, 66]], [45, [55, 60, 64, 67]], [43, [53, 59, 62, 65]]];
@@ -81,8 +63,7 @@
   // the first press anywhere starts it, unless it was turned off last time
   let first = true; addEventListener('pointerup', e => { if (!first || e.target.closest?.('a,#tune')) return; first = false; let off = muted(); try { off ||= localStorage.getItem('ng-music') === 'off' } catch {} if (!off) try { music(true) } catch {} });
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume() });
-  addEventListener('resize', kick); document.documentElement.classList.add('shelved'); tell(); paint(0); window.__shelf = { go, toggle, wire, measure, B, get now() { return now }, get playing() { return playing } };
-  if (!still) { pos.v = .6; kick() }
+  addEventListener('resize', kick); window.__shelf3d.then(m => m.make(document.getElementById('cases'), G, { start: now, dirty: kick, done: () => shelf.classList.add('full') })).then(v => { view = v; window.__shelf.view = v; if (!still) pos.v = now - 1.2; kick(); shelf.classList.add('up') }).catch(e => { console.error(e); shelf.classList.add('flat') }); document.documentElement.classList.add('shelved'); tell(); window.__shelf = { settle() { for (const o of [pos, open, turn, tx, ty, flip]) { o.v = o.to; o.s = 0 } spin.s = 0; spin.v = 24; if (raf) cancelAnimationFrame(raf); raf = 0; paint() }, go, toggle, wire, measure, B, get now() { return now }, get playing() { return playing } };
 
   // ---- the home page: spines that rise from the bottom while the word is under the cursor
   function peek() {

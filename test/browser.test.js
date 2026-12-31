@@ -139,8 +139,9 @@ test('portal trackpad follows the portal Sound switch on mouse and touch', async
 
 test('the games shelf: browse, open a case, turn it over, and the word that leads there', { skip: !SITE }, async () => { for (const size of [SIZES[0], SIZES[3]]) {
   const p = await page({ size, motion: true }); await p.goto(SITE + '/games'); await p.waitForFunction(() => window.__shelf); const n = () => p.evaluate(() => __shelf.now), at = await n();
-  assert.equal(await p.locator('.view .g').count() % 2, 0); await p.click('#g-next'); assert.equal(await n(), at + 1); await p.focus('#shelf'); await p.keyboard.press('ArrowLeft'); assert.equal(await n(), at); await p.waitForTimeout(900);
-  await p.keyboard.press('Enter'); assert.equal(await p.textContent('#g-open'), 'Close the case'); await p.waitForTimeout(900); assert.equal(await p.evaluate(i => getComputedStyle(document.querySelectorAll('#shelf > .view .g')[i].querySelector('.media')).visibility, at), 'visible');
+  await p.waitForSelector('#shelf.up', { timeout: 40000 }); assert.ok(await p.evaluate(() => { const g = document.querySelector('#cases').getContext('webgl2'); return !!g && document.querySelector('#cases').width > 300 }), 'the cases are drawn');
+  await p.click('#g-next'); assert.equal(await n(), at + 1); await p.focus('#shelf'); await p.keyboard.press('ArrowLeft'); assert.equal(await n(), at); await p.waitForTimeout(900);
+  await p.keyboard.press('Enter'); assert.equal(await p.textContent('#g-open'), 'Close the case'); await p.evaluate(() => __shelf.settle()); assert.ok(await p.evaluate(i => __shelf.view.items[i].all[0].media.visible, at), 'the disc is out');
   await p.click('#g-open'); await p.click('#g-turn'); assert.equal(await p.textContent('#g-turn'), 'Show the front'); for (let i = 0; i < 12; i++) if (await p.isEnabled('#g-next')) await p.click('#g-next'); assert.ok(await p.isDisabled('#g-next')); await fits(p, 'games');
   await p.click('#tune'); const was = await p.evaluate(() => __shelf.playing); await p.click('#tune'); assert.notEqual(await p.evaluate(() => __shelf.playing), was);
   await p.goto(SITE + '/'); await p.waitForTimeout(1200); await p.evaluate(() => __goto(document.querySelector('#about'))); await p.waitForTimeout(1800);
