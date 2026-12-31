@@ -11,7 +11,7 @@ export default function Games({ games, sounds = [] }) {
       <h1>Games that stuck with me</h1>
       <div id="shelf" tabIndex={0} role="group" data-sounds={JSON.stringify(sounds)} aria-roledescription="carousel" aria-label="Games. Use the left and right arrow keys to browse, and Enter to open a case."><canvas id="cases" aria-hidden="true" /></div>
       <div className="what"><div aria-live="polite"><h2 id="g-name">{games[3].title}</h2><p id="g-on">{games[3].on}, {games[3].year}</p></div><p id="g-say" /><div className="do"><button type="button" id="g-open">Open the case</button><button type="button" id="g-turn">Turn it over</button><button type="button" id="g-prev" aria-label="Previous game">←</button><button type="button" id="g-next" aria-label="Next game">→</button></div></div>
-      <p className="src">{real < games.length ? 'Some covers are stand-ins for now. ' : ''}{'Cover scans from '}<a href="https://www.gametdb.com/">GameTDB</a>{' and '}<a href="https://www.thecoverproject.net/">The Cover Project</a>. Artwork belongs to its publishers.</p>
+      <p className="src">{real < games.length ? 'Some covers are stand-ins for now. ' : ''}{'Cover scans from '}<a href="https://www.gametdb.com/">GameTDB</a>{' and '}<a href="https://www.thecoverproject.net/">The Cover Project</a>. Spider-Man 2 disc by starbreeze20. Artwork belongs to its publishers.</p>
       <ul className="hid">{games.map(g => <li key={g.key}>{g.title}, {g.on}, {g.year}</li>)}</ul>
       <script type="application/json" id="games" dangerouslySetInnerHTML={{ __html: JSON.stringify(games).replace(/</g, '\\u003c') }} />
     </main>

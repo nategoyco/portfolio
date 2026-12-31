@@ -3,6 +3,8 @@
 export const BOX = {
   'Xbox 360': { w: 135, h: 190, d: 14, c: '#86c232', band: ['#fbfcf8', '#d3e6b0'], ink: '#5b8c1f' },
   'Xbox One': { w: 135, h: 171, d: 13, c: '#1c8a24', band: ['#17851f', '#0c5f13'], ink: '#ffffff' },
+  Xbox: { w: 135, h: 190, d: 14, c: '#2f7a35', band: ['#15181a', '#0b0d0e'], ink: '#8ec63f' },
+  PS2: { w: 135, h: 190, d: 14, c: '#1d1f24', band: ['#0c0d10', '#0c0d10'], ink: '#ffffff' },
   PS4: { w: 135, h: 171, d: 13, c: '#1f55b8', band: ['#1d56bd', '#123c8c'], ink: '#ffffff' },
   PS5: { w: 135, h: 171, d: 13, c: '#2f63c9', band: ['#ffffff', '#e8eaee'], ink: '#15171c' },
   Switch: { w: 105, h: 170, d: 11, c: '#dfe2e6', band: ['#e2262c', '#c4161d'], ink: '#ffffff', card: 1 }
@@ -62,7 +64,7 @@ export function sleeve(g, k, scan) {
   const b = BOX[g.on] || BOX.PS4, W = Math.round((b.w * 2 + b.d) * k), H = Math.round(b.h * k), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), fx = (b.w + b.d) * k, fw = b.w * k, sx = b.w * k, sw = b.d * k, R = rng(hash(g.key));
   if (scan && scan.naturalWidth > scan.naturalHeight * 1.15) { c.drawImage(scan, 0, 0, W, H); return cv }
   c.letterSpacing = `${-.6 * k / 8}px`; c.textBaseline = 'alphabetic';
-  const bh = b.h * .105 * k, art = document.createElement('canvas'); art.width = Math.round(fw); art.height = H; const a = art.getContext('2d'); SCENE[g.draw](a, art.width, H, R);
+  const bh = b.h * .105 * k, art = document.createElement('canvas'); art.width = Math.round(fw); art.height = H; const a = art.getContext('2d'); (SCENE[g.draw] || SCENE.hills)(a, art.width, H, R);
   // front
   if (scan) c.drawImage(scan, fx, 0, fw, H); else {
     c.drawImage(art, fx, 0); c.fillStyle = lin(c, 0, bh, 0, bh + H * .34, [[0, '#00000085'], [1, '#00000000']]); c.fillRect(fx, bh, fw, H * .34); c.fillStyle = lin(c, 0, H * .84, 0, H, [[0, '#00000000'], [1, '#000000b0']]); c.fillRect(fx, H * .84, fw, H * .16);
@@ -77,5 +79,5 @@ export function sleeve(g, k, scan) {
 
 // what is printed on the disc: the front's picture in a circle, with the name round the hub
 export function label(g, sl, size, scan) { const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'), b = BOX[g.on] || BOX.PS4, h = size / 2; if (scan) { c.drawImage(scan, 0, 0, size, size); return cv }
-  const k = sl.width / (b.w * 2 + b.d), fx = (b.w + b.d) * k, fw = b.w * k, q = Math.min(fw, sl.height * .72); if (g.cover) c.drawImage(sl, fx + (fw - q) / 2, sl.height * .97 - q, q, q, 0, 0, size, size); else { const a = document.createElement('canvas'); a.width = size; a.height = size * 1.35; SCENE[g.draw](a.getContext('2d'), a.width, a.height, rng(hash(g.key))); c.drawImage(a, 0, a.height * .26, size, size, 0, 0, size, size) }
+  const k = sl.width / (b.w * 2 + b.d), fx = (b.w + b.d) * k, fw = b.w * k, q = Math.min(fw, sl.height * .72); if (g.cover) c.drawImage(sl, fx + (fw - q) / 2, sl.height * .97 - q, q, q, 0, 0, size, size); else { const a = document.createElement('canvas'); a.width = size; a.height = size * 1.35; (SCENE[g.draw] || SCENE.hills)(a.getContext('2d'), a.width, a.height, rng(hash(g.key))); c.drawImage(a, 0, a.height * .26, size, size, 0, 0, size, size) }
   c.fillStyle = lin(c, 0, 0, 0, size, [[0, '#00000066'], [.36, '#00000000'], [.68, '#00000000'], [1, '#00000088']]); c.fillRect(0, 0, size, size); c.fillStyle = '#fff'; c.textAlign = 'center'; c.shadowColor = '#000a'; c.shadowBlur = size * .012; if (!g.cover) { const t = fit(c, g.title, size * .52, 2, size * .074, 1); t.out.forEach((l, i) => c.fillText(l, h, size * .17 + i * t.lh)) } c.shadowBlur = 0; c.font = `700 ${size * .032}px "ABC Areal",Arial,sans-serif`; c.fillText(g.on, h, size * .82); c.font = `400 ${size * .017}px "ABC Areal",Arial,sans-serif`; const s = `${g.title}   ${g.on}   ${g.year}   `.repeat(3), n = s.length; c.fillStyle = '#ffffffc0'; for (let i = 0; i < n; i++) { c.save(); c.translate(h, h); c.rotate(i / n * Math.PI * 2); c.fillText(s[i], 0, -size * .468); c.restore() } return cv }
