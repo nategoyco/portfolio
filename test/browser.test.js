@@ -141,7 +141,7 @@ test('the games shelf: browse, open a case, turn it over, and the word that lead
   const p = await page({ size, motion: true }); await p.goto(SITE + '/games'); await p.waitForFunction(() => window.__shelf); const n = () => p.evaluate(() => __shelf.now), at = await n();
   await p.waitForSelector('#shelf.up', { timeout: 40000 }); assert.ok(await p.evaluate(() => { const g = document.querySelector('#cases').getContext('webgl2'); return !!g && document.querySelector('#cases').width > 300 }), 'the cases are drawn');
   const txt = q => p.textContent(q), tap = q => p.evaluate(q => document.querySelector(q).click(), q), done = () => p.evaluate(() => __shelf.settle()), stage = () => p.evaluate(() => __shelf.stage), item = f => p.evaluate(f => __shelf.view.items[__shelf.now].all[0][f].visible, f);
-  await p.focus('#shelf'); await p.keyboard.press('ArrowRight'); assert.equal(await n(), at + 1); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await n(), 5, 'the shelf goes round'); await p.keyboard.press('ArrowRight'); assert.equal(await n(), at);
+  await p.focus('#shelf'); await p.keyboard.press('ArrowRight'); assert.equal(await n(), at + 1); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await n(), 6, 'the shelf goes round'); await p.keyboard.press('ArrowRight'); assert.equal(await n(), at);
   // no box round the shelf after Escape, unless you got there with Tab
   await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#shelf')).outlineStyle), 'none');
   // the timeline puts them in the order they came out
