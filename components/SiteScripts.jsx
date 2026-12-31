@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 // The site's behaviour (scroll, motion, forms, booking) is plain JavaScript in public/site.
 // It runs once React has finished taking over the page, in this order. work.js is written by /admin.
-const FILES = ["/work.js", "/site/main.js", "/site/hero-phone.js", "/site/menu.js", "/site/book.js", "/site/click.js"];
+const FILES = ["/work.js", "/site/main.js", "/site/hero-phone.js", "/site/menu.js", "/site/book.js", "/site/click.js", "/site/games.js"];
 
 export default function SiteScripts() {
   useEffect(() => {
