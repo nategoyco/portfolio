@@ -79,7 +79,15 @@ function actor(el,name) {
     return {joint,end};
   }
   const arms = [-1,1].map(s=>limb(s*shoulder,4,s*(77-shoulder),-26,s*18,false));
-  const legs = [-1,1].map(s=>limb(s*stance,-hip,s*9,hip-81,0,true));
+  // Ground the rotated outline on the link baseline.
+  const contour = shape.getPoints();
+  function bottom() {
+    body.updateMatrix();
+    const e = body.matrix.elements;
+    let low = Infinity;
+    for (const v of contour) low = Math.min(low,e[1]*v.x+e[5]*v.y);
+    return low-14*Math.abs(e[9])-1.6;
+  }
   // A little registration mark rides on the n and springs off its back.
   const pip = new T.Group();
   if(name==='Nate'){
@@ -101,7 +109,7 @@ function actor(el,name) {
   }
   light(0xfff7e9,1.18,-4,7,5);
   light(0xd6e8ff,.55,4,3,-3);
-  return {scene,body,eyes,arms,legs,face,pip,fx,fy};
+  return {scene,body,eyes,arms,bottom,face,pip,fx,fy};
 }
 
 export function animate(el,name) {
@@ -127,7 +135,7 @@ export function animate(el,name) {
     return ()=>{el.classList.remove('bobbing');el.removeEventListener('click',pop)};
   }
   users++;
-  const {scene,body,eyes,arms,legs,face,pip,fx,fy} = rig;
+  const {scene,body,eyes,arms,bottom,face,pip,fx,fy} = rig;
   const camera = new T.OrthographicCamera(-144,144,144,-144,1,900);
   camera.position.z = 420;
   let frame, last = -100, action = -5000, gaze = 0, target = 0;
@@ -135,7 +143,7 @@ export function animate(el,name) {
   function react(e) {
     if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
     if (e.type === 'focus' && !el.matches(':focus-visible')) return;
-    if (e.type === 'click' || performance.now()-action>850) action = performance.now();
+    if (performance.now()-action>1450) action = performance.now();
     if (e.type !== 'focus') chirp(i,e.type!=='click');
   }
   function look(e) {
@@ -144,38 +152,69 @@ export function animate(el,name) {
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (now-last < 1000/40) return;
+    const dt = Math.min(.05,(now-last)/1000);
     last = now;
-    const t = (now-epoch)*.001, beat = t*[2.8,3.1,3.9,3.6][i]+i*1.76;
-    // Take turns doing a trick, with a windup and a soft landing.
-    const phase = (t+11.4-i*2.95)%12;
-    if (phase<.1 && now-action>1700) {action=now;chirp(i,true)}
-    const u = Math.min(1,(now-action)/1120);
-    const p = T.MathUtils.smoothstep(u,.105,.88), jump = sin(PI*p);
-    const squash = sin(PI*Math.min(1,u/.21)) + sin(PI*Math.max(0,(u-.8)/.2));
-    const step = sin(beat), sway = sin(beat*.52);
-    gaze += (target-gaze)*.12;
-    const bounce = Math.pow(Math.max(0,sin(t*2.42)),1.2);
-    const rock = sin(t*2.3+.35);
-    const roll = i===3 ? -.26+.24*rock+TAU*p : i===1 ? .23*step-TAU*p : .055*step;
-    const sy = 1+[.08*rock,.05*step,.14*step,.025*sway][i]+jump*.06-.11*squash;
-    const lift = [0,14+11*step,3+3*step,6*Math.abs(rock)][i]+jump*[15,36,28,42][i];
-    body.scale.set((i===0?1.24:1)/Math.sqrt(sy),sy,1);
-    body.position.set([4,13,6,26][i]*sway+sin(TAU*p)*8,-139+83*sy+lift,0);
-    body.rotation.set(.075*cos(beat),[.12,-.27,.29,-.34][i]+.19*sway+.24*gaze+(i===2?TAU*p:0),roll,'YXZ');
-    pip.position.set(body.position.x+13+7*rock,body.position.y+51*sy+25+42*bounce,3);
-    pip.rotation.set(0,.33*step+jump*TAU,-.14*rock+.32*bounce);
-    face.position.x=fx+2.5*gaze+sin(beat*.6);
-    face.position.y=fy+1.6*step;
-    eyes.forEach((eye,k)=>{
-      const blink = (t+i*.81)%(3.1+i*.45);
-      eye.scale.y = Math.max(.08,1-Math.max(0,1-Math.abs(blink-.16)/.09)-(i===0&&k===1?jump:0));
-      const side = k?1:-1;
-      const wave = i===0&&k===1 ? 1.46+.29*sin(beat)+jump*.45 : .39+.32*side*step+jump*1.32;
-      arms[k].joint.rotation.set(.22*cos(beat),-.2*side,side*wave);
-      legs[k].joint.rotation.set(side*step*(i===3?.66:.2)-jump*.48,0,side*(jump*.7+.06)+.09*step);
-      legs[k].end.rotation.z=-legs[k].joint.rotation.z+.1*side;
-    });
+    const t = (now-epoch)*.001;
+    const ease = T.MathUtils.smoothstep;
+    const wave = (x,a,b,c,d)=>ease(x,a,b)-ease(x,c,d);
+    const arc = (x,a,b)=>{
+      const v = T.MathUtils.clamp((x-a)/(b-a),0,1);
+      return 4*v*(1-v);
+    };
+    gaze += (target-gaze)*(1-Math.exp(-7*dt));
+    const cycle = (t+[.3,4.3,2.5,1.4][i])%[3.8,6.7,5.2,4.9][i];
+    const age = (now-action)*.001;
+    const hello = wave(age,0,.27,.89,1.39);
+    const breath = sin(t*[2.15,2.63,1.85,2.32][i]+i);
+    let x=0, y=0, turn=0, lean=0, stretch=1, left=0, right=0;
+    if(i===0){
+      const flight=arc(cycle,.44,1.31);
+      const press=wave(cycle,.12,.34,.37,.52)+wave(cycle,1.26,1.41,1.44,1.81);
+      stretch=1+.021*breath-.105*press+.045*wave(cycle,.43,.54,.59,.91);
+      right=1.42+.09*breath+hello*(.4+.34*sin(age*16));
+      left=-.28+.15*press;
+      turn=.09+.065*gaze;
+      body.scale.set(1.19/Math.sqrt(stretch),stretch,1);
+      pip.position.set(14,-138+99*stretch+25+51*flight+8*hello,3);
+      pip.rotation.set(0,.12*gaze,.09*breath+flight*.27*sin(cycle*6));
+      pip.scale.y=1-.12*press;
+    }else if(i===1){
+      const reach=wave(cycle,.65,1.18,1.46,2.15);
+      y=8+5*breath+hello*12;
+      lean=.055*breath+.12*reach;
+      turn=-.18+.12*gaze;
+      left=-.32+1.83*reach;
+      right=-.38+hello*(1.8+.25*sin(15*age));
+    }else if(i===2){
+      const shift=wave(cycle,.52,1.4,2.81,3.74);
+      x=8*shift;
+      lean=.055-.14*shift+.019*breath;
+      turn=.2-.38*shift+.1*gaze;
+      stretch=1+.03*breath-.075*hello;
+      left=.12+.9*shift+hello;
+      right=.7-.6*shift+hello;
+    }else{
+      const travel=wave(cycle,.46,1.03,2.84,3.41);
+      const hop=arc(cycle,.46,1.03)+arc(cycle,2.84,3.41);
+      const load=wave(cycle,.19,.37,.38,.52)+wave(cycle,1,1.14,1.16,1.41)
+        +wave(cycle,2.57,2.76,2.78,2.91)+wave(cycle,3.38,3.52,3.54,3.81);
+      x=34*(travel-.5);
+      y=29*hop+18*arc(age,.16,.77);
+      stretch=1-.095*load+.018*breath;
+      lean=-.11+.19*travel-.09*hop;
+      turn=-.26+.38*travel+.09*gaze;
+      left=.25+hop*.9+hello;
+      right=-.14+hop*1.15+hello;
+    }
+    if(i)body.scale.set(1/Math.sqrt(stretch),stretch,1);
+    body.rotation.set(0,turn,lean,'YXZ');
+    body.position.set(x,-139-bottom()+y,0);
+    face.position.x=fx+2.4*gaze;
+    face.position.y=fy+hello*1.6;
+    arms[0].joint.rotation.z=-left;
+    arms[1].joint.rotation.z=right;
+    const blink = (t+i*.73)%(3.32+i*.41);
+    for (const eye of eyes) eye.scale.y=1-.94*wave(blink,.02,.095,.11,.22);
     renderer.render(scene,camera);
     ctx.clearRect(0,0,288,288);
     ctx.drawImage(renderer.domElement,0,0);

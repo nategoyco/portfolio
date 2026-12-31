@@ -22,8 +22,6 @@ const clearFan=()=>{const w=$('.with'),f=$('#fan');f.style.translate=`0 ${Math.m
 const stops=$$('.stop').map((el,i)=>({el,i,page:$('.page',el),y:0}));
 
 // the ruler
-const bar=$('#bar'),marks=[];let y=0;
-stops.forEach(s=>{const b=document.createElement('button');b.textContent=s.el.dataset.label;s.y=y+=s.i?36:0;b.style.top=y+'px';b.onclick=()=>go(s.i);bar.append(b);marks.push({b,y,s})});
 
 // a spring that keeps its speed between frames. Returns true while it is still moving
 let dt=1/60;
@@ -41,7 +39,7 @@ function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();co
  if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-13*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
  return by>0&&to>b-2||by<0&&to<2?2:1}
 
-let now=0,raf=0,rail=0,lastF=0,off=0,driving=false;const rl={y:0};
+let now=0,raf=0,lastF=0,off=0,driving=false;
 // moves the page and draws the blur and tilt in the same frame, so they never lag behind. off is the part of a pixel the browser rounds away
 function put(y){root.scrollTop=y;off=y-root.scrollTop;if(Math.abs(off)>=1)off=0;cancelAnimationFrame(raf);frame()}
 function drive(v){if(driving==v)return;driving=v;$('#run')?.classList.toggle('hold',v);root.classList.toggle('moving',v);if(!v){off=0;tick()}}
@@ -59,11 +57,7 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
   st.pointerEvents=d>.5?'none':'';});
  // position on the ruler, blended between the two stops on screen
- const at=s=>s.y;
- const s=stops[near],n=stops[near+(R[near].top>0?-1:1)],f=n?Math.min(nd,1):0,goal=at(s)+(n?(at(n)-at(s))*f:0);
- if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.settle,.08))busy=true;rail=rl.y;
- bar.style.transform=`translateY(${-rail}px)`;
- marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.62,.7);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
+ const s=stops[near];
  if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{if(!driving)raf||=requestAnimationFrame(frame)};
@@ -225,7 +219,7 @@ form.addEventListener('submit',e=>{e.preventDefault();if(form.dataset.at=='1')to
 
 // pull to refresh: drag down on the first screen (touch, trackpad, wheel or mouse), let go, and light wipes the page and replays the intro
 {const PULL={go:.6,reach:.3,drop:74,blur:matchMedia('(pointer:coarse)').matches?0:15,wave:950}; // how far counts, share of the screen to get there, px, px, ms
-const el=$('#bloom'),kids=[...$('#home .page').children],railEl=$('#rail'),ease=t=>1-(1-t)**3,sm=t=>(t=clamp(t,0,1))*t*(3-2*t);
+const el=$('#bloom'),kids=[...$('#home .page').children],ease=t=>1-(1-t)**3,sm=t=>(t=clamp(t,0,1))*t*(3-2*t);
 let goal=0,p=0,on=false,run=0,busy=false,buzzed=false;
 const ready=()=>!root.classList.contains('asking')&&!busy&&!still.matches&&scrollY<=1;
 const body=(v,b)=>{kids.forEach(k=>{k.style.translate=v?`0 ${(v*PULL.drop).toFixed(1)}px`:'';k.style.filter=b>.02?`blur(${(b*PULL.blur).toFixed(1)}px)`:''})};
@@ -235,8 +229,8 @@ function light(ry,rx,core,a,shade,hole,tint=1){const c=(q,at)=>`rgba(${q.split('
  el.style.background=`${h}radial-gradient(${rx.toFixed(0)}px ${ry.toFixed(0)}px at 50% 0,${c('255,255,255',1)}0%,${c('255,255,255',1)}${m(0)},${c('255,246,236',.97)}${m(.16)},${c('251,247,196',.92)}${m(.3)},${c('222,245,229',.85)}${m(.45)},${c('211,228,252',.76)}${m(.59)},${c('228,202,247',.6)}${m(.74)},${c('228,212,242',.22)}${m(.88)},${c('225,215,235',0)}100%),rgba(${lit?'88,76,82':'0,0,0'},${(shade*(lit?.2:.45)).toFixed(3)})`}
 const reach=v=>innerHeight*(.2+.42*v),wide=v=>Math.min(innerWidth*.66,reach(v)*1.05);
 const q={p:0};
-function draw(){run=0;if(on){p+=(goal-p)*.28;q.p=p;q.p_v=0}else{const was=dt;dt=1/60;spring(q,'p',goal,MOTION.settle,.002);dt=was;p=q.p}if(goal===0&&p===0&&!on){el.style.visibility='';body(0,0);railEl.style.opacity='';return}
- el.style.visibility='visible';light(reach(p),wide(p),.16+.2*p,sm((p-.06)*1.7),sm(p*1.1),0);body(p,sm((p-.22)*1.4));railEl.style.opacity=1-sm(p*1.3);
+function draw(){run=0;if(on){p+=(goal-p)*.28;q.p=p;q.p_v=0}else{const was=dt;dt=1/60;spring(q,'p',goal,MOTION.settle,.002);dt=was;p=q.p}if(goal===0&&p===0&&!on){el.style.visibility='';body(0,0);return}
+ el.style.visibility='visible';light(reach(p),wide(p),.16+.2*p,sm((p-.06)*1.7),sm(p*1.1),0);body(p,sm((p-.22)*1.4));
  if(p>PULL.go&&!buzzed){buzzed=true;try{navigator.vibrate?.(8)}catch{}}
  run=requestAnimationFrame(draw)}
 const wake=()=>{run||=requestAnimationFrame(draw)};
@@ -247,7 +241,7 @@ function burst(){busy=true;cancelAnimationFrame(run);run=0;goal=0;const p0=p,vh=
   light(r0+(far-r0)*e,x0+(far*1.05-x0)*e,.16+.2*p0+(.5-.2*p0)*e,1,(1-sm(t*2.6))*sm(p0*1.1),far*1.75*sm((t-.2)*1.25),1-.85*sm(t*2.4));body(p0*(1-ease(t)),(1-sm(t*3.2))*sm((p0-.22)*1.4));
   if(t<1)return requestAnimationFrame(step);
   el.style.background='var(--bg)';p=0;body(0,0);root.classList.add('replay');
-  setTimeout(()=>{railEl.style.opacity='';void root.offsetWidth;root.classList.remove('replay');el.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>{el.style.visibility='';el.style.background='';busy=false}},220)})(t0)}
+  setTimeout(()=>{void root.offsetWidth;root.classList.remove('replay');el.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>{el.style.visibility='';el.style.background='';busy=false}},220)})(t0)}
 // touch
 let t0=null;
 addEventListener('touchstart',e=>{t0=e.touches.length==1&&ready()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
