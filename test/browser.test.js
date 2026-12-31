@@ -107,32 +107,6 @@ test('buttons click softly, and the sound button turns it off for good', { skip:
   assert.equal(await p.getAttribute('#sound', 'aria-pressed'), 'false'); await press('#theme'); await p.waitForTimeout(150); assert.equal(await n(), was, 'quiet once off');
   await p.reload(); await p.waitForTimeout(1500); assert.equal(await p.getAttribute('#sound', 'aria-pressed'), 'false'); await press('#theme'); await p.waitForTimeout(150); assert.equal(await n(), 0); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + 'home-' + size[0] + '.png' }); assert.deepEqual(p.errs, []); await p.context().close() } });
 
-test('portal trackpad follows the portal Sound switch on mouse and touch', async () => {
-  for (const size of [SIZES[3], SIZES[0]]) {
-    const p = await page({ size });
-    try {
-      await p.addInitScript(() => {
-        localStorage.setItem('ng-sound', 'off'); // portfolio preference is independent
-        window.clickCount = 0;
-        const start = AudioBufferSourceNode.prototype.start;
-        AudioBufferSourceNode.prototype.start = function (...args) {
-          if (this.buffer?.sampleRate === 32000) window.clickCount++;
-          return start.apply(this, args);
-        };
-      });
-      const press = () => size[3] ? p.tap('.fgt') : p.click('.fgt');
-      await p.goto(P + '/client?signin=1');
-      await press();
-      assert.equal(await p.evaluate(() => window.clickCount), size[3] ? 1 : 2);
-      await p.reload();
-      await p.waitForSelector('.fgt');
-      await p.evaluate(async () => (await import('/client/feel.js')).setSound(false));
-      await press();
-      assert.equal(await p.evaluate(() => window.clickCount), 0);
-      await p.reload();
-      await press();
-      assert.equal(await p.evaluate(() => window.clickCount), 0);
-      assert.deepEqual(p.errs, []);
-    } finally { await p.context().close() }
-  }
-});
+test('portal sounds play from the file, and stay off once turned off', async () => { store.reset(); const p = await page(); await p.addInitScript(() => { window.N = []; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { N.push(this.buffer.length); return o.apply(this, a) } });
+  await signIn(p, 'alex@example.com', 'alex-password'); await p.waitForTimeout(1800); await p.click('.tabs [data-v=projects]'); await p.waitForTimeout(300); const n = () => p.evaluate(() => N.length); assert.ok((await p.evaluate(() => N)).includes(1371), 'a tap makes a sound');
+  await p.click('[data-me]'); await p.click('.menu button:has-text("Settings")'); await p.click('button.sou'); assert.ok(!(await p.evaluate(() => N)).includes(640), 'no trackpad click on top'); await p.waitForTimeout(200); const was = await n(); await p.click('.tabs [data-v=home]'); await p.waitForTimeout(300); assert.equal(await n(), was, 'quiet once off'); assert.deepEqual(p.errs, []) });

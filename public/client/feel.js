@@ -52,20 +52,27 @@ let last = 0; (function tick(now = 0) {
 })();
 { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); document.getElementById('grain').style.background = `url(${c.toDataURL()})` }
 
-// ---------- sound: soft and short, made on the spot. Off switch in the account menu
-let ac, bus, on = true; try { on = localStorage.getItem('np:sound') !== '0' } catch {}
-export const soundOn = () => on; export const setSound = v => { on = v; document.dispatchEvent(new CustomEvent('portal:sound', { detail: on })); try { localStorage.setItem('np:sound', v ? 1 : 0) } catch {} };
-const A = () => { if (!on) return null; if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); bus = ac.createGain(); bus.gain.value = .5; const dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(), lp = ac.createBiquadFilter(); lp.frequency.value = 2400; dl.delayTime.value = .19; fb.gain.value = .34; wet.gain.value = .28; bus.connect(ac.destination); bus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(ac.destination) } if (ac.state === 'suspended') ac.resume(); return ac };
-const tone = (f, t = 0, d = .4, g = .16, type = 'sine', to) => { const c = A(); if (!c) return; const o = c.createOscillator(), v = c.createGain(), n = c.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d * .7); v.gain.setValueAtTime(0, n); v.gain.linearRampToValueAtTime(g, n + .008); v.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(v).connect(bus); o.start(n); o.stop(n + d + .05) };
-const air = (d = .5, g = .05, a = 300, b = 2200) => { const c = A(); if (!c) return; const len = c.sampleRate * d | 0, buf = c.createBuffer(1, len, c.sampleRate), x = buf.getChannelData(0); for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(), n = c.currentTime; s.buffer = buf; f.type = 'bandpass'; f.Q.value = .9; f.frequency.setValueAtTime(a, n); f.frequency.exponentialRampToValueAtTime(b, n + d); v.gain.setValueAtTime(0, n); v.gain.linearRampToValueAtTime(g, n + d * .35); v.gain.linearRampToValueAtTime(0, n + d); s.connect(f).connect(v).connect(bus); s.start() };
-export const snd = {
-  // The shared trackpad handles taps and pops on press and release.
-  tap: () => {}, pop: () => {},
-  open: () => { air(.55, .07); tone(196, 0, .5, .08); tone(293.7, .06, .5, .06) }, close: () => air(.4, .05, 1800, 260), tick: p => tone(300 + p * 520, 0, .07, .05 + p * .05, 'triangle'),
-  sent: () => { tone(523.3, 0, .35, .1); tone(784, .09, .5, .1); air(.5, .04, 500, 3200) },
-  win: () => { tone(98, 0, .7, .3, 'sine', 55); [392, 523.25, 659.25, 783.99, 1174.66].forEach((f, i) => { tone(f, .03 + i * .065, 1.5 - i * .1, .12, 'triangle'); tone(f * 2, .03 + i * .065, .8, .03) }); air(.9, .06, 700, 5200) }, step: n => { const f = [293.7, 349.2, 392, 440, 523.3, 587.3, 659.3][Math.min(6, n)]; tone(f, 0, .5, .1, 'triangle'); tone(f * 1.5, .06, .6, .06); air(.35, .035, 500, 2400) }, meet: () => { tone(220, 0, .3, .14, 'sine', 440); tone(659.3, .1, .7, .09, 'triangle'); tone(987.8, .16, .9, .07, 'triangle') }, land: () => { tone(880, 0, .22, .08); tone(1318.5, .07, .4, .07) },
+// ---------- sound: soft, round tones, all in one small file (calm.wav, 16 bit, 16 kHz). Off switch in the account menu
+// where each one sits in the file: first sample, how many
+const CUE = {"tap": [0, 1371], "pop": [1531, 1882], "open": [3573, 4857], "close": [8590, 4616], "sent": [13366, 5874], "land": [19400, 3517], "tick": [23077, 1170], "step": [24407, 5740], "meet": [30307, 12694], "win": [43161, 18702]}, NOTES = [1, 1.122, 1.335, 1.498, 1.782, 2, 2.245];
+let ac, pcm, getting, on = true; try { on = localStorage.getItem('np:sound') !== '0' } catch {}
+const bufs = {}, get = () => getting ||= fetch('/client/calm.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => { pcm = new Int16Array(b, 44, (b.byteLength - 44) >> 1) }).catch(() => { getting = null });
+export const soundOn = () => on; export const setSound = v => { on = v; if (v) get(); try { localStorage.setItem('np:sound', v ? 1 : 0) } catch {} };
+if (on) setTimeout(get, 1200);
+const play = (k, rate = 1) => {
+  if (!on) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try {
+    if (!ac) { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch {} ac = new C({ latencyHint: 'interactive' }) } // never pauses someone's music
+    if (ac.state !== 'running') ac.resume().catch(() => {}); if (!pcm) return void get();
+    const b = bufs[k] ||= (() => { const [i, n] = CUE[k], b = ac.createBuffer(1, n, 16000), d = b.getChannelData(0); for (let j = 0; j < n; j++) d[j] = pcm[i + j] / 32768; return b })(), s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(ac.destination); s.start();
+  } catch {}
 };
-let hum; export const holdHum = { start() { const c = A(); if (!c || hum) return; const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300; o.type = 'sawtooth'; o2.type = 'sine'; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(bus); o.start(); o2.start(); hum = { o, o2, g, f } }, set(p) { if (!hum) return; const n = ac.currentTime; hum.o.frequency.setTargetAtTime(98 + p * 98, n, .03); hum.o2.frequency.setTargetAtTime(196 + p * 196, n, .03); hum.f.frequency.setTargetAtTime(260 + p * 1700, n, .03); hum.g.gain.setTargetAtTime(.015 + p * .07, n, .03) }, stop() { if (!hum) return; const h = hum; hum = null; h.g.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => { h.o.stop(); h.o2.stop() }, 400) } };
+const near = () => .95 + Math.random() * .1; // small sounds change pitch a hair each time, so they never feel like a machine
+export const snd = {
+  tap: () => play('tap', near()), pop: () => play('pop', near()), open: () => play('open'), close: () => play('close'), tick: p => play('tick', 1 + p * .4),
+  sent: () => play('sent'), land: () => play('land'), meet: () => play('meet'), win: () => play('win'), step: n => play('step', NOTES[Math.min(6, n)]),
+};
+export const holdHum = { start: () => play('pop'), set() {}, stop() {} }; // a pick being sent: one soft pop, then snd.win when it lands
 
 // ---------- burst: little pieces of the artwork itself
 const fx = document.getElementById('fx'), fc = fx.getContext('2d'); let bits = [], run = false;
