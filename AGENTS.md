@@ -26,7 +26,7 @@ If a change touches how data is saved (`lib/api/`), it must keep working with ev
 ## Design
 
 - Match what is already there. Reuse the colors, sizes and spacing in `app/globals.css` and `public/client/portal.css`.
-- The main site uses Inter with the gothic display font (`Goth`) for accents. The portal at `/client` uses Inter only. Don't add fonts, and never use Anton.
+- The main site uses ABC Areal with the gothic display font (`Goth`) for accents. The portal at `/client` uses ABC Areal only. Don't add fonts, and never use Anton.
 - Regular and bold weights only.
 - No AI generated images. Use Nate's own work, Unsplash photos or gradients.
 - No borders around everything, no divider lines, no tiny helper text under controls, no complex line art.
