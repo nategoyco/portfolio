@@ -1,6 +1,35 @@
-// Converted from the original index.html. Markup only: behaviour lives in public/site.js
+import Character from './Character';
+
 export default function Contact() {
   return (
-    <><section className="stop txt" tabIndex={0} id="contact" data-label="Contact" aria-label="Contact"><canvas className="tone" aria-hidden="true"></canvas><div className="page"><h2>{"Have something "}<span className="bl">{"coming up?"}</span></h2><p className="lead">{"Tell me what you need and when. I have room for a few new monthly clients."}</p>{"\n"}<div className="acts"><button className="btn solid" data-ask="" data-next="Let’s talk">{"Start a project"}</button><a className="btn" href="#book" data-book="" data-next="Pick a time">{"Book a call"}</a><a className="btn" href="mailto:nategoyco@gmail.com" data-next="Send an email">{"nategoyco@gmail.com"}</a><a className="btn" href="https://instagram.com/nategoyco" data-next="@nategoyco">{"Instagram"}</a></div>{"\n"}<div id="later"><p>{"Not ready yet? Leave your email and I’ll let you know when a spot opens."}</p><button className="btn" id="keep">{"Keep me posted"}</button></div><p className="legal"><a href="/privacy">{"Privacy"}</a><a href="/terms">{"Terms"}</a></p></div></section></>
+    <section className="stop txt" tabIndex={0} id="contact" data-label="Contact" aria-label="Contact">
+      <div className="page">
+        <footer className="signoff">
+          <div className="invitation">
+            <h2><button data-ask="">Let’s make something ↗</button></h2>
+          </div>
+          <div className="directory">
+            <div><Character name="Nate" />
+              <button data-to="all">Work</button><button data-to="services">Services</button>
+              <button data-to="pricing">Pricing</button><button data-to="about">About</button>
+            </div>
+            <div><Character name="Play" />
+              <a href="#book" data-book="">Book a call ↗</a>
+              <a href="/client">Client portal ↗</a>
+            </div>
+            <div><Character name="Pulse" />
+              <a href="https://instagram.com/nategoyco">Instagram ↗</a>
+              <button id="keep">Keep me posted</button>
+            </div>
+            <div><Character name="Flash" />
+              <button data-to="home" aria-label="Back to top">Back to top ↑</button>
+            </div>
+          </div>
+          <div className="fineprint"><span>© {new Date().getFullYear()} Nate Goyco · New Jersey, USA</span>
+            <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+          </div>
+        </footer>
+      </div>
+    </section>
   );
 }

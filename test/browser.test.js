@@ -13,6 +13,34 @@ for (const light of [false, true]) test(`portal is accessible, ${light ? 'light'
   store.reset(); const p = await page({ light }); await p.goto(P + '/client?signin=1'); await p.waitForSelector('.fgt'); await a11y(p, 'sign in'); await signIn(p, 'alex@example.com', 'alex-password');
   for (const v of ['home', 'projects', 'files', 'inbox', 'settings']) { await p.evaluate(v => { location.hash = v; dispatchEvent(new PopStateEvent('popstate')) }, v); await a11y(p, v) } assert.deepEqual(p.errs, []);
 });
+test('footer crew on phone and laptop', { skip: !SITE }, async () => {
+  for (const size of [SIZES[3], SIZES[0], SIZES[1]]) {
+    const p = await page({ size });
+    try {
+      await p.goto(SITE + '/#contact');
+      await p.waitForFunction(() => typeof window.__goto === 'function');
+      await p.evaluate(() => document.getElementById('contact').scrollIntoView({behavior:'instant'}));
+      await p.waitForSelector('#contact .crew svg');
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await p.locator('#contact .crew').count(), 4);
+      assert.equal(await p.locator('#contact .crew path[transform]').count(), 0);
+      const fits = await p.evaluate(() => {
+        const f = document.querySelector('.signoff'), title = f.querySelector('h2 button');
+        return f.scrollWidth <= f.clientWidth + 2 && title.scrollWidth <= title.clientWidth + 2;
+      });
+      assert.ok(fits, size[0] + ' footer fits');
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await p.waitForSelector('.crew-Nate canvas, .crew-Nate.bobbing', {state:'attached',timeout:10000});
+      await p.click('.crew-Nate');
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.waitForSelector('.crew-Nate canvas, .crew-Nate.bobbing', {state:'detached'});
+      await p.click('.invitation button[data-ask]');
+      await p.waitForSelector('dialog[open]');
+      assert.deepEqual(p.errs, []);
+    } finally { await p.context().close() }
+  }
+});
+
 test('Nate’s side is accessible', async () => { store.reset(); const p = await page(); await signIn(p, '', 'studio-pass'); for (const v of ['home', 'board', 'clients', 'inbox', 'settings']) { await p.evaluate(v => { location.hash = v; dispatchEvent(new PopStateEvent('popstate')) }, v); await a11y(p, v) } assert.deepEqual(p.errs, []) });
 test('portal fits phones, tablets and laptops', async () => { for (const size of SIZES) { store.reset(); const p = await page({ size }); await signIn(p, 'alex@example.com', 'alex-password'); for (const v of ['home', 'projects', 'settings']) { await p.evaluate(v => { location.hash = v; dispatchEvent(new PopStateEvent('popstate')) }, v); await p.waitForTimeout(400); await fits(p, `${v} on ${size[0]}`) } assert.deepEqual(p.errs, []); await p.context().close() } });
 test('Nate can add someone to an existing client and gets their link', async () => { for (const size of [SIZES[0], SIZES[3]]) {
