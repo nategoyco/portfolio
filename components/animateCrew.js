@@ -45,8 +45,8 @@ function actor(el,name) {
   const scene = new T.Scene(), body = new T.Group();
   scene.add(body);
   const ball = new T.SphereGeometry(1,20,14);
-  const ink = new T.MeshStandardMaterial({color:0x18131e,roughness:.37});
-  const white = new T.MeshStandardMaterial({color:0xfffaf2,roughness:.32});
+  const ink = new T.MeshStandardMaterial({color:0x100f13,roughness:1});
+  
   function mesh(parent,geometry,material,x=0,y=0,z=0) {
     const m = new T.Mesh(geometry,material);
     m.position.set(x,y,z); parent.add(m); return m;
@@ -60,36 +60,48 @@ function actor(el,name) {
     const p = outline.getPointAtLength(i*length/112);
     return new T.Vector2(p.x-cx,cy-p.y);
   }));
-  const shell = new T.ExtrudeGeometry(shape,{depth:26,bevelThickness:10,bevelSize:7,bevelSegments:6});
-  shell.translate(0,0,-13);
-  mesh(body,shell,new T.MeshStandardMaterial({color:outline.getAttribute('fill'),roughness:.34}));
-  const face = new T.Group(); body.add(face); face.position.set(fx,fy,23);
+  const shell = new T.ExtrudeGeometry(shape,{depth:24,bevelThickness:2,bevelSize:1.6,bevelSegments:3});
+  shell.translate(0,0,-12);
+  mesh(body,shell,new T.MeshStandardMaterial({color:outline.getAttribute('fill'),roughness:1}));
+  const face = new T.Group(); body.add(face); face.position.set(fx,fy,14);
   const eyes = [-1,1].map(side=>{
     const eye = new T.Group(); face.add(eye); eye.position.set(side*10,2,0);
-    oval(eye,ink,0,0,1,5,8,4);
-    oval(eye,white,-1,3,4.7,1.55,1.7,.9);
+    oval(eye,ink,0,0,1,3.2,4.7,2);
     return eye;
   });
   const smile = new T.QuadraticBezierCurve3(new T.Vector3(-7,-9,1),new T.Vector3(0,-17,2),new T.Vector3(7,-9,1));
-  mesh(face,new T.TubeGeometry(smile,12,1.9,8,false),ink);
+  mesh(face,new T.TubeGeometry(smile,12,1.45,8,false),ink);
   function limb(x,y,dx,dy,bend,leg) {
     const joint = new T.Group(); body.add(joint); joint.position.set(x,y,0);
     const curve = new T.QuadraticBezierCurve3(new T.Vector3(),new T.Vector3(dx*.55+bend,dy*.66,1),new T.Vector3(dx,dy,7));
-    mesh(joint,new T.TubeGeometry(curve,12,leg?4.8:4.3,9,false),ink);
-    const end = oval(joint,leg?ink:white,dx,dy,9,leg?14:9,leg?7.5:10,10);
-    if (!leg) oval(joint,white,dx-Math.sign(dx)*7,dy+4,12,4,5,5);
+    mesh(joint,new T.TubeGeometry(curve,12,2,9,false),ink);
+    const end = oval(joint,ink,dx,dy,8,leg?6:2.4,2.4,2.4);
     return {joint,end};
   }
-  const arms = [-1,1].map(s=>limb(s*shoulder,4,s*(79-shoulder),-19,s*6,false));
-  const legs = [-1,1].map(s=>limb(s*stance,-hip,s*9,hip-78,0,true));
-  const shadow = oval(scene,new T.MeshBasicMaterial({color:0x150f22,transparent:true,opacity:.15}),0,-86,-36,52,6,1);
-  scene.add(new T.HemisphereLight(0xfffaff,0xf5cddc,1.44));
+  const arms = [-1,1].map(s=>limb(s*shoulder,4,s*(77-shoulder),-26,s*18,false));
+  const legs = [-1,1].map(s=>limb(s*stance,-hip,s*9,hip-81,0,true));
+  // A little registration mark rides on the n and springs off its back.
+  const pip = new T.Group();
+  if(name==='Nate'){
+    scene.add(pip);
+    const pink = new T.MeshStandardMaterial({color:0xff9dba,roughness:1});
+    for(let j=0;j<3;j++){
+      const petal = mesh(pip,new T.BoxGeometry(12,43,10),pink);
+      petal.rotation.z=j*PI/3+.18;
+    }
+    for(const side of [-1,1]){
+      oval(pip,ink,side*5,1,6,1.6,2.5,1);
+      const curl = new T.QuadraticBezierCurve3(new T.Vector3(side*5,-10,0),new T.Vector3(side*14,-18,1),new T.Vector3(side*8,-25,1));
+      mesh(pip,new T.TubeGeometry(curl,10,1.3,6,false),ink);
+    }
+  }
+  scene.add(new T.HemisphereLight(0xfffaff,0xffeeee,2.23));
   function light(color,intensity,x,y,z) {
     const l = new T.DirectionalLight(color,intensity); l.position.set(x,y,z); scene.add(l);
   }
-  light(0xfff7e9,2.05,-4,7,4);
-  light(0xd6e8ff,2.55,4,3,-3);
-  return {scene,body,eyes,arms,legs,face,shadow,fx,fy};
+  light(0xfff7e9,1.18,-4,7,5);
+  light(0xd6e8ff,.55,4,3,-3);
+  return {scene,body,eyes,arms,legs,face,pip,fx,fy};
 }
 
 export function animate(el,name) {
@@ -115,7 +127,7 @@ export function animate(el,name) {
     return ()=>{el.classList.remove('bobbing');el.removeEventListener('click',pop)};
   }
   users++;
-  const {scene,body,eyes,arms,legs,face,shadow,fx,fy} = rig;
+  const {scene,body,eyes,arms,legs,face,pip,fx,fy} = rig;
   const camera = new T.OrthographicCamera(-144,144,144,-144,1,900);
   camera.position.z = 420;
   let frame, last = -100, action = -5000, gaze = 0, target = 0;
@@ -134,7 +146,7 @@ export function animate(el,name) {
     frame = requestAnimationFrame(tick);
     if (now-last < 1000/40) return;
     last = now;
-    const t = (now-epoch)*.001, beat = t*[4.3,3.4,5.8,4.9][i]+i*1.76;
+    const t = (now-epoch)*.001, beat = t*[2.8,3.1,3.9,3.6][i]+i*1.76;
     // Take turns doing a trick, with a windup and a soft landing.
     const phase = (t+11.4-i*2.95)%12;
     if (phase<.1 && now-action>1700) {action=now;chirp(i,true)}
@@ -143,27 +155,27 @@ export function animate(el,name) {
     const squash = sin(PI*Math.min(1,u/.21)) + sin(PI*Math.max(0,(u-.8)/.2));
     const step = sin(beat), sway = sin(beat*.52);
     gaze += (target-gaze)*.12;
-    const lift = [6*step*step,11+10*step,14*step*step,9*step*step][i]+jump*[30,39,41,32][i];
-    const sy = 1+.05*sin(beat*2-.6)+jump*.07-.15*squash;
-    body.scale.set(1/Math.sqrt(sy),sy,1);
-    body.position.set([10,6,8,17][i]*sway+sin(TAU*p)*10,lift+75*(sy-1),0);
-    body.rotation.set(.14*cos(beat)+(i===3?TAU*p:0),
-      [.34,-.38,.37,-.36][i]+.33*sway+.32*gaze+(i===1?TAU*p:0),
-      .13*step+jump*[.22,.32,.29,-.24][i]*sin(beat*2),'YXZ');
+    const bounce = Math.pow(Math.max(0,sin(t*2.42)),1.2);
+    const rock = sin(t*2.3+.35);
+    const roll = i===3 ? -.26+.24*rock+TAU*p : i===1 ? .23*step-TAU*p : .055*step;
+    const sy = 1+[.08*rock,.05*step,.14*step,.025*sway][i]+jump*.06-.11*squash;
+    const lift = [0,14+11*step,3+3*step,6*Math.abs(rock)][i]+jump*[15,36,28,42][i];
+    body.scale.set((i===0?1.24:1)/Math.sqrt(sy),sy,1);
+    body.position.set([4,13,6,26][i]*sway+sin(TAU*p)*8,-139+83*sy+lift,0);
+    body.rotation.set(.075*cos(beat),[.12,-.27,.29,-.34][i]+.19*sway+.24*gaze+(i===2?TAU*p:0),roll,'YXZ');
+    pip.position.set(body.position.x+13+7*rock,body.position.y+51*sy+25+42*bounce,3);
+    pip.rotation.set(0,.33*step+jump*TAU,-.14*rock+.32*bounce);
     face.position.x=fx+2.5*gaze+sin(beat*.6);
     face.position.y=fy+1.6*step;
     eyes.forEach((eye,k)=>{
       const blink = (t+i*.81)%(3.1+i*.45);
       eye.scale.y = Math.max(.08,1-Math.max(0,1-Math.abs(blink-.16)/.09)-(i===0&&k===1?jump:0));
       const side = k?1:-1;
-      const wave = i===0&&k===1 ? 1.15+.43*sin(beat*1.65)+jump*.45 : .35+.55*side*step+jump*1.5;
-      arms[k].joint.rotation.set(.32*cos(beat),-.2*side,side*wave);
-      legs[k].joint.rotation.set(side*step*(i===3?.72:.41)-jump*.48,0,side*(jump*.7+.1)+.17*step);
+      const wave = i===0&&k===1 ? 1.46+.29*sin(beat)+jump*.45 : .39+.32*side*step+jump*1.32;
+      arms[k].joint.rotation.set(.22*cos(beat),-.2*side,side*wave);
+      legs[k].joint.rotation.set(side*step*(i===3?.66:.2)-jump*.48,0,side*(jump*.7+.06)+.09*step);
       legs[k].end.rotation.z=-legs[k].joint.rotation.z+.1*side;
     });
-    shadow.scale.x=53-lift*.49;
-    shadow.position.x=body.position.x;
-    shadow.material.opacity=.18-lift*.0026;
     renderer.render(scene,camera);
     ctx.clearRect(0,0,288,288);
     ctx.drawImage(renderer.domElement,0,0);

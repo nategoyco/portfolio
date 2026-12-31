@@ -5,29 +5,28 @@ export default function Contact() {
     <section className="stop txt" tabIndex={0} id="contact" data-label="Contact" aria-label="Contact">
       <div className="page">
         <footer className="signoff">
-          <div className="signature"><strong>Nate Goyco</strong><span>New Jersey, USA</span></div>
           <div className="invitation">
-            <Character name="Nate" />
-            <Character name="Flash" />
-            <h2><button data-ask="">Let’s talk<span aria-hidden="true">↗</span></button></h2>
-          </div>
-          <div className="choices">
-            <button data-ask="">Start a project ↗</button>
-            <a href="#book" data-book="">Book a call ↗</a>
+            <h2><button data-ask="">Let’s make something ↗</button></h2>
           </div>
           <div className="directory">
-            <div><button data-to="all">Work</button><button data-to="services">Services</button>
+            <div><Character name="Nate" />
+              <button data-to="all">Work</button><button data-to="services">Services</button>
               <button data-to="pricing">Pricing</button><button data-to="about">About</button>
             </div>
-            <div><a href="https://instagram.com/nategoyco">Instagram ↗</a>
-              <a href="/client">Client portal ↗</a><button id="keep">Keep me posted</button>
+            <div><Character name="Play" />
+              <a href="#book" data-book="">Book a call ↗</a>
+              <a href="/client">Client portal ↗</a>
             </div>
-            <div className="friends"><Character name="Pulse" /><Character name="Play" /></div>
+            <div><Character name="Pulse" />
+              <a href="https://instagram.com/nategoyco">Instagram ↗</a>
+              <button id="keep">Keep me posted</button>
+            </div>
+            <div><Character name="Flash" />
+              <button data-to="home" aria-label="Back to top">Back to top ↑</button>
+            </div>
           </div>
-          <div className="fineprint">
-            <span>© {new Date().getFullYear()} Nate Goyco</span>
+          <div className="fineprint"><span>© {new Date().getFullYear()} Nate Goyco · New Jersey, USA</span>
             <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
-            <button data-to="home" aria-label="Back to top"><span>Back to top </span>↑</button>
           </div>
         </footer>
       </div>
