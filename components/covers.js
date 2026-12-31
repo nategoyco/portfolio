@@ -1,13 +1,15 @@
 // Stand-in sleeves, painted on a canvas: back, spine and front in one picture, like a real printed sleeve.
 // When public/games has a real scan for a game, that is used instead.
 export const BOX = {
-  'Xbox 360': { w: 135, h: 190, d: 14, c: '#86c232', band: ['#fbfcf8', '#d3e6b0'], ink: '#5b8c1f' },
-  'Xbox One': { w: 135, h: 171, d: 13, c: '#1c8a24', band: ['#17851f', '#0c5f13'], ink: '#ffffff' },
-  Xbox: { w: 135, h: 190, d: 14, c: '#2f7a35', band: ['#15181a', '#0b0d0e'], ink: '#8ec63f' },
-  PS2: { w: 135, h: 190, d: 14, c: '#1d1f24', band: ['#0c0d10', '#0c0d10'], ink: '#ffffff' },
-  PS4: { w: 135, h: 171, d: 13, c: '#1f55b8', band: ['#1d56bd', '#123c8c'], ink: '#ffffff' },
-  PS5: { w: 135, h: 171, d: 13, c: '#2f63c9', band: ['#ffffff', '#e8eaee'], ink: '#15171c' },
-  Switch: { w: 105, h: 170, d: 11, c: '#dfe2e6', band: ['#e2262c', '#c4161d'], ink: '#ffffff', card: 1 }
+  // c: the shell. in: how the inside looks with the paper sleeve behind the plastic. glow: light caught along the edges of see-through plastic.
+  // kind: a DVD style tray (a full ring) or a Blu-ray style one (four arcs). cx, cy: where the disc sits. top: a strip of case above the sleeve
+  'Xbox 360': { w: 135, h: 190, d: 14, r: 2.4, c: '#93cf22', in: '#a4cf38', glow: '#c9ff3a', kind: 'dvd', cx: 1, cy: 0, band: ['#fbfcf8', '#d3e6b0'], ink: '#5b8c1f' },
+  Xbox: { w: 135, h: 190, d: 14, r: 2.4, c: '#4f9a22', in: '#589a28', glow: '#5fc020', kind: 'dvd', gaps: 1, cx: 1, cy: 0, band: ['#15181a', '#0b0d0e'], ink: '#8ec63f' },
+  'Xbox One': { w: 135, h: 171, d: 13, r: 4.6, c: '#22a03a', in: '#54b659', glow: '#5cf07a', kind: 'bd', cx: 1, cy: 0, top: 14, band: ['#17851f', '#0c5f13'], ink: '#ffffff' },
+  PS2: { w: 135, h: 190, d: 14, r: 2.2, c: '#2b2c30', in: '#34353a', matte: 1, kind: 'dvd', cx: -2.6, cy: -24, band: ['#0c0d10', '#0c0d10'], ink: '#ffffff' },
+  PS4: { w: 135, h: 171, d: 13, r: 4.6, c: '#1f4fd0', in: '#4d86ea', glow: '#5aa0ff', kind: 'bd', cx: 1, cy: 0, band: ['#1d56bd', '#123c8c'], ink: '#ffffff' },
+  PS5: { w: 135, h: 171, d: 13, r: 4.6, c: '#1f4fd0', in: '#4d86ea', glow: '#5aa0ff', kind: 'bd', cx: 1, cy: 0, band: ['#ffffff', '#e8eaee'], ink: '#15171c' },
+  Switch: { w: 105, h: 170, d: 11, r: 3, c: '#e2e7ec', in: '#e6eaee', glow: '#ffffff', card: 1, band: ['#e2262c', '#c4161d'], ink: '#ffffff' }
 };
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const hash = s => [...s].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, 7);
