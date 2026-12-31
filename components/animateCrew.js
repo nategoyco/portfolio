@@ -1,98 +1,185 @@
-import { Object3D, Vector3, MathUtils } from 'three';
+import * as T from 'three';
 
-// Orthographic projection onto the original SVG keeps the lines sharp at any DPR.
-// Each moving path rotates about its own joint, in the body's local coordinates.
-const poses = {
-  Nate:  [133, 128, 194, 0],
-  Pulse: [405, 124, 202, 1],
-  Flash: [675, 120, 193, 2],
-  Play:  [947, 118, 195, 3],
+// Use one small GPU surface for the four independent button positions.
+let renderer, users = 0, audio, lastSound = -10;
+const voices = [
+  [[0,310,685,.095],[.082,475,285,.14]],
+  [[0,950,1390,.125],[.06,1440,2020,.17],[.095,2610,1930,.1]],
+  [[0,174,510,.075],[.056,490,126,.24]],
+  [[0,380,1170,.085],[.075,1090,575,.12]]
+];
+function chirp(index, soft) {
+  if (document.getElementById('sound')?.getAttribute('aria-pressed') === 'false') return;
+  try {
+    if (soft && audio?.state !== 'running') return;
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume().catch(()=>{});
+    const now = audio.currentTime;
+    if (now-lastSound < (soft ? 2 : .09)) return;
+    lastSound = now;
+    const pitch = .94 + Math.random()*.12;
+    for (const [delay,start,end,length] of voices[index]) {
+      const t = now+delay, osc = audio.createOscillator(), gain = audio.createGain();
+      osc.type = index === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(start*pitch,t);
+      osc.frequency.exponentialRampToValueAtTime(end*pitch,t+length*.72);
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime([.056,.016,.069,.035][index]*(soft ? .35 : 1),t+.006);
+      gain.gain.exponentialRampToValueAtTime(.00001,t+length);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t); osc.stop(t+length);
+    }
+  } catch { /* Silent on devices without Web Audio. */ }
+}
+
+const specs = {
+  Nate: [133,124,15,37,30,43,23],
+  Flash:[675,120,0,4,39,42,14],
+  Pulse:[405,121,0,3,44,47,22],
+  Play: [947,117,-4,8,34,31,16]
 };
-export function animate(el, name) {
-  const [cx, cy, floor, index] = poses[name];
-  const svg = el.firstElementChild;
-  const rig = new Object3D();
-  const pivot = new Vector3(cx, cy, 0);
-  const parts = [...svg.querySelectorAll('path')].map((path, i) => {
-    const joint = new Object3D();
-    const { x, y, width, height } = path.getBBox();
-    const anchor = i < 4 ? path.getPointAtLength(0) : { x: x + width / 2, y: y + height / 2 };
-    joint.position.set(anchor.x - cx, anchor.y - cy, i < 4 ? -5 : i > 4 ? 3 : 0);
-    rig.add(joint);
-    return { path, joint, anchor };
+const { sin, cos, PI } = Math;
+const TAU = PI*2;
+function actor(el,name) {
+  const [cx,cy,fx,fy,shoulder,hip,stance] = specs[name];
+  const scene = new T.Scene(), body = new T.Group();
+  scene.add(body);
+  const ball = new T.SphereGeometry(1,20,14);
+  const ink = new T.MeshStandardMaterial({color:0x18131e,roughness:.37});
+  const white = new T.MeshStandardMaterial({color:0xfffaf2,roughness:.32});
+  function mesh(parent,geometry,material,x=0,y=0,z=0) {
+    const m = new T.Mesh(geometry,material);
+    m.position.set(x,y,z); parent.add(m); return m;
+  }
+  function oval(parent,mat,x,y,z,w,h,d) {
+    const m = mesh(parent,ball,mat,x,y,z); m.scale.set(w,h,d); return m;
+  }
+  // Sample Nate's original Figma contours in local space.
+  const outline = el.querySelector('path[fill]'), length = outline.getTotalLength();
+  const shape = new T.Shape(Array.from({length:112},(_,i)=>{
+    const p = outline.getPointAtLength(i*length/112);
+    return new T.Vector2(p.x-cx,cy-p.y);
+  }));
+  const shell = new T.ExtrudeGeometry(shape,{depth:26,bevelThickness:10,bevelSize:7,bevelSegments:6});
+  shell.translate(0,0,-13);
+  mesh(body,shell,new T.MeshStandardMaterial({color:outline.getAttribute('fill'),roughness:.34}));
+  const face = new T.Group(); body.add(face); face.position.set(fx,fy,23);
+  const eyes = [-1,1].map(side=>{
+    const eye = new T.Group(); face.add(eye); eye.position.set(side*10,2,0);
+    oval(eye,ink,0,0,1,5,8,4);
+    oval(eye,white,-1,3,4.7,1.55,1.7,.9);
+    return eye;
   });
-  const aim = new Vector3();
-  const gaze = new Vector3();
-  let frame, start = performance.now() + index * 125, last = 0, hover = false;
-  const trigger = () => { start = performance.now(); if (!frame) frame = requestAnimationFrame(draw); };
-  function move(event) {
-    const box = el.getBoundingClientRect();
-    aim.set((event.clientX - box.left - box.width / 2) / 220,
-      (event.clientY - box.top - box.height / 2) / 220, 0).clampLength(0, 1);
-    const near = Math.abs(event.clientX - box.left - box.width / 2) < box.width &&
-      Math.abs(event.clientY - box.top - box.height / 2) < box.height;
-    if (near && !hover) trigger();
-    hover = near;
+  const smile = new T.QuadraticBezierCurve3(new T.Vector3(-7,-9,1),new T.Vector3(0,-17,2),new T.Vector3(7,-9,1));
+  mesh(face,new T.TubeGeometry(smile,12,1.9,8,false),ink);
+  function limb(x,y,dx,dy,bend,leg) {
+    const joint = new T.Group(); body.add(joint); joint.position.set(x,y,0);
+    const curve = new T.QuadraticBezierCurve3(new T.Vector3(),new T.Vector3(dx*.55+bend,dy*.66,1),new T.Vector3(dx,dy,7));
+    mesh(joint,new T.TubeGeometry(curve,12,leg?4.8:4.3,9,false),ink);
+    const end = oval(joint,leg?ink:white,dx,dy,9,leg?14:9,leg?7.5:10,10);
+    if (!leg) oval(joint,white,dx-Math.sign(dx)*7,dy+4,12,4,5,5);
+    return {joint,end};
   }
-  function leave() { aim.set(0, 0, 0); hover = false; }
-  function draw(now) {
-    if (now - start > 4500) {
-      frame = 0;
-      parts.forEach(({path}) => path.removeAttribute('transform'));
-      return;
+  const arms = [-1,1].map(s=>limb(s*shoulder,4,s*(79-shoulder),-19,s*6,false));
+  const legs = [-1,1].map(s=>limb(s*stance,-hip,s*9,hip-78,0,true));
+  const shadow = oval(scene,new T.MeshBasicMaterial({color:0x150f22,transparent:true,opacity:.15}),0,-86,-36,52,6,1);
+  scene.add(new T.HemisphereLight(0xfffaff,0xf5cddc,1.44));
+  function light(color,intensity,x,y,z) {
+    const l = new T.DirectionalLight(color,intensity); l.position.set(x,y,z); scene.add(l);
+  }
+  light(0xfff7e9,2.05,-4,7,4);
+  light(0xd6e8ff,2.55,4,3,-3);
+  return {scene,body,eyes,arms,legs,face,shadow,fx,fy};
+}
+
+export function animate(el,name) {
+  const i = Object.keys(specs).indexOf(name);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 288;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx = canvas.getContext('2d');
+  let rig;
+  try {
+    rig = actor(el,name);
+    if (!renderer) {
+      const surface = document.createElement('canvas');
+      const context = surface.getContext('webgl2',{alpha:true,antialias:true});
+      if (!context) throw Error('WebGL unavailable');
+      renderer = new T.WebGLRenderer({canvas:surface,context,alpha:true,antialias:true});
+      renderer.setSize(288,288,false);
     }
-    frame = requestAnimationFrame(draw);
-    if (now - last < 1000 / 45) return;
-    gaze.lerp(aim, 1 - Math.exp(-.012 * (now - last)));
+  } catch {
+    el.classList.add('bobbing');
+    const pop = ()=>chirp(i,false);
+    el.addEventListener('click',pop);
+    return ()=>{el.classList.remove('bobbing');el.removeEventListener('click',pop)};
+  }
+  users++;
+  const {scene,body,eyes,arms,legs,face,shadow,fx,fy} = rig;
+  const camera = new T.OrthographicCamera(-144,144,144,-144,1,900);
+  camera.position.z = 420;
+  let frame, last = -100, action = -5000, gaze = 0, target = 0;
+  const epoch = performance.now();
+  function react(e) {
+    if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return;
+    if (e.type === 'focus' && !el.matches(':focus-visible')) return;
+    if (e.type === 'click' || performance.now()-action>850) action = performance.now();
+    if (e.type !== 'focus') chirp(i,e.type!=='click');
+  }
+  function look(e) {
+    const r = el.getBoundingClientRect();
+    target = T.MathUtils.clamp((e.clientX-r.left-r.width/2)/180,-1,1);
+  }
+  function tick(now) {
+    frame = requestAnimationFrame(tick);
+    if (now-last < 1000/40) return;
     last = now;
-    const t = now / 1000 + index * 1.8;
-    const u = MathUtils.clamp((now - start) / 1000, 0, 1);
-    const arc = 4 * u * (1 - u);
-    const swing = Math.sin(u * Math.PI * 4) * arc;
-    const beat = Math.sin(t * 2.6);
-    const pulse = name === 'Pulse';
-    const bounce = pulse ? Math.abs(swing) : arc;
-    const height = [52, 27, 68, 44][index];
-    const squash = (pulse ? .06 : .018) * beat + .09 * swing;
-    rig.scale.set(1 - squash * .55, 1 + squash, 1);
-    rig.position.copy(pivot);
-    rig.position.y -= height * bounce + (floor - cy) * squash;
-    rig.position.x += name === 'Play' ? swing * 31 : beat * 2;
-    rig.rotation.set(-gaze.y * .14, gaze.x * .24 + swing * .18,
-      beat * .042 + (name === 'Flash' ? MathUtils.smootherstep(u, 0, 1) * Math.PI * 2 : swing * .15));
-    const blink = t % 4.7 < .115;
-    parts.forEach(({joint}, i) => {
-      if (i < 2) {
-        const wave = name === 'Nate' && i === 1;
-        joint.rotation.z = (i ? -1 : 1) * (.1 * beat + (wave ? 1.1 * arc + .52 * swing : .58 * bounce));
-        joint.rotation.x = .25 * swing;
-      } else if (i < 4) {
-        joint.rotation.z = (i === 2 ? 1 : -1) * (name === 'Play' ? .86 * swing : .35 * bounce);
-      } else if (i > 4) {
-        joint.position.x = parts[i].anchor.x - cx + gaze.x * 2;
-        joint.position.y = parts[i].anchor.y - cy + gaze.y * 1.4;
-        joint.scale.y = i < 7 && blink ? .12 : 1;
-      }
+    const t = (now-epoch)*.001, beat = t*[4.3,3.4,5.8,4.9][i]+i*1.76;
+    // Take turns doing a trick, with a windup and a soft landing.
+    const phase = (t+11.4-i*2.95)%12;
+    if (phase<.1 && now-action>1700) {action=now;chirp(i,true)}
+    const u = Math.min(1,(now-action)/1120);
+    const p = T.MathUtils.smoothstep(u,.105,.88), jump = sin(PI*p);
+    const squash = sin(PI*Math.min(1,u/.21)) + sin(PI*Math.max(0,(u-.8)/.2));
+    const step = sin(beat), sway = sin(beat*.52);
+    gaze += (target-gaze)*.12;
+    const lift = [6*step*step,11+10*step,14*step*step,9*step*step][i]+jump*[30,39,41,32][i];
+    const sy = 1+.05*sin(beat*2-.6)+jump*.07-.15*squash;
+    body.scale.set(1/Math.sqrt(sy),sy,1);
+    body.position.set([10,6,8,17][i]*sway+sin(TAU*p)*10,lift+75*(sy-1),0);
+    body.rotation.set(.14*cos(beat)+(i===3?TAU*p:0),
+      [.34,-.38,.37,-.36][i]+.33*sway+.32*gaze+(i===1?TAU*p:0),
+      .13*step+jump*[.22,.32,.29,-.24][i]*sin(beat*2),'YXZ');
+    face.position.x=fx+2.5*gaze+sin(beat*.6);
+    face.position.y=fy+1.6*step;
+    eyes.forEach((eye,k)=>{
+      const blink = (t+i*.81)%(3.1+i*.45);
+      eye.scale.y = Math.max(.08,1-Math.max(0,1-Math.abs(blink-.16)/.09)-(i===0&&k===1?jump:0));
+      const side = k?1:-1;
+      const wave = i===0&&k===1 ? 1.15+.43*sin(beat*1.65)+jump*.45 : .35+.55*side*step+jump*1.5;
+      arms[k].joint.rotation.set(.32*cos(beat),-.2*side,side*wave);
+      legs[k].joint.rotation.set(side*step*(i===3?.72:.41)-jump*.48,0,side*(jump*.7+.1)+.17*step);
+      legs[k].end.rotation.z=-legs[k].joint.rotation.z+.1*side;
     });
-    rig.updateMatrixWorld(true);
-    for (const {path, joint, anchor} of parts) {
-      const m = joint.matrixWorld.elements;
-      const x = m[12] - anchor.x * m[0] - anchor.y * m[4];
-      const y = m[13] - anchor.x * m[1] - anchor.y * m[5];
-      path.setAttribute('transform', 'matrix(' + [m[0],m[1],m[4],m[5],x,y].map(n => n.toFixed(4)).join(' ') + ')');
-    }
+    shadow.scale.x=53-lift*.49;
+    shadow.position.x=body.position.x;
+    shadow.material.opacity=.18-lift*.0026;
+    renderer.render(scene,camera);
+    ctx.clearRect(0,0,288,288);
+    ctx.drawImage(renderer.domElement,0,0);
+    if (!canvas.parentNode) el.append(canvas);
   }
-  window.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerleave', leave);
-  el.addEventListener('click', trigger);
-  el.addEventListener('focus', trigger);
-  frame = requestAnimationFrame(draw);
-  return () => {
-    cancelAnimationFrame(frame);
-    window.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerleave', leave);
-    el.removeEventListener('click', trigger);
-    el.removeEventListener('focus', trigger);
-    parts.forEach(({path}) => path.removeAttribute('transform'));
+  const events = ['pointerenter','focus','click'];
+  events.forEach(e=>el.addEventListener(e,react));
+  window.addEventListener('pointermove',look,{passive:true});
+  frame = requestAnimationFrame(tick);
+  return ()=>{
+    cancelAnimationFrame(frame); canvas.remove();
+    events.forEach(e=>el.removeEventListener(e,react));
+    window.removeEventListener('pointermove',look);
+    const resources = new Set();
+    scene.traverse(m=>{if(m.isMesh){resources.add(m.geometry);resources.add(m.material)}});
+    resources.forEach(r=>r.dispose());
+    if (--users===0) {renderer.dispose();renderer=null}
   };
 }

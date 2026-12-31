@@ -283,3 +283,20 @@ html:has(.doc){scroll-snap-type:none!important}.doc{max-width:720px;margin:0 aut
  .fineprint button span{display:none}
 }
 @media(prefers-reduced-motion:reduce){.crew{pointer-events:none}.invitation h2 span{transition:none}}
+
+.crew canvas{position:absolute;width:160%;height:160%;max-width:none;inset:-30%;pointer-events:none}
+.crew:has(canvas) svg{opacity:0}
+.invitation .crew{width:clamp(56px,9.8cqw,146px);bottom:calc(100% - 1.95cqw)}
+.invitation{margin-top:max(94px,13.6cqw)}
+.crew-Nate{left:2.4%}
+.friends{gap:3cqw;padding-right:1cqw}
+.friends .crew{width:clamp(68px,10.5cqw,145px)}
+.crew.bobbing svg{animation:bop 1.45s ease-in-out infinite alternate}
+.crew-Flash.bobbing svg,.crew-Play.bobbing svg{animation-delay:-.85s}
+@keyframes bop{from{transform:rotate(-9deg)}to{transform:translateY(-17%) rotate(10deg)}}
+@media(max-width:639px){
+ .crew-Nate{left:5%}
+ .invitation .crew{width:16cqw;min-width:48px}
+ .friends{gap:5cqw;margin-bottom:20px}
+ .friends .crew{width:18cqw;min-width:55px}
+}

@@ -30,10 +30,10 @@ test('footer crew on phone and laptop', { skip: !SITE }, async () => {
       });
       assert.ok(fits, size[0] + ' footer fits');
       await p.emulateMedia({ reducedMotion: 'no-preference' });
-      await p.waitForSelector('.crew-Nate path[transform]', {state:'attached',timeout:10000});
+      await p.waitForSelector('.crew-Nate canvas, .crew-Nate.bobbing', {state:'attached',timeout:10000});
       await p.click('.crew-Nate');
       await p.emulateMedia({ reducedMotion: 'reduce' });
-      await p.waitForSelector('.crew-Nate path[transform]', {state:'detached'});
+      await p.waitForSelector('.crew-Nate canvas, .crew-Nate.bobbing', {state:'detached'});
       await p.click('.invitation button[data-ask]');
       await p.waitForSelector('dialog[open]');
       assert.deepEqual(p.errs, []);
