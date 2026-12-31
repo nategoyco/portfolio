@@ -282,3 +282,6 @@ html:has(.doc){scroll-snap-type:none!important}.doc{max-width:720px;margin:0 aut
  .fineprint span{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.crew{pointer-events:none}}
+
+.directory .crew-Flash{right:16px}
+@media(max-width:1000px){.directory .crew-Play{right:18px}}
