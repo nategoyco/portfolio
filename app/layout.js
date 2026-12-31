@@ -20,9 +20,7 @@ export default function RootLayout({ children }) {
         <meta name="color-scheme" content="only light"/>
         <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png"/>
         <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32'/%3E%3Cpath d='M22 44V20l20 24V20' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"/>
-        <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet"/>
+        <link href="/fonts/areal.css" rel="stylesheet"/>
         <script dangerouslySetInnerHTML={{ __html: 'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}' }} />
         <script dangerouslySetInnerHTML={{ __html: oops }} />
         <script defer src="/_vercel/insights/script.js" />

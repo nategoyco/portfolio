@@ -25,14 +25,14 @@ async function ready(buf, type) {
 export async function GET(req) {
   const q = new URL(req.url).searchParams, invite = q.get('i') === '1', demo = DEMO[q.get('d')];
   const c = demo ? { ...demo, name: String(q.get('nm') || demo.name).slice(0, 40) } : await portal.shareInfo(String(q.get('c') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60));
-  const [inter4, inter7, face, bg] = await Promise.all([file('inter-400.woff'), file('inter-700.otf'), file('face.png'), file('bg.jpg')]);
+  const [arealRegular, arealBold, face, bg] = await Promise.all([file('ABCAreal-Regular.ttf'), file('ABCAreal-Bold.ttf'), file('face.png'), file('bg.jpg')]);
   let logo = null;
   if (demo?.demo) logo = await ready(await file(demo.demo), 'image/png');
   else if (c?.logo) { const l = await portal.logoBytes(c.logo); if (l) logo = await ready(l.buf, l.type) }
   const name = c?.name || 'Nate Goyco', big = name.length > 24 ? 62 : name.length > 16 ? 74 : 86;
 
   const pic = new ImageResponse(
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 68px', background: '#0b0b0a', fontFamily: 'Inter', color: '#fff', position: 'relative' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 68px', background: '#0b0b0a', fontFamily: 'ABC Areal', color: '#fff', position: 'relative' }}>
       <img src={`data:image/jpeg;base64,${bg.toString('base64')}`} width={1200} height={630} style={{ position: 'absolute', left: 0, top: 0 }} />
       <div style={{ display: 'flex', height: 110, alignItems: 'center' }}>
         {logo ? <div style={{ display: 'flex', ...(logo.tile ? { background: '#fff', borderRadius: 28, padding: 12 } : {}) }}><img src={logo.src} width={logo.w} height={logo.h} style={{ objectFit: 'contain', borderRadius: logo.solid ? 24 : 0 }} /></div>
@@ -49,7 +49,7 @@ export async function GET(req) {
         </div>
       </div>
     </div>,
-    { width: 1200, height: 630, fonts: [{ name: 'Inter', data: inter4, weight: 400 }, { name: 'Inter', data: inter7, weight: 700 }] }
+    { width: 1200, height: 630, fonts: [{ name: 'ABC Areal', data: arealRegular, weight: 400 }, { name: 'ABC Areal', data: arealBold, weight: 700 }] }
   );
   // a small JPEG, so every message app is happy to show it
   const png = Buffer.from(await pic.arrayBuffer()), H = { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' };
