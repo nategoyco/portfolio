@@ -14,7 +14,7 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 .page{position:relative;height:100%}
 #glow{position:fixed;inset:0;z-index:-1;background:var(--glow);opacity:var(--glowo);transition:background-color 1.2s,opacity .5s;-webkit-mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);mask:radial-gradient(60% 62% at 50% 54%,#000,transparent);pointer-events:none}
 .edge{position:fixed;inset-inline:0;height:46px;z-index:5;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.edge.t{top:0;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.edge.b{bottom:0;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.edge.t{top:0;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
 @keyframes focus{from{opacity:0;filter:blur(18px);transform:translateY(.35em) scale(.97)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -39,9 +39,7 @@ h1,h2,p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:no
 /* the Goyco stamp: Respira cutting into ABC Areal */
 @font-face{font-family:Goth;src:url(/img/respira.woff2) format("woff2");font-display:block}
 .bl{font-family:Goth,ABC Areal,sans-serif;font-weight:400;font-size:1em;line-height:.8;letter-spacing:0;font-feature-settings:"ss01";color:var(--ink)!important;opacity:1!important}#nav .bl,.me .bl{font-size:21px;line-height:1;letter-spacing:.01em}
-/* past the end of the page */
-#deep{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}#deep canvas{position:absolute;inset:0;width:100%;height:100%}#deep p{position:absolute;left:20px;right:20px;bottom:0;margin:0;text-align:center;color:#fff;font-weight:500;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.035em;line-height:1.1;text-wrap:balance;will-change:transform}#deepsay{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-.pulling main{overflow-x:clip}.pulling #contact{will-change:transform;backface-visibility:hidden}.falling body{-webkit-user-select:none;user-select:none}.pulling body{overflow-x:clip}.falling,.falling body{overflow:hidden!important}.falling #nav,.falling #rail,.falling .edge{opacity:0!important;pointer-events:none}
+.pulling main,.pulling body{overflow-x:clip}
 /* slow grainy colour behind the covers */
 .tone{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:tone 2.4s .3s ease-out backwards}@keyframes tone{from{opacity:0}}
 /* the artwork shows through the lettering around the cursor */
@@ -236,3 +234,16 @@ html:has(.doc){scroll-snap-type:none!important}.doc{max-width:720px;margin:0 aut
 .doc.mid{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center}.doc .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px!important}
 .legal{display:flex;gap:20px;margin-top:22px}.legal a{display:flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none}.legal a:hover{color:var(--ink)}
 .stop:focus-visible{outline-offset:-6px;border-radius:12px}.stop:focus:not(:focus-visible){outline:none}
+
+/* the footer: a panel that rides up as the page keeps scrolling, with the crew standing on its words. How they move is in public/site/footer.js */
+#footer{position:relative;padding:0 14px 14px;scroll-snap-align:end;--panel:#171716}.light #footer{--panel:#f4f4f1}
+.ftr{display:flex;flex-direction:column;min-height:min(640px,100svh - 90px);padding:clamp(20px,2.2vw,34px) clamp(20px,3vw,48px) clamp(18px,2vw,30px);border-radius:28px;background:var(--panel);font-size:17px;letter-spacing:-.01em}
+.ftr a,.ftr button{color:inherit;text-decoration:none;font:inherit;letter-spacing:inherit;text-align:left}@media(hover:hover){.ftr a:hover,.ftr nav button:hover,.ftr .go button:hover{text-decoration:underline;text-underline-offset:.2em}}.ftr :focus-visible{border-radius:4px}
+.ftr .ln{display:flex;justify-content:space-between;gap:20px}.ftr .ln b{font-weight:700}.ftr .dim{color:var(--dim)}.light .ftr .dim{color:#62625d}
+.ftr h2{margin:clamp(70px,8.6vw,150px) 0 0;line-height:0;user-select:none;-webkit-user-select:none}.ftr h2 button{display:block;width:100%}.ftr h2 svg{display:block;width:100%;height:auto;fill:var(--ink);overflow:visible}
+.ftr .go{display:flex;gap:clamp(24px,5vw,80px);margin:clamp(18px,2.6vw,40px) 0 clamp(10px,1.4vw,22px);font-size:clamp(19px,1.9vw,28px)}.ftr .go button:first-child{font-weight:700}.ftr .ar{width:.62em;height:.62em;margin-left:.3em;fill:none;stroke:currentColor;stroke-width:2.4;display:inline-block;vertical-align:.04em}
+.ftr nav{display:grid;grid-template-columns:repeat(2,max-content);column-gap:clamp(48px,10vw,160px)}.ftr nav div{display:grid;justify-items:start;align-content:start}.ftr nav a,.ftr nav button{padding:3px 0}
+.ftr .fill{flex:1}#ground{height:0;margin-top:14px}.ftr .last{margin-top:14px;font-size:15px}.ftr .last span:first-child{margin-right:auto}
+#crew{position:absolute;left:0;bottom:0;width:100%;pointer-events:none;z-index:7}#footer.grab,#footer.grab *{cursor:grab!important}#footer.held,#footer.held *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+@media(max-width:640px){#footer{padding:0 10px 10px}.ftr{border-radius:24px}.ftr .go{justify-content:space-between}#ground{order:1;margin-top:96px}.ftr .last{flex-wrap:wrap;row-gap:0}.ftr .last span:first-child{flex:0 0 100%}.ftr .last a,.ftr .last button{min-height:44px;display:flex;align-items:center}.ftr nav{order:2;margin-top:12px;grid-template-columns:1fr 1fr;column-gap:12px}.ftr nav a,.ftr nav button{display:flex;align-items:center;min-height:44px}.ftr .fill{order:3}.ftr .last{order:4;margin-top:20px;gap:14px}}
+#rail{transition:opacity .4s,filter .6s}.ending #rail{opacity:0!important;pointer-events:none;visibility:hidden}

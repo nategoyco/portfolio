@@ -32,14 +32,20 @@ const spring=(o,k,goal,[st,da],eps=.0006)=>{const v=k+'_v';o[v]??=0;for(let n=0;
 const coarse=matchMedia('(pointer:coarse)').matches,gliding=new Map(),halt=el=>{const g=gliding.get(el);if(!g)return;cancelAnimationFrame(g.id);gliding.delete(el);if(el==root)drive(false)};
 function glide(el,prop,to,w=MOTION.glide,done,push){const old=gliding.get(el),v=push??(old?old.v:0);halt(el);const from=el[prop],d=to-from,t0=performance.now(),g={v};if(still.matches||Math.abs(d)<1){el[prop]=to;if(el==root)drive(false);done?.();return}
  const set=el==root?put:y=>el[prop]=y;gliding.set(el,g);if(el==root)drive(true);const c=w*d-v,step=n=>{const t=Math.max(0,n-t0)/1000,e=Math.exp(-w*t),left=e*(d+c*t);g.v=e*(w*d-c+w*c*t);if(t>.2&&Math.abs(left)<.7&&Math.abs(g.v)<12||t>3){set(to);halt(el);done?.();return}set(to-left);g.id=requestAnimationFrame(step)};g.id=requestAnimationFrame(step)}
-addEventListener('touchstart',()=>{[...gliding.keys()].forEach(e=>e!=root&&halt(e));stopDrift()},{passive:true});
+addEventListener('touchstart',()=>{stopFree();[...gliding.keys()].forEach(e=>e!=root&&halt(e));stopDrift()},{passive:true});
 const room=s=>s.i?s.el.scrollHeight-s.el.clientHeight:0;
-function go(i,end){stopDrift();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?5:MOTION.glide)}
+function go(i,end){stopDrift();stopFree();const s=stops[clamp(i,0,stops.length-1)],far=Math.abs(s.i-now),y=end?room(s):0;if(s.i==now&&!gliding.has(root))glide(s.el,'scrollTop',y);else s.el.scrollTop=y;glide(root,'scrollTop',scrollY+s.el.getBoundingClientRect().top,far>2?5:MOTION.glide)}
 // wheel and keys inside a long section. Says 0 if there was nowhere to go, 2 once it reaches the edge
 let drift=null;const stopDrift=()=>{if(drift)cancelAnimationFrame(drift.id);drift=null};
 function inside(s,by){const e=s.el,b=room(s);if(drift&&drift.e!=e)stopDrift();const from=drift?drift.to:e.scrollTop,to=clamp(from+by,0,b);if(b<6||Math.abs(to-from)<1)return 0;halt(e);
  if(still.matches)e.scrollTop=to;else if(drift)drift.to=to;else{const d=drift={e,to,y:e.scrollTop,t:performance.now()};const step=n=>{if(drift!=d)return;const k=1-Math.exp(-13*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.6){e.scrollTop=d.to;drift=null;return}e.scrollTop=d.y;d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step)}
  return by>0&&to>b-2||by<0&&to<2?2:1}
+
+// past the last section the page just keeps scrolling, and the footer rides up with it. past says how far that is, in pixels
+const L=stops.length-1,past=()=>innerHeight-stops[L].el.getBoundingClientRect().bottom;let fr=null;const stopFree=()=>{if(!fr)return;cancelAnimationFrame(fr.id);fr=null;drive(false)};
+function free(by){const top=scrollY+stops[L].el.getBoundingClientRect().top,hi=root.scrollHeight-innerHeight,to=clamp((fr?fr.to:scrollY)+by,top,hi);if(!fr&&Math.abs(to-scrollY)<.5)return false;halt(root);
+ if(still.matches){scrollTo(0,to);return true}if(fr){fr.to=to;return true}const d=fr={to,y:scrollY,t:performance.now()};drive(true);
+ const step=n=>{if(fr!=d)return;const k=1-Math.exp(-14*Math.min(.05,Math.max(0,n-d.t)/1000));d.t=n;d.y+=(d.to-d.y)*k;if(Math.abs(d.to-d.y)<.5){put(d.to);fr=null;drive(false);return}put(d.y);d.id=requestAnimationFrame(step)};d.id=requestAnimationFrame(step);return true}
 
 let now=0,raf=0,rail=0,lastF=0,off=0,driving=false;const rl={y:0};
 // moves the page and draws the blur and tilt in the same frame, so they never lag behind. off is the part of a pixel the browser rounds away
@@ -47,7 +53,7 @@ function put(y){root.scrollTop=y;off=y-root.scrollTop;if(Math.abs(off)>=1)off=0;
 function drive(v){if(driving==v)return;driving=v;$('#run')?.classList.toggle('hold',v);root.classList.toggle('moving',v);if(!v){off=0;tick()}}
 function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.min((tm-lastF)/1000,1/30);lastF=tm;let busy=false,vh=innerHeight,near=0,nd=9e9;
  const R=stops.map(s=>{const r=s.el.getBoundingClientRect();return{top:r.top-off,bottom:r.bottom-off,k:s.el.scrollTop,h:r.height}}); // read everything first, then write
- stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
+ stops.forEach((s,i)=>{const r=R[i],raw=r.top>0?r.top/vh:i==L?0:r.bottom<vh?(r.bottom-vh)/vh:0,d=Math.abs(raw);if(d<nd){nd=d;near=i}
   const goal=clamp(raw,-1.2,1.2),st=s.page.style;
   const side=d>.98?Math.sign(raw):0;if(side&&side!=s.side&&i){const y=side<0?room(s):0;if(Math.abs(r.k-y)>1)s.el.scrollTop=R[i].k=y}s.side=side; // off screen, wait at the edge you would come in from
   if(d>(still.matches?.98:1.15)){if(!coarse||!i||still.matches)st.visibility='hidden';return}st.visibility='';st.translate=off?`0 ${(-off).toFixed(3)}px`:'';
@@ -58,31 +64,34 @@ function frame(tm=performance.now()){raf=0;dt=tm-lastF>90||tm<=lastF?1/60:Math.m
    st.filter=b<.15?'none':`blur(${b.toFixed(2)}px)`;st.opacity=(1-a*.5)*(i==1&&p>0?1-Math.min(a,1)**8:1);
    if(!i){const f=$('#fan').style;f.setProperty('--spread',(12.4-a*8).toFixed(2)+'deg');f.setProperty('--rise',a.toFixed(3));document.querySelector('.with')?.style.setProperty('--rise',a.toFixed(3))}}
   st.pointerEvents=d>.5?'none':'';});
+ root.classList.toggle('ending',vh-R[L].bottom>70);
  // position on the ruler, blended between the two stops on screen
  const at=s=>s.y;
  const s=stops[near],n=stops[near+(R[near].top>0?-1:1)],f=n?Math.min(nd,1):0,goal=at(s)+(n?(at(n)-at(s))*f:0);
  if(still.matches)rl.y=goal;else if(spring(rl,'y',goal,MOTION.settle,.08))busy=true;rail=rl.y;
  bar.style.transform=`translateY(${-rail}px)`;
  marks.forEach(m=>{const d=Math.abs(m.y-rail),on=m.s==s;m.b.classList.toggle('on',on);m.b.style.opacity=on?1:clamp(.75-d/(vh*.75),.62,.7);m.b.style.filter=d>120&&!still.matches?`blur(${Math.min(3,(d-120)/110).toFixed(1)}px)`:''});
- if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.el.id=='contact'?'#5a2c14':s.i?'transparent':'#5a2c14')}
+ if(near!=now){now=near;root.classList.toggle('reading',s.el.classList.contains('txt'));root.classList.toggle('home',!near);$$('#nav .lk').forEach(l=>{const on=l.dataset.to==s.el.id;l.classList.toggle('on',on);on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')});root.style.setProperty('--glow',s.i?'transparent':'#5a2c14')}
  if(busy)tick()}
 const tick=()=>{if(!driving)raf||=requestAnimationFrame(frame)};
 // wheel and trackpad: one flick moves one screen. A long section scrolls to its bottom and waits there for a fresh flick
 {let lock=false,at=0,last=0,acc=0,prev=0,edge=0;
 addEventListener('wheel',e=>{if(root.classList.contains('asking')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const n=e.timeStamp,a=Math.abs(e.deltaY)*(e.deltaMode?33:1),dir=Math.sign(e.deltaY),s=stops[now];
  const rest=n-last>160;last=n;const same=prev;prev=a;
+ if(now==L&&(fr||past()>1.5)){e.preventDefault();free(dir*a);lock=true;edge=0;at=n;return}
  if(edge&&dir!=edge){edge=0;lock=false;acc=0}
  else if(rest&&n-at>(edge?600:MOTION.calm)){lock=false;edge=0;acc=0}
  if(lock){e.preventDefault();if(edge?n-at>600&&a>same*1.5+12:n-at>MOTION.calm+150&&(a>same*1.5+5||a>=80&&a>=same)){lock=false;edge=0;acc=0}else return}
  const moved=inside(s,dir*a);if(moved){e.preventDefault();if(moved==2){lock=true;edge=dir;at=n}return}
  if(dir<0&&!now&&scrollY<=1)return; // the pull to refresh takes it from here
+ if(dir>0&&now==L){e.preventDefault();free(a);return}
  e.preventDefault();acc+=dir*a;if(Math.abs(acc)<14||now+dir<0||now+dir>=stops.length)return;
  lock=true;edge=0;at=n;acc=0;go(now+dir,dir<0)},{passive:false})}
 // touch: inside a long section the phone scrolls as usual. From its edge, the page follows the finger and settles on the next section
 {let t=null;const at=e=>e.changedTouches[0],lost=()=>root.classList.contains('asking')||(visualViewport?.scale??1)>1.05;
 addEventListener('touchstart',e=>{if(coarse||e.touches.length>1||lost()){if(t?.on)drop(0);t=null;return}const p=at(e);t={x:p.clientX,y:p.clientY,mode:0,log:[]}},{passive:true});
 addEventListener('touchmove',e=>{if(!t)return;const p=at(e),dx=p.clientX-t.x,dy=p.clientY-t.y;
- if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);
+ if(!t.mode){if(!dx&&!dy)return;const dir=dy<0?1:-1,s=stops[now],k=s.el.scrollTop,free=room(s);if(now==L&&past()>1.5){t.mode=2;return}
   if(Math.abs(dx)>Math.abs(dy)||e.target.closest?.('textarea,select')||!gliding.has(root)&&(dir>0?k<free-2:k>2&&free>2)||now+dir<0||now+dir>=stops.length){t.mode=2;return}
   t.mode=1;t.on=true;t.dir=dir;t.i=now;t.y=p.clientY;halt(root);t.from=t.to=scrollY;drive(true);const g=t;(function follow(){if(t!=g||!g.on)return;put(g.to);requestAnimationFrame(follow)})();
   const top=i=>scrollY+stops[clamp(i,0,stops.length-1)].el.getBoundingClientRect().top;t.lo=top(now-1);t.home=top(now);t.hi=top(now+1);if(dir>0&&k<free-2)t.hi=t.home;if(dir<0&&k>2)t.lo=t.home}
@@ -94,13 +103,13 @@ function drop(n){const g=t;g.on=false;put(g.to);const a=g.log[0],b=g.log.at(-1);
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(t?.on)drop(e.timeStamp);t=null},{passive:true})}
 addEventListener('scroll',tick,{passive:true});
 // anything else that moves the page (tabbing, find, turning the phone) gets lined up again
-{let w;const line=fast=>{if(coarse||driving||(visualViewport?.scale??1)>1.05)return;const y=scrollY+stops[now].el.getBoundingClientRect().top;if(Math.abs(y-scrollY)>1.5)fast?scrollTo(0,y):glide(root,'scrollTop',y)};
+{let w;const line=fast=>{if(coarse||driving||now==L&&past()>1.5||(visualViewport?.scale??1)>1.05)return;const y=scrollY+stops[now].el.getBoundingClientRect().top;if(Math.abs(y-scrollY)>1.5)fast?scrollTo(0,y):glide(root,'scrollTop',y)};
 addEventListener('scroll',()=>{clearTimeout(w);w=setTimeout(line,180)},{passive:true});addEventListener('resize',()=>{line(true);tick()})}
 still.addEventListener('change',tick);
 
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||root.classList.contains('asking')||e.target.matches('input,textarea'))return;const s=stops[now];
  const page=e.key=='PageDown'||e.key=='PageUp'||e.key==' '&&!e.target.closest('button,a,summary'),dir=e.key=='ArrowDown'||e.key=='PageDown'||e.key==' '&&page&&!e.shiftKey?1:e.key=='ArrowUp'||page?-1:0;
- if(!dir)return;e.preventDefault();if(inside(s,dir*(page?innerHeight*.8:110))||e.repeat||now+dir<0||now+dir>=stops.length)return;go(now+dir,dir<0)});
+ if(!dir)return;e.preventDefault();const by=dir*(page?innerHeight*.8:110);if(now==L&&(past()>1.5||dir>0&&room(s)-s.el.scrollTop<2)){free(by);return}if(inside(s,dir*(page?innerHeight*.8:110))||e.repeat||now+dir<0||now+dir>=stops.length)return;go(now+dir,dir<0)});
 const to=id=>go(stops.findIndex(s=>s.el.id==id));window.__goto=el=>to(el.id);$$('[data-to]').forEach(b=>b.onclick=()=>to(b.dataset.to));
 // every visit starts in white. The button switches to black until the page is reloaded
 $('#theme').onclick=()=>{const l=root.classList.toggle('light');$('meta[name=theme-color]').content=l?'#ffffff':'#000000'};
@@ -265,36 +274,5 @@ addEventListener('wheel',e=>{if(e.ctrlKey||m0!==null||t0)return;const n=performa
  sum=Math.max(0,sum-e.deltaY*(e.deltaMode?16:1));pull(sum*.75);clearTimeout(idle);const end=()=>{fresh=false;sum=0;drop()};if(p>PULL.go+.14&&Math.abs(e.deltaY)<8)end();else idle=setTimeout(end,190)},{passive:true})}
 
 
-// past the end. Keep scrolling on the last section and the page stretches away from the dark underneath. Let go and it snaps back. Go far enough and it doesn't
-{const FAR={wheel:3000,touch:.6,lift:.56},SAY=[[.07,'That’s the end of the site.'],[.22,'There’s nothing down here.'],[.38,'I wouldn’t scroll that far.'],[.55,'I’m warning you.'],[.72,'Seriously, let go.'],[.88,'Okay, don’t say I didn’t warn you.']];
-const deep=$('#deep'),cv=$('canvas',deep),x=cv.getContext('2d'),line=$('p',deep),last=stops.length-1,foot=stops[last],main=foot.el;let goal=0,run=0,lastT=0,word=-1,ask=0,went=false,hot=0,streak=0,prev=0,lastW=0,fresh=false,finger=null,t=0;const q={p:0,p_v:0};let ease=0,pad=false;
-const ready=()=>!went&&now==last&&!driving&&!root.classList.contains('asking')&&foot.el.scrollTop>=room(foot)-2&&(!coarse||scrollY>=root.scrollHeight-innerHeight-2),pre=()=>pre.p||=new Promise((y,n)=>{const e=document.createElement('script');e.src='abyss.js';e.onload=y;e.onerror=()=>{pre.p=null;e.remove();n()};document.head.append(e)});
-new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&setTimeout(()=>now==last&&pre().catch(()=>{}),600))).observe(foot.el);
-const bits=[...Array(90)].map((_,i)=>({a:i*2.4,r:.25+(i*37%100)/100,s:.4+(i*53%100)/100}));
-function draw(n){run=0;const dt=Math.min(.034,(n-lastT)/1000||.016);lastT=n;t+=dt;
- if(goal>0&&!finger&&n-hot>(ask||340)){goal=pad&&goal>.05?Math.max(0,goal-dt*.85):0}
- ease+=(goal-ease)*(1-Math.exp(-dt*(goal>0?10:60)));for(let i=0;i<4;i++){const h=dt/4,[k,d]=goal>0?[150,24]:[120,11];q.p_v+=((ease-q.p)*k-q.p_v*d)*h;q.p+=q.p_v*h} // loose on the way back, so it bounces
- if(goal<=0&&Math.abs(q.p)<.002&&Math.abs(q.p_v)<.02){q.p=q.p_v=ease=0;deep.style.visibility='';main.style.cssText='';root.classList.remove('pulling');word=-1;$('#deepsay').textContent='';return}
- const vw=innerWidth,vh=innerHeight,p=q.p,e=p>0?(1-Math.exp(-2*p))/(1-Math.exp(-2)):p*.35,lift=e*vh*FAR.lift,shake=goal>.72?(goal-.72)*9:0,jx=Math.sin(t*41)*shake*.35+Math.sin(t*23)*shake*.15;
- root.classList.add('pulling');main.style.transformOrigin='50% 100%';main.style.transform=still.matches?'':`perspective(1100px) translate3d(${jx.toFixed(1)}px,${(-lift).toFixed(1)}px,0) rotateX(${(-Math.max(0,e)*15).toFixed(2)}deg) scale(${(1-Math.max(0,e)*.05).toFixed(4)})`;
- deep.style.visibility='visible';const d=Math.min(devicePixelRatio||1,coarse?1.25:1.5);if(cv.width!=(vw*d|0)||cv.height!=(vh*d|0)){cv.width=vw*d|0;cv.height=vh*d|0}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,vw,vh);
- if(lift>0){const y=vh-lift,bow=clamp(q.p_v*26+lift*.16,-60,130);x.save();x.beginPath();x.moveTo(0,vh);x.lineTo(0,y-2);x.quadraticCurveTo(vw/2,y-bow,vw,y-2);x.lineTo(vw,vh);x.closePath();x.fillStyle='#070303';x.fill();x.clip();
-  const cx=vw/2+Math.sin(t*.7)*18,cy=vh+vh*.1*(1-e),R=Math.max(vw*.62,vh*.5);for(let i=13;i--;){const z=(i+1-(t*(.5+p*2.6))%1),k=1/(z*.34+.12);x.beginPath();x.ellipse(cx,cy+vh*.16-k*vh*.06,R*k*.36,R*k*.15,0,0,7);x.strokeStyle=`rgba(255,${74+i*4},20,${clamp(.75-z*.055,0,1)*clamp(z,0,1)})`;x.lineWidth=clamp(5/z,.6,4);x.stroke()}
-  for(const b of bits){const k=((t*b.s*(.28+p*.9)+b.r*9)%1),rr=R*(1-k)*(.5+b.r*.6),al=Math.sin(k*3.14);x.fillStyle=`rgba(255,${110+b.r*90|0},60,${al*.85})`;const sz=(1-k)*3+.6;x.fillRect(cx+Math.cos(b.a+t*.2)*rr,cy+vh*.1+Math.sin(b.a+t*.2)*rr*.42,sz,sz)}
-  x.restore();x.beginPath();x.moveTo(0,y-2);x.quadraticCurveTo(vw/2,y-bow,vw,y-2);x.strokeStyle=`rgba(255,74,20,${clamp(p*1.6,0,1)})`;x.lineWidth=2;x.stroke()}
- let w=-1;SAY.forEach(([k],i)=>{if(goal>=k)w=i});if(w!=word&&goal>0){word=w;if(w>=0){line.textContent=$('#deepsay').textContent=SAY[w][1];if(!still.matches)line.animate([{opacity:0,filter:'blur(12px)'},{opacity:1,filter:'blur(0)'}],{duration:320,easing:'ease-out'});if(w>2)try{navigator.vibrate?.(6+w*3)}catch{}}}
- line.style.transform=`translate(${(jx*1.4).toFixed(1)}px,${(-lift*.46+14).toFixed(1)}px)`;line.style.opacity=clamp(lift/90-.3,0,1);
- run=requestAnimationFrame(draw)}
-const wake=()=>{if(!run){lastT=performance.now();run=requestAnimationFrame(draw)}};
-const pull=v=>{goal=clamp(v,0,1);hot=performance.now();if(goal>.12)pre().catch(()=>{});wake();if(goal>=1)jump()};
-function jump(){if(went)return;if(!window.Abyss){goal=.99;return}went=true;finger=null;cancelAnimationFrame(run);run=0;goal=ease=0;q.p=q.p_v=0;word=-1;stopDrift();halt(root);root.classList.add('asking','falling');deep.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in'}).onfinish=()=>deep.style.visibility='';
- Abyss.start({main,still:still.matches,scroll:0,onDone(how){root.classList.remove('asking','falling','pulling');went=false;main.style.cssText='';if(how=='rope'){stops[last].el.scrollIntoView({behavior:'instant'});tick();setTimeout(tick,1000);if(!still.matches)main.animate([{transform:'translateY(-46vh)'},{transform:'translateY(5vh)',offset:.5},{transform:'translateY(-1.8vh)',offset:.76},{transform:'none'}],{duration:950,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{tick();requestAnimationFrame(tick)}}else{scrollTo(0,0);tick();if(how=='ask')$('#home [data-ask]').click()}}})}
-addEventListener('wheel',e=>{if(e.ctrlKey||went)return;const n=performance.now(),a=Math.abs(e.deltaY)*(e.deltaMode==1?33:e.deltaMode==2?innerHeight:1),gap=n-lastW;lastW=n;if(gap>160&&goal<=0)fresh=ready();if(e.deltaY<0){if(goal>0)goal=Math.max(0,goal-a/900);return}if(!fresh||!ready())return;
- if(gap>300)pad=e.deltaMode==0&&(a<40||e.deltaY%1!=0);else if(e.deltaMode==0&&e.deltaY%1!=0)pad=true;streak=a<prev-.01?streak+1:a>prev+.01?0:streak;prev=a;ask=pad?700:a>60&&gap>60?460:260;pull(goal+Math.min(a,110)*(pad?(streak>14?.55:1):streak>7?.25:1)*(goal>.55?.85:1)/(pad?1400:1600))},{passive:true}); // a flick that is only coasting barely counts
-addEventListener('touchstart',e=>{finger=e.touches.length==1&&ready()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
-addEventListener('touchmove',e=>{if(!finger||went)return;const a=e.touches[0],d=finger.y-a.clientY;if(goal<=0&&(d<=0||d<Math.abs(a.clientX-finger.x))){if(d<-8)finger=null;return}if(e.cancelable)e.preventDefault();pull((d-12)/(innerHeight*FAR.touch))},{passive:false});
-for(const n of['touchend','touchcancel'])addEventListener(n,()=>{finger=null;goal=0},{passive:true});
-addEventListener('keydown',e=>{if((e.key=='ArrowDown'||e.key=='PageDown')&&!went&&ready()&&!e.target.matches('input,textarea')){ask=420;pull(goal+(e.key=='PageDown'?.06:.022))}})}
 tick();document.fonts?.ready.then(tick);
-{const go=()=>{for(const n of['pointerdown','keydown','touchend'])removeEventListener(n,go,true);try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!window.__ac){window.__ac=new A();window.__ac.resume()}const s=window.__song||=new Audio('breathless.mp3');s.loop=true;s.preload='none';s.muted=true;const p=s.play();p&&p.then(()=>{if(!s.__want){s.pause();s.currentTime=0}s.muted=false}).catch(()=>{s.muted=false})}catch{}};for(const n of['pointerdown','keydown','touchend'])addEventListener(n,go,{capture:true,passive:true})}
 }
