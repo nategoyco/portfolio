@@ -10,6 +10,8 @@ const WORK=window.WORK||{groups:[],fan:[],featured:[]};
 const GROUPS=WORK.groups.map(g=>[g.name,g.color,g.items.map(q=>[q.key,q.title,q.caption,q.ratio,q.src,q.lw]),g.heading]),PIECE=k=>GROUPS.flatMap(g=>g[2]).find(q=>q[0]==k);
 
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],root=document.documentElement;
+// a whole section only gets an outline while someone is moving around with the Tab key, not after a click or any other key
+addEventListener('keydown',e=>{if(e.key=='Tab')root.classList.add('tabbing')},true);addEventListener('pointerdown',()=>root.classList.remove('tabbing'),true);
 const still=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const behavior=()=>still.matches?'auto':'smooth';
 const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d<0?'M20 12H4m6-6-6 6 6 6':'M4 12h16m-6-6 6 6-6 6'}"/></svg>`;
