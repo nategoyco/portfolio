@@ -10,14 +10,14 @@
     "smoke": "node --test test/smoke.test.js"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0",
+    "@vercel/blob": "3.0.1",
     "distortion-waves": "^0.1.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6",
     "three": "^0.188.0",
-    "web-push": "^3.6.7"
+    "web-push": "^4.0.0"
   },
   "overrides": {
     "zod": "^4.6.6"
